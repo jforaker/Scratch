@@ -5,9 +5,9 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "macos": "react-native run-macos --no-packager --port 8087",
-    "start:metro": "react-native start --port 8087 --reset-cache",
-    "start:macos": "react-native run-macos --project-path macos --no-packager --port 8087",
+    "macos": "node ./scripts/rn-cli-wrapper.js run-macos --no-packager --port 8087",
+    "start:metro": "node ./scripts/rn-cli-wrapper.js start --port 8087 --reset-cache",
+    "start:macos": "node ./scripts/rn-cli-wrapper.js run-macos --project-path macos --no-packager --port 8087",
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest"

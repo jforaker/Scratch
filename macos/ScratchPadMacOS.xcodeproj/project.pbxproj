@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E93594FB9D3ECB70F3354C3 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */; };
 		1CDAEB5D906071BDA9223AC4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */; };
 		4DEB51F097F099723D5E9EF0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */; };
 		5142014D2437B4B30078DB4F /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5142014C2437B4B30078DB4F /* AppDelegate.mm */; };
@@ -14,14 +15,11 @@
 		514201552437B4B40078DB4F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 514201532437B4B40078DB4F /* Main.storyboard */; };
 		514201582437B4B40078DB4F /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 514201572437B4B40078DB4F /* main.m */; };
 		53DA227A45BB5C4338101D4E /* NativeScratchEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */; };
-		570F8656DB6A99CDA3A17411 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = E8A11FECD74AFC2AFB7C164C /* libPods-ScratchPadMacOS-macOS.a */; };
 		CC7AC0C7900350F9D8A44A0C /* NativeScratchEditorManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 6848425F904275B75482F52D /* NativeScratchEditorManager.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* ScratchPadMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScratchPadMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		417F5939F4BDF0A64218A4D5 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.debug.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.debug.xcconfig"; sourceTree = "<group>"; };
-		4F2AB60C0C777A3C15B7E26D /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
 		514201492437B4B30078DB4F /* ScratchPadMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScratchPadMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5142014B2437B4B30078DB4F /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		5142014C2437B4B30078DB4F /* AppDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = AppDelegate.mm; sourceTree = "<group>"; };
@@ -30,12 +28,14 @@
 		514201562437B4B40078DB4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		514201572437B4B40078DB4F /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		514201592437B4B40078DB4F /* ScratchPadMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScratchPadMacOS.entitlements; sourceTree = "<group>"; };
+		552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ScratchPadMacOS-macOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6848425F904275B75482F52D /* NativeScratchEditorManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorManager.m; sourceTree = "<group>"; };
 		7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorView.m; sourceTree = "<group>"; };
 		7A982EEB1587FB619A474166 /* NativeScratchEditorView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NativeScratchEditorView.h; sourceTree = "<group>"; };
+		B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.debug.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.debug.xcconfig"; sourceTree = "<group>"; };
 		B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		E8A11FECD74AFC2AFB7C164C /* libPods-ScratchPadMacOS-macOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ScratchPadMacOS-macOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,7 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				570F8656DB6A99CDA3A17411 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */,
+				0E93594FB9D3ECB70F3354C3 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,7 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				E8A11FECD74AFC2AFB7C164C /* libPods-ScratchPadMacOS-macOS.a */,
+				552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -83,6 +83,16 @@
 			path = "ScratchPadMacOS-macOS";
 			sourceTree = "<group>";
 		};
+		732F980983C6201F7B1C85CD /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */,
+				F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -98,7 +108,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */,
-				99F1DF7C4FA9EEA58A90DC1A /* Pods */,
+				732F980983C6201F7B1C85CD /* Pods */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -112,16 +122,6 @@
 				514201492437B4B30078DB4F /* ScratchPadMacOS.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		99F1DF7C4FA9EEA58A90DC1A /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				417F5939F4BDF0A64218A4D5 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */,
-				4F2AB60C0C777A3C15B7E26D /* Pods-ScratchPadMacOS-macOS.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -149,13 +149,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5142015A2437B4B40078DB4F /* Build configuration list for PBXNativeTarget "ScratchPadMacOS-macOS" */;
 			buildPhases = (
-				1A938104A937498D81B3BD3B /* [CP] Check Pods Manifest.lock */,
+				6EBE19CE466682F2DF9AA088 /* [CP] Check Pods Manifest.lock */,
 				514201452437B4B30078DB4F /* Sources */,
 				514201462437B4B30078DB4F /* Frameworks */,
 				514201472437B4B30078DB4F /* Resources */,
 				381D8A6E24576A4E00465D17 /* Bundle React Native code and images */,
-				17D4E312FE33735B26133B23 /* [CP] Embed Pods Frameworks */,
-				28C6564BE600EB81665206EC /* [CP] Copy Pods Resources */,
+				19447AACF523A3D4435C0B61 /* [CP] Embed Pods Frameworks */,
+				34907766583C5D57C15B456B /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -238,7 +238,7 @@
 			shellPath = /bin/sh;
 			shellScript = "export NODE_BINARY=node\n../node_modules/react-native-macos/scripts/react-native-xcode.sh\n";
 		};
-		17D4E312FE33735B26133B23 /* [CP] Embed Pods Frameworks */ = {
+		19447AACF523A3D4435C0B61 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -256,29 +256,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		1A938104A937498D81B3BD3B /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ScratchPadMacOS-macOS-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		28C6564BE600EB81665206EC /* [CP] Copy Pods Resources */ = {
+		34907766583C5D57C15B456B /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -323,6 +301,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "export NODE_BINARY=node\n../node_modules/react-native-macos/scripts/react-native-xcode.sh\n";
+		};
+		6EBE19CE466682F2DF9AA088 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ScratchPadMacOS-macOS-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -403,7 +403,7 @@
 		};
 		5142015B2437B4B40078DB4F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 417F5939F4BDF0A64218A4D5 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */;
+			baseConfigurationReference = B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -427,7 +427,7 @@
 		};
 		5142015C2437B4B40078DB4F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4F2AB60C0C777A3C15B7E26D /* Pods-ScratchPadMacOS-macOS.release.xcconfig */;
+			baseConfigurationReference = F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
