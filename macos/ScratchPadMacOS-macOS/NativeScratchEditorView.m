@@ -8,6 +8,17 @@
 
 @implementation NativeScratchEditorView
 
+- (NSFont *)resolvedFontWithSize:(CGFloat)size
+{
+  if (_fontFamily.length > 0) {
+    NSFont *customFont = [NSFont fontWithName:_fontFamily size:size];
+    if (customFont != nil) {
+      return customFont;
+    }
+  }
+  return [NSFont systemFontOfSize:size];
+}
+
 - (instancetype)initWithFrame:(NSRect)frame
 {
   if (self = [super initWithFrame:frame]) {

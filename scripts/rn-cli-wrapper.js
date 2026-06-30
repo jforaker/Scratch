@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+/* eslint-env node */
 
 const childProcess = require('child_process');
+
 const originalExecFileSync = childProcess.execFileSync;
 
 childProcess.execFileSync = function patchedExecFileSync(file, ...rest) {
@@ -16,6 +18,6 @@ const cli = require('../node_modules/react-native/cli.js');
 if (cli && typeof cli.run === 'function') {
   cli.run();
 } else {
-  console.error('Unable to start React Native CLI.');
-  process.exit(1);
+  process.exitCode = 1;
+  console.error('Unable to start React Native CLI from wrapper.');
 }
