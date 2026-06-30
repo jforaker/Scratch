@@ -14,6 +14,13 @@ import {
   UnistylesRuntime,
   useStyles,
 } from 'react-native-unistyles';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import NativeScratchEditor from '../components/NativeScratchEditor';
 import type { ThemeMode } from '../constants/theme';
 import type { Note } from '../types/Note';
@@ -60,6 +67,18 @@ interface SidebarGroup {
 }
 
 type AppStyles = Record<string, any>;
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+type IconName =
+  | 'sidebar-open'
+  | 'sidebar-close'
+  | 'settings'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'ellipsis'
+  | 'new-scratch'
+  | 'theme'
+  | 'clear'
+  | 'delete';
 
 export default function ScratchPad() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -68,13 +87,34 @@ export default function ScratchPad() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [viewMode, setViewMode] = useState<ViewMode>('text');
   const [searchText, setSearchText] = useState('');
-  const [isOverflowOpen, setIsOverflowOpen] = useState(false);
+  const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
+  const [isNoteMenuOpen, setIsNoteMenuOpen] = useState(false);
   const [colorPickerNoteId, setColorPickerNoteId] = useState<string | null>(
     null,
   );
   const systemColorScheme = useColorScheme();
   const activeNoteId = selectedNoteId ?? notes[0]?.id ?? null;
   const { styles, theme } = useStyles(stylesheet);
+  const sidebarProgress = useSharedValue(isSidebarCollapsed ? 1 : 0);
+  const sidebarWidth = theme.layout.sidebarWidth;
+  const sidebarHairlineWidth = theme.layout.hairlineWidth;
+
+  useEffect(() => {
+    sidebarProgress.value = withTiming(isSidebarCollapsed ? 1 : 0, {
+      duration: 210,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [isSidebarCollapsed, sidebarProgress]);
+
+  const animatedSidebarStyle = useAnimatedStyle(() => ({
+    width: sidebarWidth * (1 - sidebarProgress.value),
+    borderRightWidth: sidebarHairlineWidth * (1 - sidebarProgress.value),
+  }));
+
+  const animatedSidebarContentStyle = useAnimatedStyle(() => ({
+    opacity: 1 - sidebarProgress.value,
+    transform: [{ translateX: -14 * sidebarProgress.value }],
+  }));
 
   useEffect(() => {
     const loadNotes = async () => {
@@ -134,7 +174,7 @@ export default function ScratchPad() {
     : 'No scratch selected';
   const statusLabel = selectedNote
     ? formatStatus(selectedNote.content)
-    : 'Ln 1, Col 1 - Plain Text - LF - UTF-8';
+    : 'Ln 1, Col 1 • Plain Text • LF • UTF-8';
   const toolbarTitle = selectedNote ? getSidebarTitle(selectedNote) : 'Scratch';
 
   const handleChangeText = (value: string) => {
@@ -156,7 +196,8 @@ export default function ScratchPad() {
   const handleClear = () => {
     if (!activeNoteId) return;
 
-    setIsOverflowOpen(false);
+    setIsNoteMenuOpen(false);
+    setIsSettingsMenuOpen(false);
     Alert.alert(
       'Clear this scratch?',
       'Everything in this note will be erased.',
@@ -183,7 +224,8 @@ export default function ScratchPad() {
   const handleDelete = () => {
     if (!activeNoteId) return;
 
-    setIsOverflowOpen(false);
+    setIsNoteMenuOpen(false);
+    setIsSettingsMenuOpen(false);
     Alert.alert(
       'Delete this scratch?',
       'This note will be permanently deleted.',
@@ -234,7 +276,8 @@ export default function ScratchPad() {
     setNotes((prev) => sortNotesByTimestamp([...prev, note]));
     setSelectedNoteId(note.id);
     setViewMode('text');
-    setIsOverflowOpen(false);
+    setIsNoteMenuOpen(false);
+    setIsSettingsMenuOpen(false);
   };
 
   const handleToggleTheme = () => {
@@ -242,7 +285,7 @@ export default function ScratchPad() {
     setThemeMode(nextTheme);
     UnistylesRuntime.setTheme(nextTheme);
     saveThemeMode(nextTheme);
-    setIsOverflowOpen(false);
+    setIsSettingsMenuOpen(false);
   };
 
   const handleSelectNoteColor = (noteId: string, color: string | null) => {
@@ -259,7 +302,8 @@ export default function ScratchPad() {
     if (mouseButton === 2) {
       setSelectedNoteId(noteId);
       setColorPickerNoteId((current) => (current === noteId ? null : noteId));
-      setIsOverflowOpen(false);
+      setIsNoteMenuOpen(false);
+      setIsSettingsMenuOpen(false);
     }
   };
 
@@ -269,32 +313,54 @@ export default function ScratchPad() {
         <View style={styles.toolbarLeft}>
           <ToolbarIconButton
             label={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-            icon={isSidebarCollapsed ? '◨' : '◧'}
+            icon={isSidebarCollapsed ? 'sidebar-open' : 'sidebar-close'}
             onPress={() => setIsSidebarCollapsed((prev) => !prev)}
             styles={styles}
           />
-          <View style={styles.toolbarDivider} />
           <ToolbarIconButton
             label="Previous scratch"
-            icon="‹"
+            icon="chevron-left"
             disabled
             styles={styles}
           />
           <ToolbarIconButton
             label="Next scratch"
-            icon="›"
+            icon="chevron-right"
             disabled
             styles={styles}
           />
-          <ToolbarIconButton
-            label="New scratch"
-            icon="✎"
-            onPress={handleAddNote}
-            styles={styles}
-          />
-          <Text numberOfLines={1} style={styles.appTitle}>
-            {toolbarTitle}
-          </Text>
+          <View style={styles.titleMenuContainer}>
+            <Text numberOfLines={1} style={styles.appTitle}>
+              {toolbarTitle}
+            </Text>
+            <ToolbarIconButton
+              label="Scratch actions"
+              icon="ellipsis"
+              active={isNoteMenuOpen}
+              onPress={() => {
+                setIsNoteMenuOpen((prev) => !prev);
+                setIsSettingsMenuOpen(false);
+              }}
+              styles={styles}
+            />
+            {isNoteMenuOpen && (
+              <View style={styles.noteMenu}>
+                <MenuItem
+                  label="Clear Scratch"
+                  icon="clear"
+                  onPress={handleClear}
+                  styles={styles}
+                />
+                <MenuItem
+                  label="Delete Scratch"
+                  icon="delete"
+                  destructive
+                  onPress={handleDelete}
+                  styles={styles}
+                />
+              </View>
+            )}
+          </View>
         </View>
 
         <View style={styles.toolbarCenter}>
@@ -307,56 +373,57 @@ export default function ScratchPad() {
 
         <View style={styles.toolbarRight}>
           <View style={styles.searchField}>
-            <Text style={styles.searchIcon}>⌕</Text>
+            <Ionicons
+              name="search-outline"
+              size={15}
+              color={theme.colors.textTertiary}
+            />
             <TextInput
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Search anything..."
+              placeholder="Search"
               placeholderTextColor={theme.colors.textTertiary}
               style={styles.searchInput}
             />
             <Text style={styles.searchShortcut}>⌘K</Text>
           </View>
           <ToolbarIconButton
-            label="More actions"
-            icon="•••"
-            onPress={() => setIsOverflowOpen((prev) => !prev)}
+            label="Settings"
+            icon="settings"
+            active={isSettingsMenuOpen}
+            onPress={() => {
+              setIsSettingsMenuOpen((prev) => !prev);
+              setIsNoteMenuOpen(false);
+            }}
             styles={styles}
           />
-
-          {isOverflowOpen && (
-            <View style={styles.overflowMenu}>
-              <TouchableOpacity
+          {isSettingsMenuOpen && (
+            <View style={styles.settingsMenu}>
+              <MenuItem
+                label={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
+                icon="theme"
                 onPress={handleToggleTheme}
-                style={styles.overflowItem}
-              >
-                <Text style={styles.overflowItemText}>
-                  {themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
-                </Text>
-              </TouchableOpacity>
-              <View style={styles.overflowSeparator} />
-              <TouchableOpacity
-                onPress={handleClear}
-                style={styles.overflowItem}
-              >
-                <Text style={styles.overflowItemText}>Clear scratch</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleDelete}
-                style={styles.overflowItem}
-              >
-                <Text style={styles.overflowDestructiveText}>
-                  Delete scratch
-                </Text>
-              </TouchableOpacity>
+                styles={styles}
+              />
             </View>
           )}
         </View>
       </View>
 
       <View style={styles.body}>
-        {!isSidebarCollapsed && (
-          <View style={styles.sidebar}>
+        <Animated.View
+          pointerEvents={isSidebarCollapsed ? 'none' : 'auto'}
+          style={[styles.sidebarFrame, animatedSidebarStyle]}
+        >
+          <Animated.View style={[styles.sidebar, animatedSidebarContentStyle]}>
+            <TouchableOpacity
+              onPress={handleAddNote}
+              activeOpacity={0.74}
+              style={styles.sidebarNewButton}
+            >
+              <AppIcon name="new-scratch" styles={styles} />
+              <Text style={styles.sidebarNewButtonText}>New Scratch</Text>
+            </TouchableOpacity>
             <ScrollView
               style={styles.sidebarScroll}
               contentContainerStyle={styles.sidebarContent}
@@ -368,11 +435,11 @@ export default function ScratchPad() {
                   selectedNoteId={selectedNote?.id ?? null}
                   colorPickerNoteId={colorPickerNoteId}
                   themeMode={themeMode}
-                  onAddNote={handleAddNote}
                   onSelectNote={(noteId) => {
                     setSelectedNoteId(noteId);
                     setColorPickerNoteId(null);
-                    setIsOverflowOpen(false);
+                    setIsNoteMenuOpen(false);
+                    setIsSettingsMenuOpen(false);
                   }}
                   onNotePressIn={handleNotePressIn}
                   onSelectNoteColor={handleSelectNoteColor}
@@ -383,8 +450,8 @@ export default function ScratchPad() {
                 <Text style={styles.emptySidebarText}>No matches</Text>
               )}
             </ScrollView>
-          </View>
-        )}
+          </Animated.View>
+        </Animated.View>
 
         <View style={styles.mainPane}>
           <View style={styles.editorHeader}>
@@ -401,6 +468,7 @@ export default function ScratchPad() {
               lineHeight={theme.typography.editorLineHeight}
               textInsetHorizontal={theme.spacing.editorX}
               textInsetVertical={theme.spacing.editorY}
+              contentMaxWidth={theme.layout.editorReadableWidth}
               darkMode={themeMode === 'dark'}
               style={styles.editor}
             />
@@ -412,6 +480,7 @@ export default function ScratchPad() {
               lineHeight={theme.typography.previewLineHeight}
               textInsetHorizontal={theme.spacing.editorX}
               textInsetVertical={theme.spacing.lg}
+              contentMaxWidth={theme.layout.editorReadableWidth}
               darkMode={themeMode === 'dark'}
               style={styles.editor}
             />
@@ -432,12 +501,14 @@ function ToolbarIconButton({
   icon,
   onPress,
   disabled = false,
+  active = false,
   styles,
 }: {
   label: string;
-  icon: string;
+  icon: IconName;
   onPress?: () => void;
   disabled?: boolean;
+  active?: boolean;
   styles: AppStyles;
 }) {
   return (
@@ -447,22 +518,96 @@ function ToolbarIconButton({
       activeOpacity={0.68}
       style={[
         styles.toolbarIconButton,
+        active && styles.toolbarIconButtonActive,
         disabled && styles.toolbarIconButtonDisabled,
       ]}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
     >
-      <Text
-        style={[
-          styles.toolbarIconText,
-          disabled && styles.toolbarIconTextDisabled,
-        ]}
-      >
-        {icon}
+      <AppIcon name={icon} disabled={disabled} styles={styles} />
+    </TouchableOpacity>
+  );
+}
+
+function MenuItem({
+  label,
+  icon,
+  onPress,
+  destructive = false,
+  styles,
+}: {
+  label: string;
+  icon: IconName;
+  onPress: () => void;
+  destructive?: boolean;
+  styles: AppStyles;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.74}
+      style={styles.menuItem}
+    >
+      <AppIcon name={icon} destructive={destructive} styles={styles} />
+      <Text style={[styles.menuItemText, destructive && styles.menuItemDanger]}>
+        {label}
       </Text>
     </TouchableOpacity>
   );
+}
+
+function AppIcon({
+  name,
+  disabled = false,
+  destructive = false,
+  styles,
+}: {
+  name: IconName;
+  disabled?: boolean;
+  destructive?: boolean;
+  styles: AppStyles;
+}) {
+  const icon = getIonicon(name);
+  const color = destructive
+    ? styles.iconDanger.color
+    : disabled
+    ? styles.iconDisabled.color
+    : styles.iconDefault.color;
+
+  return (
+    <Ionicons
+      name={icon.name}
+      size={icon.size}
+      color={color}
+      style={styles.appIcon}
+    />
+  );
+}
+
+function getIonicon(name: IconName): { name: IoniconName; size: number } {
+  switch (name) {
+    case 'sidebar-open':
+      return { name: 'reader-outline', size: 18 };
+    case 'sidebar-close':
+      return { name: 'reader-outline', size: 18 };
+    case 'settings':
+      return { name: 'settings-outline', size: 18 };
+    case 'chevron-left':
+      return { name: 'chevron-back', size: 20 };
+    case 'chevron-right':
+      return { name: 'chevron-forward', size: 20 };
+    case 'ellipsis':
+      return { name: 'ellipsis-horizontal', size: 19 };
+    case 'new-scratch':
+      return { name: 'create-outline', size: 21 };
+    case 'theme':
+      return { name: 'contrast-outline', size: 17 };
+    case 'clear':
+      return { name: 'backspace-outline', size: 17 };
+    case 'delete':
+      return { name: 'trash-outline', size: 17 };
+  }
 }
 
 function SegmentedControl({
@@ -507,7 +652,6 @@ function SidebarSection({
   selectedNoteId,
   colorPickerNoteId,
   themeMode,
-  onAddNote,
   onSelectNote,
   onNotePressIn,
   onSelectNoteColor,
@@ -517,7 +661,6 @@ function SidebarSection({
   selectedNoteId: string | null;
   colorPickerNoteId: string | null;
   themeMode: ThemeMode;
-  onAddNote: () => void;
   onSelectNote: (noteId: string) => void;
   onNotePressIn: (noteId: string, event: GestureResponderEvent) => void;
   onSelectNoteColor: (noteId: string, color: string | null) => void;
@@ -525,9 +668,19 @@ function SidebarSection({
 }) {
   return (
     <View
-      style={[styles.sidebarSection, group.separated && styles.sectionRule]}
+      style={[
+        styles.sidebarSection,
+        group.compact && styles.sidebarSectionCompact,
+        group.separated && styles.sectionRule,
+        group.compact && group.separated && styles.sectionRuleCompact,
+      ]}
     >
-      <View style={styles.sectionHeader}>
+      <View
+        style={[
+          styles.sectionHeader,
+          group.compact && styles.sectionHeaderCompact,
+        ]}
+      >
         <Text style={styles.sectionTitle}>{group.title}</Text>
         <View style={styles.countBadge}>
           <Text style={styles.countBadgeText}>{group.count}</Text>
@@ -572,12 +725,6 @@ function SidebarSection({
             )}
           </View>
         ))}
-
-      {group.key === 'today' && (
-        <TouchableOpacity onPress={onAddNote} style={styles.newScratchRow}>
-          <Text style={styles.newScratchText}>+ New scratch</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
@@ -640,7 +787,7 @@ const stylesheet = createStyleSheet((theme) => ({
     borderBottomWidth: theme.layout.hairlineWidth,
     borderBottomColor: theme.colors.separator,
     backgroundColor: theme.colors.toolbarBackground,
-    paddingHorizontal: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.xl,
     zIndex: 20,
   },
   toolbarLeft: {
@@ -648,7 +795,9 @@ const stylesheet = createStyleSheet((theme) => ({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.md,
+    position: 'relative',
+    zIndex: 35,
   },
   toolbarCenter: {
     flex: 0.72,
@@ -659,43 +808,56 @@ const stylesheet = createStyleSheet((theme) => ({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.md,
     position: 'relative',
-    zIndex: 30,
+    zIndex: 50,
   },
   appTitle: {
     color: theme.colors.textPrimary,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
     flexShrink: 1,
-    marginLeft: theme.spacing.xs,
   },
   toolbarIconButton: {
-    width: 32,
-    height: 32,
+    width: theme.layout.iconButtonSize,
+    height: theme.layout.iconButtonSize,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: theme.radius.md,
     backgroundColor: 'transparent',
   },
+  toolbarIconButtonActive: {
+    backgroundColor: theme.colors.controlBackgroundActive,
+  },
   toolbarIconButtonDisabled: {
     opacity: 0.38,
   },
-  toolbarIconText: {
-    color: theme.colors.textSecondary,
-    fontSize: 22,
-    lineHeight: 29,
-    fontWeight: '500',
+  appIcon: {
+    width: 22,
     textAlign: 'center',
   },
-  toolbarIconTextDisabled: {
+  iconDefault: {
+    color: theme.colors.textSecondary,
+  },
+  iconDisabled: {
     color: theme.colors.textTertiary,
+  },
+  iconDanger: {
+    color: theme.colors.destructive,
   },
   toolbarDivider: {
     width: theme.layout.hairlineWidth,
     height: 24,
     backgroundColor: theme.colors.separatorStrong,
     marginHorizontal: theme.spacing.xs,
+  },
+  titleMenuContainer: {
+    minWidth: 0,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    position: 'relative',
   },
   segmentedControl: {
     flexDirection: 'row',
@@ -707,8 +869,8 @@ const stylesheet = createStyleSheet((theme) => ({
     borderColor: theme.colors.controlBorder,
   },
   segmentedOption: {
-    minWidth: 82,
-    height: 32,
+    minWidth: 76,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: theme.radius.md,
@@ -728,20 +890,16 @@ const stylesheet = createStyleSheet((theme) => ({
     fontWeight: '600',
   },
   searchField: {
-    width: 236,
-    height: 32,
+    width: 240,
+    height: 30,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: theme.radius.md,
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
-    backgroundColor: theme.colors.controlBackground,
-    paddingHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.searchBackground,
+    paddingHorizontal: theme.spacing.lg,
     gap: theme.spacing.sm,
-  },
-  searchIcon: {
-    color: theme.colors.textTertiary,
-    fontSize: 16,
   },
   searchInput: {
     flex: 1,
@@ -752,17 +910,17 @@ const stylesheet = createStyleSheet((theme) => ({
   searchShortcut: {
     color: theme.colors.textTertiary,
     fontSize: theme.typography.captionFontSize,
-    backgroundColor: theme.colors.controlBackground,
+    backgroundColor: theme.colors.badgeBackground,
     borderRadius: theme.radius.sm,
     paddingHorizontal: 5,
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  overflowMenu: {
+  settingsMenu: {
     position: 'absolute',
     right: 0,
-    top: 42,
-    width: 216,
+    top: 38,
+    width: 184,
     paddingVertical: 5,
     borderRadius: theme.radius.lg,
     borderWidth: theme.layout.hairlineWidth,
@@ -777,96 +935,148 @@ const stylesheet = createStyleSheet((theme) => ({
     shadowRadius: 24,
     zIndex: 40,
   },
-  overflowItem: {
+  noteMenu: {
+    position: 'absolute',
+    left: 0,
+    top: 34,
+    width: 196,
+    paddingVertical: 5,
+    borderRadius: theme.radius.lg,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
+    backgroundColor: theme.colors.controlBackgroundActive,
+    shadowColor: theme.colors.shadow,
+    shadowOffset: {
+      width: 0,
+      height: 10,
+    },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    zIndex: 45,
+  },
+  menuItem: {
     minHeight: 32,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
     borderRadius: theme.radius.md,
     marginHorizontal: 5,
     paddingHorizontal: theme.spacing.md,
   },
-  overflowItemText: {
+  menuItemText: {
+    flex: 1,
     color: theme.colors.textPrimary,
     fontSize: theme.typography.sidebarFontSize,
   },
-  overflowDestructiveText: {
+  menuItemDanger: {
     color: theme.colors.destructive,
-    fontSize: theme.typography.sidebarFontSize,
-  },
-  overflowSeparator: {
-    height: theme.layout.hairlineWidth,
-    backgroundColor: theme.colors.separator,
-    marginVertical: theme.spacing.xs,
   },
   body: {
     flex: 1,
     flexDirection: 'row',
     zIndex: 0,
   },
-  sidebar: {
-    width: theme.layout.sidebarWidth,
+  sidebarFrame: {
+    flexShrink: 0,
+    overflow: 'hidden',
     backgroundColor: theme.colors.sidebarBackground,
     borderRightWidth: theme.layout.hairlineWidth,
     borderRightColor: theme.colors.separator,
+  },
+  sidebar: {
+    width: theme.layout.sidebarWidth,
+    flex: 1,
+    paddingTop: theme.spacing.md,
   },
   sidebarScroll: {
     flex: 1,
   },
   sidebarContent: {
-    paddingTop: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.xl,
   },
-  sidebarSection: {
+  sidebarNewButton: {
+    height: 34,
+    marginHorizontal: theme.spacing.lg,
     paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    backgroundColor: theme.colors.controlBackgroundActive,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
+  },
+  sidebarNewButtonText: {
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.sidebarFontSize,
+    fontWeight: '600',
+  },
+  sidebarSection: {
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
+    paddingBottom: theme.spacing.lg,
+  },
+  sidebarSectionCompact: {
+    paddingTop: theme.spacing.xs,
+    paddingBottom: theme.spacing.xs,
   },
   sectionRule: {
     borderTopWidth: theme.layout.hairlineWidth,
     borderTopColor: theme.colors.separator,
-    marginTop: theme.spacing.sm,
-    paddingTop: theme.spacing.lg,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.xl2,
+  },
+  sectionRuleCompact: {
+    marginTop: theme.spacing.xs,
+    paddingTop: theme.spacing.md,
   },
   sectionHeader: {
-    height: 24,
+    height: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.sm,
-    marginBottom: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.xs,
+    marginBottom: theme.spacing.sm,
+  },
+  sectionHeaderCompact: {
+    marginBottom: 0,
   },
   sectionTitle: {
-    color: theme.colors.textPrimary,
+    color: theme.colors.textSecondary,
     fontSize: theme.typography.sectionFontSize,
-    fontWeight: '700',
+    fontWeight: '600',
+    letterSpacing: 0,
   },
   countBadge: {
-    minWidth: 24,
-    height: 21,
+    minWidth: 20,
+    height: 18,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.badgeBackground,
-    paddingHorizontal: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.xs,
   },
   countBadgeText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.typography.captionFontSize,
-    fontWeight: '700',
+    color: theme.colors.textTertiary,
+    fontSize: theme.typography.statusFontSize,
+    fontWeight: '500',
   },
   noteRow: {
     height: theme.layout.noteRowHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.sm,
+    borderRadius: theme.radius.lg,
+    paddingHorizontal: theme.spacing.xs,
   },
   noteRowSelected: {
     backgroundColor: theme.colors.selectionBackground,
   },
   noteTime: {
-    width: 72,
+    width: theme.layout.noteTimeWidth,
     color: theme.colors.textTertiary,
     fontSize: theme.typography.captionFontSize,
+    lineHeight: 17,
     fontVariant: ['tabular-nums'],
   },
   noteColorDot: {
@@ -883,18 +1093,10 @@ const stylesheet = createStyleSheet((theme) => ({
     flex: 1,
     color: theme.colors.textPrimary,
     fontSize: theme.typography.sidebarFontSize,
+    lineHeight: 17,
   },
   noteTitleSelected: {
     fontWeight: '600',
-  },
-  newScratchRow: {
-    height: 32,
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.sm,
-  },
-  newScratchText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.typography.sidebarFontSize,
   },
   emptySidebarText: {
     color: theme.colors.textTertiary,
@@ -944,7 +1146,7 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.editorBackground,
   },
   editorHeader: {
-    minHeight: 54,
+    minHeight: 52,
     justifyContent: 'flex-end',
     paddingHorizontal: theme.spacing.editorX,
     paddingBottom: theme.spacing.sm,
@@ -952,7 +1154,7 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   metadataText: {
     color: theme.colors.textTertiary,
-    fontSize: theme.typography.sidebarFontSize,
+    fontSize: theme.typography.metadataFontSize,
     fontWeight: '500',
   },
   editor: {
@@ -966,12 +1168,12 @@ const stylesheet = createStyleSheet((theme) => ({
     justifyContent: 'space-between',
     borderTopWidth: theme.layout.hairlineWidth,
     borderTopColor: theme.colors.separator,
-    backgroundColor: theme.colors.toolbarBackground,
+    backgroundColor: theme.colors.statusBackground,
     paddingHorizontal: theme.spacing.editorX,
   },
   statusText: {
     color: theme.colors.textTertiary,
-    fontSize: theme.typography.captionFontSize,
+    fontSize: theme.typography.statusFontSize,
     fontWeight: '500',
   },
 }));
@@ -1020,6 +1222,7 @@ function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
       notes: buckets.yesterday,
       count: buckets.yesterday.length,
       separated: true,
+      compact: buckets.yesterday.length === 0,
     },
     {
       key: 'past7',
@@ -1027,6 +1230,7 @@ function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
       notes: buckets.past7,
       count: buckets.past7.length,
       separated: true,
+      compact: buckets.past7.length === 0,
     },
     {
       key: 'later',
@@ -1034,6 +1238,7 @@ function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
       notes: buckets.later,
       count: buckets.later.length,
       separated: true,
+      compact: buckets.later.length === 0,
     },
     {
       key: 'forgotten',
@@ -1094,21 +1299,21 @@ function formatMetadata(note: Note): string {
   const date = new Date(timestamp);
   const datePrefix =
     startOfDay(timestamp) === startOfDay(Date.now())
-      ? 'Today'
+      ? `Today, ${formatFullDate(timestamp)}`
       : `${monthName(
           date.getMonth(),
         )} ${date.getDate()}, ${date.getFullYear()}`;
 
-  return `${datePrefix}, ${formatFullDate(timestamp)} - ${formatTime(
-    timestamp,
-  )} - ~${countWords(note.content)} words`;
+  return `${datePrefix} • ${formatTime(timestamp)} • ~${countWords(
+    note.content,
+  )} words`;
 }
 
 function formatStatus(content: string): string {
   const lines = content.split(/\r?\n/);
   const line = lines.length;
   const column = (lines[lines.length - 1]?.length ?? 0) + 1;
-  return `Ln ${line}, Col ${column} - Plain Text - LF - UTF-8`;
+  return `Ln ${line}, Col ${column} • Plain Text • LF • UTF-8`;
 }
 
 function countWords(content: string): number {

@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0E93594FB9D3ECB70F3354C3 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */; };
 		1CDAEB5D906071BDA9223AC4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */; };
 		4DEB51F097F099723D5E9EF0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */; };
 		5142014D2437B4B30078DB4F /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5142014C2437B4B30078DB4F /* AppDelegate.mm */; };
@@ -15,12 +14,18 @@
 		514201552437B4B40078DB4F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 514201532437B4B40078DB4F /* Main.storyboard */; };
 		514201582437B4B40078DB4F /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 514201572437B4B40078DB4F /* main.m */; };
 		53DA227A45BB5C4338101D4E /* NativeScratchEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */; };
+		5E88A7A40000000000000001 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E88A7A40000000000000002 /* Ionicons.ttf */; };
+		683EEE92473A47465CAFECE2 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D9E7E4BA85533644F542C82 /* libPods-ScratchPadMacOS-macOS.a */; };
 		A1B2C3D4E5F60718293A4B5C /* NativeScratchPreviewManager.m in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5061728394A5B6C /* NativeScratchPreviewManager.m */; };
 		CC7AC0C7900350F9D8A44A0C /* NativeScratchEditorManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 6848425F904275B75482F52D /* NativeScratchEditorManager.m */; };
+		D1A000000000000000000002 /* NativeMarkdownPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000001 /* NativeMarkdownPreviewView.swift */; };
+		D1A000000000000000000005 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = D1A000000000000000000004 /* MarkdownUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* ScratchPadMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScratchPadMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D9E7E4BA85533644F542C82 /* libPods-ScratchPadMacOS-macOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ScratchPadMacOS-macOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		49602F25296D1ACE170602E3 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.debug.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.debug.xcconfig"; sourceTree = "<group>"; };
 		514201492437B4B30078DB4F /* ScratchPadMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScratchPadMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5142014B2437B4B30078DB4F /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		5142014C2437B4B30078DB4F /* AppDelegate.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = AppDelegate.mm; sourceTree = "<group>"; };
@@ -29,15 +34,15 @@
 		514201562437B4B40078DB4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		514201572437B4B40078DB4F /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		514201592437B4B40078DB4F /* ScratchPadMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScratchPadMacOS.entitlements; sourceTree = "<group>"; };
-		552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ScratchPadMacOS-macOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E88A7A40000000000000002 /* Ionicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Ionicons.ttf; path = ../../assets/fonts/Ionicons.ttf; sourceTree = "<group>"; };
 		6848425F904275B75482F52D /* NativeScratchEditorManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorManager.m; sourceTree = "<group>"; };
 		7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorView.m; sourceTree = "<group>"; };
 		7A982EEB1587FB619A474166 /* NativeScratchEditorView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NativeScratchEditorView.h; sourceTree = "<group>"; };
-		B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.debug.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.debug.xcconfig"; sourceTree = "<group>"; };
+		A2B1FD48461970CBA9857B88 /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
 		B1C2D3E4F5061728394A5B6C /* NativeScratchPreviewManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchPreviewManager.m; sourceTree = "<group>"; };
 		B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D1A000000000000000000001 /* NativeMarkdownPreviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeMarkdownPreviewView.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,7 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0E93594FB9D3ECB70F3354C3 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */,
+				D1A000000000000000000005 /* MarkdownUI in Frameworks */,
+				683EEE92473A47465CAFECE2 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -63,7 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				552CFC8D18C58CA5EBAC6702 /* libPods-ScratchPadMacOS-macOS.a */,
+				3D9E7E4BA85533644F542C82 /* libPods-ScratchPadMacOS-macOS.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -78,19 +84,21 @@
 				514201562437B4B40078DB4F /* Info.plist */,
 				514201572437B4B40078DB4F /* main.m */,
 				514201592437B4B40078DB4F /* ScratchPadMacOS.entitlements */,
+				5E88A7A40000000000000002 /* Ionicons.ttf */,
 				7A982EEB1587FB619A474166 /* NativeScratchEditorView.h */,
 				7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */,
 				6848425F904275B75482F52D /* NativeScratchEditorManager.m */,
 				B1C2D3E4F5061728394A5B6C /* NativeScratchPreviewManager.m */,
+				D1A000000000000000000001 /* NativeMarkdownPreviewView.swift */,
 			);
 			path = "ScratchPadMacOS-macOS";
 			sourceTree = "<group>";
 		};
-		732F980983C6201F7B1C85CD /* Pods */ = {
+		7770EE8DA8F7AE11B61DBA49 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */,
-				F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */,
+				49602F25296D1ACE170602E3 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */,
+				A2B1FD48461970CBA9857B88 /* Pods-ScratchPadMacOS-macOS.release.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -111,7 +119,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */,
-				732F980983C6201F7B1C85CD /* Pods */,
+				7770EE8DA8F7AE11B61DBA49 /* Pods */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -152,19 +160,22 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5142015A2437B4B40078DB4F /* Build configuration list for PBXNativeTarget "ScratchPadMacOS-macOS" */;
 			buildPhases = (
-				6EBE19CE466682F2DF9AA088 /* [CP] Check Pods Manifest.lock */,
+				CBFEB3948583D18725037BF7 /* [CP] Check Pods Manifest.lock */,
 				514201452437B4B30078DB4F /* Sources */,
 				514201462437B4B30078DB4F /* Frameworks */,
 				514201472437B4B30078DB4F /* Resources */,
 				381D8A6E24576A4E00465D17 /* Bundle React Native code and images */,
-				19447AACF523A3D4435C0B61 /* [CP] Embed Pods Frameworks */,
-				34907766583C5D57C15B456B /* [CP] Copy Pods Resources */,
+				C9A5FCD863C5F25ADDC6028E /* [CP] Embed Pods Frameworks */,
+				9D5C41E7236BE0D36C51BB37 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = "ScratchPadMacOS-macOS";
+			packageProductDependencies = (
+				D1A000000000000000000004 /* MarkdownUI */,
+			);
 			productName = ScratchPadMacOS;
 			productReference = 514201492437B4B30078DB4F /* ScratchPadMacOS.app */;
 			productType = "com.apple.product-type.application";
@@ -195,6 +206,9 @@
 				Base,
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
+			packageReferences = (
+				D1A000000000000000000003 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -220,6 +234,7 @@
 			files = (
 				514201522437B4B40078DB4F /* Assets.xcassets in Resources */,
 				514201552437B4B40078DB4F /* Main.storyboard in Resources */,
+				5E88A7A40000000000000001 /* Ionicons.ttf in Resources */,
 				4DEB51F097F099723D5E9EF0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -241,52 +256,6 @@
 			shellPath = /bin/sh;
 			shellScript = "export NODE_BINARY=node\n../node_modules/react-native-macos/scripts/react-native-xcode.sh\n";
 		};
-		19447AACF523A3D4435C0B61 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-frameworks.sh",
-				"${PODS_ROOT}/hermes-engine/destroot/Library/Frameworks/macosx/hermes.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		34907766583C5D57C15B456B /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-resources.sh",
-				"${PODS_CONFIGURATION_BUILD_DIR}/AsyncStorage/AsyncStorage_resources.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/RCT-Folly/RCT-Folly_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/glog/glog_privacy.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AsyncStorage_resources.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RCT-Folly_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/glog_privacy.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		381D8A6E24576A4E00465D17 /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -305,7 +274,55 @@
 			shellPath = /bin/sh;
 			shellScript = "export NODE_BINARY=node\n../node_modules/react-native-macos/scripts/react-native-xcode.sh\n";
 		};
-		6EBE19CE466682F2DF9AA088 /* [CP] Check Pods Manifest.lock */ = {
+		9D5C41E7236BE0D36C51BB37 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-resources.sh",
+				"${PODS_CONFIGURATION_BUILD_DIR}/AsyncStorage/AsyncStorage_resources.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/RCT-Folly/RCT-Folly_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/RNSVG/RNSVGFilters.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/glog/glog_privacy.bundle",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AsyncStorage_resources.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RCT-Folly_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RNSVGFilters.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/glog_privacy.bundle",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C9A5FCD863C5F25ADDC6028E /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-frameworks.sh",
+				"${PODS_ROOT}/hermes-engine/destroot/Library/Frameworks/macosx/hermes.framework",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		CBFEB3948583D18725037BF7 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -346,6 +363,7 @@
 				53DA227A45BB5C4338101D4E /* NativeScratchEditorView.m in Sources */,
 				CC7AC0C7900350F9D8A44A0C /* NativeScratchEditorManager.m in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* NativeScratchPreviewManager.m in Sources */,
+				D1A000000000000000000002 /* NativeMarkdownPreviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,7 +425,7 @@
 		};
 		5142015B2437B4B40078DB4F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B046ECF9965982C42E08B0C8 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */;
+			baseConfigurationReference = 49602F25296D1ACE170602E3 /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -424,6 +442,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = ScratchPadMacOS;
 				SDKROOT = macosx;
+				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 			};
@@ -431,7 +450,7 @@
 		};
 		5142015C2437B4B40078DB4F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F7D6804711AD750278CCDE5F /* Pods-ScratchPadMacOS-macOS.release.xcconfig */;
+			baseConfigurationReference = A2B1FD48461970CBA9857B88 /* Pods-ScratchPadMacOS-macOS.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -447,6 +466,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = ScratchPadMacOS;
 				SDKROOT = macosx;
+				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -600,6 +620,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D1A000000000000000000003 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D1A000000000000000000004 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1A000000000000000000003 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
 }

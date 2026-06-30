@@ -1,6 +1,7 @@
 # ScratchPadMacOS
 
 React Native + react-native-macos scratch pad app with:
+
 - Multiple notes (persisted individually)
 - Per-note sidebar color tags
 - Light/dark theme toggle
@@ -12,11 +13,13 @@ This project is configured to use a dedicated Metro port (`8087`) to avoid colli
 Run in two terminals from project root:
 
 Terminal A:
+
 ```bash
 yarn start:metro
 ```
 
 Terminal B:
+
 ```bash
 yarn start:macos
 ```
@@ -37,6 +40,7 @@ yarn start:macos
 ## Process Reset (When Things Get Weird)
 
 Kill app + Metro processes:
+
 ```bash
 pkill -f "ScratchPadMacOS" || true
 pkill -f "run-macos" || true
@@ -46,6 +50,7 @@ pkill -f "node .*cli.js start" || true
 ```
 
 Clear watch/cache:
+
 ```bash
 watchman watch-del-all || true
 rm -rf $TMPDIR/metro-*
@@ -56,6 +61,7 @@ Then restart with the two-terminal flow above.
 ## Full Clean Rebuild (macOS)
 
 Use this after native code changes or persistent startup issues:
+
 ```bash
 rm -rf macos/build
 cd macos && pod install --repo-update && cd ..
@@ -65,6 +71,7 @@ yarn start:macos
 ```
 
 Deeper reset for pod issues:
+
 ```bash
 cd macos
 pod deintegrate
@@ -73,22 +80,32 @@ pod install --repo-update
 cd ..
 ```
 
+Deep clean for big native side changes:
+
+```bash
+yarn deep:clean:macos
+```
+
 ## Common Errors
 
 ### `No script URL provided`
+
 Usually means Metro is not running on the expected port.
 
 Fix:
+
 1. Start Metro with `yarn start:metro` (port `8087`).
 2. Run app with `yarn start:macos`.
 3. If still broken, run the reset steps above and rebuild.
 
 ### Fast Refresh not updating
+
 - Ensure Metro and app are started with the two-terminal flow.
 - Confirm app connects to the same port (`8087`).
 - Native file changes (`.m/.mm/.h`) require rebuild, not just hot reload.
 
 ### Multiple RN projects conflict
+
 This repo is pinned to `8087` specifically to avoid that. Always run scripts from this repo root.
 
 ## Development Notes

@@ -7,6 +7,7 @@ interface NativeScratchPreviewNativeProps {
   lineHeight?: number;
   textInsetHorizontal?: number;
   textInsetVertical?: number;
+  contentMaxWidth?: number;
   darkMode?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -20,6 +21,7 @@ interface NativeScratchPreviewProps {
   lineHeight?: number;
   textInsetHorizontal?: number;
   textInsetVertical?: number;
+  contentMaxWidth?: number;
   darkMode?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -30,6 +32,7 @@ export default function NativeScratchPreview({
   lineHeight = 25,
   textInsetHorizontal = 44,
   textInsetVertical = 16,
+  contentMaxWidth = 0,
   darkMode = false,
   style,
 }: NativeScratchPreviewProps) {
@@ -40,6 +43,7 @@ export default function NativeScratchPreview({
       lineHeight={lineHeight}
       textInsetHorizontal={textInsetHorizontal}
       textInsetVertical={textInsetVertical}
+      contentMaxWidth={contentMaxWidth}
       darkMode={darkMode}
       style={style}
     />
