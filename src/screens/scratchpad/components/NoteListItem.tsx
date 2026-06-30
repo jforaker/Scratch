@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
 import { type GestureResponderEvent, Text } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
-const TamaguiButton = require('../../../components/TamaguiButton').default;
-const AppIcon = require('../../../components/AppIcon').default;
+import AppButton from '../../../components/AppButton';
+import { FileMinusCorner } from 'lucide-react-native';
 
 interface NoteListItemProps {
   noteId: string;
@@ -26,8 +26,8 @@ function NoteListItem({
   const { styles } = useStyles(stylesheet);
 
   return (
-    <TamaguiButton
-      unstyled
+    <AppButton
+      variant="unstyled"
       onPress={() => onSelect(noteId)}
       onPressIn={(event: GestureResponderEvent) => onPressIn(noteId, event)}
       style={[
@@ -35,13 +35,9 @@ function NoteListItem({
         isSelected && styles.noteItemSelected,
         { backgroundColor },
       ]}
-      pressStyle={styles.noteItemPressed}
+      pressedOpacity={0.9}
     >
-      <AppIcon
-        name={isSelected ? 'document' : 'document-outline'}
-        size={14}
-        color={textColor}
-      />
+      <FileMinusCorner size={14} color={textColor} />
       <Text
         numberOfLines={1}
         style={[
@@ -52,7 +48,7 @@ function NoteListItem({
       >
         {title}
       </Text>
-    </TamaguiButton>
+    </AppButton>
   );
 }
 
@@ -68,7 +64,6 @@ const stylesheet = createStyleSheet((theme) => ({
     borderWidth: theme.layout.hairlineWidth,
     borderColor: 'transparent',
   },
-  noteItemPressed: { opacity: 0.9 },
   noteItemSelected: {
     backgroundColor: theme.colors.sidebarSelected,
     borderColor: theme.colors.headerBorder,
@@ -77,6 +72,7 @@ const stylesheet = createStyleSheet((theme) => ({
     color: theme.colors.text,
     fontSize: theme.typography.listFontSize,
     fontFamily: theme.typography.fontFamily,
+    flexShrink: 1,
     opacity: 0.9,
   },
   noteItemTextSelected: {

@@ -29,8 +29,8 @@ export default function ScratchPad() {
         isSidebarCollapsed={isSidebarCollapsed}
         themeMode={themeMode}
         onToggleSidebar={toggleSidebar}
-        onDelete={handleDelete}
-        onClear={handleClear}
+        onDelete={() => handleDelete(selectedNote?.id ?? undefined)}
+        onClear={() => handleClear(selectedNote?.id ?? undefined)}
         onToggleTheme={handleToggleTheme}
       />
 

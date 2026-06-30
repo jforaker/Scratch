@@ -1,14 +1,13 @@
 import React from 'react';
 import { View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
+import { Lucide } from '@react-native-vector-icons/lucide';
+import AppButton from '../../../components/AppButton';
+import AppIcon from '../../../components/AppIcon';
 
 interface SidebarFooterProps {
   onAddNote: () => void;
 }
-
-const TamaguiButton = require('../../../components/TamaguiButton').default;
-const AppIcon = require('../../../components/AppIcon').default;
-const PRESSED_STYLE = { opacity: 0.85 };
 
 export default function SidebarFooter({ onAddNote }: SidebarFooterProps) {
   const { styles, theme } = useStyles(stylesheet);
@@ -23,22 +22,19 @@ export default function SidebarFooter({ onAddNote }: SidebarFooterProps) {
         },
       ]}
     >
-      <TamaguiButton
-        size="$3"
+      <AppButton
         onPress={onAddNote}
         borderRadius={theme.radius.md}
         backgroundColor={theme.colors.iconButtonBackground}
-        color={theme.colors.text}
         style={styles.addButton}
-        pressStyle={PRESSED_STYLE}
+        pressedOpacity={0.85}
+        icon={
+          <AppIcon name="add-outline" color={theme.colors.text} size={14} />
+        }
       >
-        <AppIcon
-          name="add-circle-outline"
-          size={16}
-          color={theme.colors.text}
-        />{' '}
         Add Note
-      </TamaguiButton>
+      </AppButton>
+      <Lucide name="plus" color={theme.colors.text} size={14} />
     </View>
   );
 }

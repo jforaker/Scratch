@@ -16,8 +16,8 @@
 		53DA227A45BB5C4338101D4E /* NativeScratchEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */; };
 		652A9A4A6A8A43F8B6B9AC01 /* NotoSans-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 652A9A4A6A8A43F8B6B9AC02 /* NotoSans-Variable.ttf */; };
 		652A9A4A6A8A43F8B6B9AC03 /* NotoSans-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 652A9A4A6A8A43F8B6B9AC04 /* NotoSans-Italic-Variable.ttf */; };
-		98C2F27A03CE4A2AA0B6A9D1 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 98C2F27A03CE4A2AA0B6A9D2 /* Ionicons.ttf */; };
 		7D59EDDDF88C5DF0D431E595 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 02CA3A00E906C50146EB0468 /* libPods-ScratchPadMacOS-macOS.a */; };
+		98C2F27A03CE4A2AA0B6A9D1 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 98C2F27A03CE4A2AA0B6A9D2 /* Ionicons.ttf */; };
 		CC7AC0C7900350F9D8A44A0C /* NativeScratchEditorManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 6848425F904275B75482F52D /* NativeScratchEditorManager.m */; };
 /* End PBXBuildFile section */
 
@@ -34,10 +34,10 @@
 		514201592437B4B40078DB4F /* ScratchPadMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ScratchPadMacOS.entitlements; sourceTree = "<group>"; };
 		652A9A4A6A8A43F8B6B9AC02 /* NotoSans-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "NotoSans-Variable.ttf"; path = "../../assets/fonts/NotoSans-Variable.ttf"; sourceTree = "<group>"; };
 		652A9A4A6A8A43F8B6B9AC04 /* NotoSans-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "NotoSans-Italic-Variable.ttf"; path = "../../assets/fonts/NotoSans-Italic-Variable.ttf"; sourceTree = "<group>"; };
-		98C2F27A03CE4A2AA0B6A9D2 /* Ionicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Ionicons.ttf; path = "../../assets/fonts/Ionicons.ttf"; sourceTree = "<group>"; };
 		6848425F904275B75482F52D /* NativeScratchEditorManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorManager.m; sourceTree = "<group>"; };
 		7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorView.m; sourceTree = "<group>"; };
 		7A982EEB1587FB619A474166 /* NativeScratchEditorView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NativeScratchEditorView.h; sourceTree = "<group>"; };
+		98C2F27A03CE4A2AA0B6A9D2 /* Ionicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Ionicons.ttf; path = ../../assets/fonts/Ionicons.ttf; sourceTree = "<group>"; };
 		9B0CBA7DE82D2A80279E53CE /* Pods-ScratchPadMacOS-macOS.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.debug.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.debug.xcconfig"; sourceTree = "<group>"; };
 		B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CCDD5262BCFA4B07DC1DFDC4 /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
@@ -259,6 +259,7 @@
 				"${PODS_ROOT}/Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/AsyncStorage/AsyncStorage_resources.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/RCT-Folly/RCT-Folly_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/RNSVG/RNSVGFilters.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/boost/boost_privacy.bundle",
@@ -268,6 +269,7 @@
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AsyncStorage_resources.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RCT-Folly_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RNSVGFilters.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/boost_privacy.bundle",

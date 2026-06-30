@@ -3,9 +3,8 @@ import { Text, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { ThemeMode } from '../../../constants/theme';
 
-const TamaguiButton = require('../../../components/TamaguiButton').default;
-const AppIcon = require('../../../components/AppIcon').default;
-const PRESSED_STYLE = { opacity: 0.85 };
+import AppButton from '../../../components/AppButton';
+import AppIcon from '../../../components/AppIcon';
 
 interface ScratchPadHeaderProps {
   isSidebarCollapsed: boolean;
@@ -28,10 +27,11 @@ export default function ScratchPadHeader({
 
   return (
     <View style={styles.header}>
-      <TamaguiButton
-        unstyled
+      <AppButton
+        variant="unstyled"
         onPress={onToggleSidebar}
         style={styles.sidebarToggle}
+        pressedOpacity={0.85}
         accessibilityLabel={
           isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
         }
@@ -41,26 +41,24 @@ export default function ScratchPadHeader({
           size={18}
           color={theme.colors.text}
         />
-      </TamaguiButton>
+      </AppButton>
       <Text style={styles.title}>Scratch Pad</Text>
       <View style={styles.headerRight}>
-        <TamaguiButton
-          size="$3"
+        <AppButton
           onPress={onDelete}
           borderRadius={theme.radius.pill}
           backgroundColor="#8F342C"
-          color="#FFFFFF"
-          pressStyle={PRESSED_STYLE}
+          pressedOpacity={0.85}
+          textColor="#FFFFFF"
         >
           <AppIcon name="trash-outline" size={16} color="#FFFFFF" /> Delete
-        </TamaguiButton>
-        <TamaguiButton
-          size="$3"
+        </AppButton>
+        <AppButton
           onPress={onClear}
           borderRadius={theme.radius.pill}
           backgroundColor={theme.colors.clearButton}
-          color={theme.colors.clearButtonText}
-          pressStyle={PRESSED_STYLE}
+          pressedOpacity={0.85}
+          textColor={theme.colors.clearButtonText}
         >
           <AppIcon
             name="sparkles-outline"
@@ -68,14 +66,12 @@ export default function ScratchPadHeader({
             color={theme.colors.clearButtonText}
           />{' '}
           Clear
-        </TamaguiButton>
-        <TamaguiButton
-          size="$3"
+        </AppButton>
+        <AppButton
           onPress={onToggleTheme}
           borderRadius={theme.radius.pill}
           backgroundColor={theme.colors.iconButtonBackground}
-          color={theme.colors.text}
-          pressStyle={PRESSED_STYLE}
+          pressedOpacity={0.85}
           accessibilityLabel={
             themeMode === 'dark'
               ? 'Switch to light mode'
@@ -88,7 +84,7 @@ export default function ScratchPadHeader({
             color={theme.colors.text}
           />{' '}
           {themeMode === 'dark' ? 'Light' : 'Dark'}
-        </TamaguiButton>
+        </AppButton>
       </View>
     </View>
   );
