@@ -10,6 +10,11 @@ interface NativeScratchEditorNativeProps {
   text: string;
   placeholder?: string;
   fontSize?: number;
+  lineHeight?: number;
+  textInsetHorizontal?: number;
+  textInsetVertical?: number;
+  editable?: boolean;
+  markdownPreview?: boolean;
   darkMode?: boolean;
   onChange?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   style?: StyleProp<ViewStyle>;
@@ -23,6 +28,11 @@ interface NativeScratchEditorProps {
   onChangeText?: (text: string) => void;
   placeholder?: string;
   fontSize?: number;
+  lineHeight?: number;
+  textInsetHorizontal?: number;
+  textInsetVertical?: number;
+  editable?: boolean;
+  markdownPreview?: boolean;
   darkMode?: boolean;
   style?: StyleProp<ViewStyle>;
 }
@@ -31,7 +41,12 @@ export default function NativeScratchEditor({
   text,
   onChangeText,
   placeholder,
-  fontSize = 15,
+  fontSize = 16,
+  lineHeight = 25,
+  textInsetHorizontal = 44,
+  textInsetVertical = 30,
+  editable = true,
+  markdownPreview = false,
   darkMode = false,
   style,
 }: NativeScratchEditorProps) {
@@ -47,6 +62,11 @@ export default function NativeScratchEditor({
       text={text}
       placeholder={placeholder}
       fontSize={fontSize}
+      lineHeight={lineHeight}
+      textInsetHorizontal={textInsetHorizontal}
+      textInsetVertical={textInsetVertical}
+      editable={editable}
+      markdownPreview={markdownPreview}
       darkMode={darkMode}
       onChange={handleChange}
       style={style}
