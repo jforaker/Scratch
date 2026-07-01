@@ -1,6 +1,8 @@
 import type { Note } from '../../types/Note';
 import type { SidebarGroup, SidebarGroupKey } from './types';
 
+export const sidebarTitleCharacterLimit = 28;
+
 export function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
   const buckets: Record<Exclude<SidebarGroupKey, 'trash'>, Note[]> = {
     today: [],
@@ -105,6 +107,18 @@ export function getSidebarTitle(note: Note): string {
     .trim();
 
   return stripped.length > 0 ? stripped : 'Untitled scratch';
+}
+
+export function getCompactSidebarTitle(note: Note): string {
+  const title = getSidebarTitle(note);
+  const characters = Array.from(title);
+
+  if (characters.length <= sidebarTitleCharacterLimit) return title;
+
+  return `${characters
+    .slice(0, sidebarTitleCharacterLimit - 3)
+    .join('')
+    .trimEnd()}...`;
 }
 
 export function formatSidebarDateLabel(note: Note): string {

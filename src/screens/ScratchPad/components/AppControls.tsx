@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { IconName } from '../types';
 
@@ -12,14 +18,31 @@ export function ToolbarIconButton({
   onPress,
   disabled = false,
   active = false,
+  flipX = false,
 }: {
   label: string;
   icon: IconName;
   onPress?: () => void;
   disabled?: boolean;
   active?: boolean;
+  flipX?: boolean;
 }) {
   const { styles } = useStyles(stylesheet);
+  const flipProgress = useSharedValue(flipX ? 1 : 0);
+
+  useEffect(() => {
+    flipProgress.value = withTiming(flipX ? 1 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [flipProgress, flipX]);
+
+  const animatedIconStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 500 },
+      { rotateY: `${flipProgress.value * 180}deg` },
+    ],
+  }));
 
   return (
     <TouchableOpacity
@@ -35,7 +58,9 @@ export function ToolbarIconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
     >
-      <AppIcon name={icon} disabled={disabled} />
+      <Animated.View style={animatedIconStyle}>
+        <AppIcon name={icon} disabled={disabled} />
+      </Animated.View>
     </TouchableOpacity>
   );
 }

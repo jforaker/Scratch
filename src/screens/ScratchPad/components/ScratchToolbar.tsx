@@ -15,7 +15,11 @@ export function ScratchToolbar({
   isNoteMenuOpen,
   isSettingsMenuOpen,
   themeMode,
+  canNavigatePrevious,
+  canNavigateNext,
   onToggleSidebar,
+  onNavigatePrevious,
+  onNavigateNext,
   onChangeViewMode,
   onChangeSearchText,
   onToggleNoteMenu,
@@ -31,7 +35,11 @@ export function ScratchToolbar({
   isNoteMenuOpen: boolean;
   isSettingsMenuOpen: boolean;
   themeMode: ThemeMode;
+  canNavigatePrevious: boolean;
+  canNavigateNext: boolean;
   onToggleSidebar: () => void;
+  onNavigatePrevious: () => void;
+  onNavigateNext: () => void;
   onChangeViewMode: (value: ViewMode) => void;
   onChangeSearchText: (value: string) => void;
   onToggleNoteMenu: () => void;
@@ -48,17 +56,20 @@ export function ScratchToolbar({
         <ToolbarIconButton
           label={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
           icon={isSidebarCollapsed ? 'sidebar-open' : 'sidebar-close'}
+          flipX={!isSidebarCollapsed}
           onPress={onToggleSidebar}
         />
         <ToolbarIconButton
           label="Previous scratch"
           icon="chevron-left"
-          disabled
+          disabled={!canNavigatePrevious}
+          onPress={onNavigatePrevious}
         />
         <ToolbarIconButton
           label="Next scratch"
           icon="chevron-right"
-          disabled
+          disabled={!canNavigateNext}
+          onPress={onNavigateNext}
         />
         <View style={styles.titleMenuContainer}>
           <Text numberOfLines={1} style={styles.appTitle}>

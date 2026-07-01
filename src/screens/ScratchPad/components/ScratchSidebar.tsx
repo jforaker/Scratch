@@ -1,10 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,10 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { Note } from '../../../types/Note';
-import {
-  formatSidebarDateLabel,
-  getSidebarTitle,
-} from '../noteUtils';
+import { formatSidebarDateLabel, getCompactSidebarTitle } from '../noteUtils';
 import type { SidebarGroup } from '../types';
 import { AppIcon } from './AppControls';
 
@@ -147,7 +139,7 @@ function SidebarNoteRow({
   onPress: () => void;
 }) {
   const { styles } = useStyles(stylesheet);
-  const title = getSidebarTitle(note);
+  const title = getCompactSidebarTitle(note);
   const dateLabel = formatSidebarDateLabel(note);
 
   return (
@@ -195,6 +187,7 @@ const stylesheet = createStyleSheet((theme) => ({
     borderRadius: theme.radius.md,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: theme.spacing.sm,
     backgroundColor: theme.colors.controlBackgroundActive,
     borderWidth: theme.layout.hairlineWidth,
