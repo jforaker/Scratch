@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   requireNativeComponent,
   type ViewStyle,
@@ -50,6 +50,7 @@ export default function NativeScratchEditor({
   darkMode = false,
   style,
 }: NativeScratchEditorProps) {
+  const [initialText] = useState(text);
   const handleChange = useCallback(
     (event: NativeSyntheticEvent<{ text: string }>) => {
       onChangeText?.(event.nativeEvent.text);
@@ -59,7 +60,7 @@ export default function NativeScratchEditor({
 
   return (
     <NativeScratchEditorView
-      text={text}
+      text={initialText}
       placeholder={placeholder}
       fontSize={fontSize}
       lineHeight={lineHeight}

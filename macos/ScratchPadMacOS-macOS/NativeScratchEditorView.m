@@ -97,10 +97,21 @@
   if ([text isEqualToString:_text ?: @""]) {
     return;
   }
+
+  if ([self isTextViewFocused]) {
+    _text = [_textView.string copy];
+    return;
+  }
+
   _text = [text copy];
   [self renderText];
   [self applyTheme];
   [self setNeedsDisplay:YES]; // redraw placeholder if needed
+}
+
+- (BOOL)isTextViewFocused
+{
+  return self.window.firstResponder == _textView;
 }
 
 - (void)renderText
@@ -112,35 +123,47 @@
 
 - (void)setPlaceholder:(NSString *)placeholder
 {
+  if ([placeholder isEqualToString:_placeholder ?: @""]) {
+    return;
+  }
   _placeholder = [placeholder copy];
   [self setNeedsDisplay:YES];
 }
 
 - (void)setEditable:(BOOL)editable
 {
+  if (_editable == editable) {
+    return;
+  }
   _editable = editable;
   [self applyInteractionMode];
-  [self renderText];
   [self applyTheme];
 }
 
 - (void)setFontSize:(CGFloat)fontSize
 {
+  if (_fontSize == fontSize) {
+    return;
+  }
   _fontSize = fontSize;
   _textView.font = [NSFont userFixedPitchFontOfSize:fontSize];
-  [self renderText];
   [self applyTheme];
 }
 
 - (void)setLineHeight:(CGFloat)lineHeight
 {
+  if (_lineHeight == lineHeight) {
+    return;
+  }
   _lineHeight = lineHeight;
-  [self renderText];
   [self applyTheme];
 }
 
 - (void)setTextInsetHorizontal:(CGFloat)textInsetHorizontal
 {
+  if (_textInsetHorizontal == textInsetHorizontal) {
+    return;
+  }
   _textInsetHorizontal = textInsetHorizontal;
   _textView.textContainerInset = NSMakeSize(_textInsetHorizontal, _textInsetVertical);
   [self updateTextViewFrame];
@@ -149,6 +172,9 @@
 
 - (void)setTextInsetVertical:(CGFloat)textInsetVertical
 {
+  if (_textInsetVertical == textInsetVertical) {
+    return;
+  }
   _textInsetVertical = textInsetVertical;
   _textView.textContainerInset = NSMakeSize(_textInsetHorizontal, _textInsetVertical);
   [self updateTextViewFrame];
@@ -157,6 +183,9 @@
 
 - (void)setContentMaxWidth:(CGFloat)contentMaxWidth
 {
+  if (_contentMaxWidth == contentMaxWidth) {
+    return;
+  }
   _contentMaxWidth = contentMaxWidth;
   [self updateTextViewFrame];
   [self setNeedsDisplay:YES];
@@ -194,8 +223,10 @@
 
 - (void)setDarkMode:(BOOL)darkMode
 {
+  if (_darkMode == darkMode) {
+    return;
+  }
   _darkMode = darkMode;
-  [self renderText];
   [self applyTheme];
   [self setNeedsDisplay:YES];
 }

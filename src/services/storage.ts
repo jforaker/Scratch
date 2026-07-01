@@ -76,7 +76,6 @@ export async function createNote(): Promise<Note> {
   const note: Note = {
     id,
     content: '',
-    color: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -99,23 +98,6 @@ export async function deleteNote(id: string): Promise<void> {
 
 export async function clearNoteContent(id: string): Promise<void> {
   await saveNoteContent(id, '');
-}
-
-export async function saveNoteColor(
-  id: string,
-  color: string | null,
-): Promise<void> {
-  const existing = await loadNote(id);
-
-  if (!existing) return;
-
-  const updated: Note = {
-    ...existing,
-    color,
-    updatedAt: Date.now(),
-  };
-
-  await AsyncStorage.setItem(noteKey(id), JSON.stringify(updated));
 }
 
 // --- UI preferences ---

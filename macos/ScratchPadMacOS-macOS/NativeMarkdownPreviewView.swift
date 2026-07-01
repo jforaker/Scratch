@@ -89,21 +89,30 @@ private struct MarkdownPreviewContent: View {
   let darkMode: Bool
 
   var body: some View {
-    ScrollView {
-      Markdown(text.isEmpty ? " " : text)
-        .markdownTheme(previewTheme)
-        .textSelection(.enabled)
-        .frame(maxWidth: readableWidth, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, textInsetHorizontal)
+    GeometryReader { geometry in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          Markdown(text.isEmpty ? " " : text)
+            .markdownTheme(previewTheme)
+            .textSelection(.enabled)
+            .frame(maxWidth: readableWidth, alignment: .leading)
+        }
+        .padding(.leading, effectiveTextInsetHorizontal)
+        .padding(.trailing, textInsetHorizontal)
         .padding(.vertical, textInsetVertical)
+        .frame(width: geometry.size.width, alignment: .leading)
+      }
+      .background(Color.clear)
     }
-    .background(Color.clear)
     .environment(\.colorScheme, darkMode ? .dark : .light)
   }
 
   private var readableWidth: CGFloat? {
     contentMaxWidth > 0 ? contentMaxWidth : nil
+  }
+
+  private var effectiveTextInsetHorizontal: CGFloat {
+    textInsetHorizontal + 5
   }
 
   private var previewTheme: Theme {

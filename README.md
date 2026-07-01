@@ -31,7 +31,7 @@ yarn start:macos
 - `yarn start:macos`
   - Builds/runs macOS app, connects to Metro on `8087`, no internal packager.
 - `yarn macos`
-  - Alias run command for macOS (also no packager, port `8087`).
+  - Alias for `yarn start:macos`.
 - `yarn lint`
   - Runs ESLint.
 - `yarn test`

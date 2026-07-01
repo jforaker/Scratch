@@ -24,7 +24,7 @@ const baseTypography = {
   statusFontSize: 11,
   captionFontSize: 12,
   fontFamily: undefined, // system font
-  editorFontFamily: 'Menlo',
+  // editorFontFamily: 'Mono', // 'Menlo',
 } as const;
 
 const baseRadius = {
