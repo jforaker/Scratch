@@ -24,12 +24,28 @@ Terminal B:
 yarn start:macos
 ```
 
+After a native change (`.m/.mm/.h/.swift`, pbxproj, bundled resources), just re-run `yarn start:macos` — it quits the running app, does an incremental build (only changed files recompile), and relaunches. If things are stale or broken, use the full refresh:
+
+```bash
+yarn start:macos:clean
+```
+
 ## Scripts
 
 - `yarn start:metro`
   - Starts Metro on `8087` with `--reset-cache`.
 - `yarn start:macos`
-  - Builds/runs macOS app, connects to Metro on `8087`, no internal packager.
+  - Quits the running app, incrementally builds/runs the macOS app, connects to Metro on `8087`, no internal packager. This is the fast path for small native changes.
+- `yarn start:macos:clean`
+  - Full refresh: quits the running app, runs `light:clean:macos` (build output + DerivedData), installs macOS Pods, then builds and starts the app.
+- `yarn quit:macos`
+  - Quits the running ScratchPadMacOS app if it is running.
+- `yarn pods:macos`
+  - Runs `pod install` from the `macos` directory.
+- `yarn clean:metro`
+  - Kills app/Metro processes and clears watchman/Metro caches. No rebuild.
+- `yarn mega:clean`
+  - Nuclear option: kills Metro, clears caches, reinstalls `node_modules` and Pods.
 - `yarn macos`
   - Alias for `yarn start:macos`.
 - `yarn lint`
@@ -37,23 +53,14 @@ yarn start:macos
 - `yarn test`
   - Runs Jest.
 
+> Why quit first? `run-macos` launches the app with `open`, and if an old instance is still running, macOS just refocuses it — you end up testing stale native code with fresh JS from Metro.
+
 ## Process Reset (When Things Get Weird)
 
-Kill app + Metro processes:
+Kill app + Metro processes and clear watchman/Metro caches:
 
 ```bash
-pkill -f "ScratchPadMacOS" || true
-pkill -f "run-macos" || true
-pkill -f "react-native start" || true
-pkill -f "metro" || true
-pkill -f "node .*cli.js start" || true
-```
-
-Clear watch/cache:
-
-```bash
-watchman watch-del-all || true
-rm -rf $TMPDIR/metro-*
+yarn clean:metro
 ```
 
 Then restart with the two-terminal flow above.
@@ -63,27 +70,24 @@ Then restart with the two-terminal flow above.
 Use this after native code changes or persistent startup issues:
 
 ```bash
-rm -rf macos/build
-cd macos && pod install --repo-update && cd ..
 yarn start:metro
 # in second terminal:
-yarn start:macos
+yarn start:macos:clean
 ```
 
-Deeper reset for pod issues:
+Deeper reset for pod or dependency issues (reinstalls `node_modules` and Pods):
 
 ```bash
-cd macos
-pod deintegrate
-rm -rf Pods Podfile.lock
-pod install --repo-update
-cd ..
+yarn mega:clean
 ```
 
-Deep clean for big native side changes:
+Final script lineup:
 
 ```bash
-yarn deep:clean:macos
+yarn start:macos        — fast path (quit + incremental build + relaunch)
+yarn start:macos:clean  — full refresh (quit + clean + pods + build)
+yarn clean:metro        — kill processes + Metro/watchman caches, no rebuild
+yarn mega:clean         — nuclear (node_modules + Pods reinstall)
 ```
 
 ## Common Errors

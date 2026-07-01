@@ -10,6 +10,7 @@ interface NativeScratchEditorNativeProps {
   text: string;
   placeholder?: string;
   fontSize?: number;
+  fontFamily?: string;
   lineHeight?: number;
   textInsetHorizontal?: number;
   textInsetVertical?: number;
@@ -28,6 +29,7 @@ interface NativeScratchEditorProps {
   onChangeText?: (text: string) => void;
   placeholder?: string;
   fontSize?: number;
+  fontFamily?: string;
   lineHeight?: number;
   textInsetHorizontal?: number;
   textInsetVertical?: number;
@@ -42,6 +44,7 @@ export default function NativeScratchEditor({
   onChangeText,
   placeholder,
   fontSize = 16,
+  fontFamily,
   lineHeight = 25,
   textInsetHorizontal = 44,
   textInsetVertical = 30,
@@ -63,6 +66,7 @@ export default function NativeScratchEditor({
       text={initialText}
       placeholder={placeholder}
       fontSize={fontSize}
+      fontFamily={fontFamily}
       lineHeight={lineHeight}
       textInsetHorizontal={textInsetHorizontal}
       textInsetVertical={textInsetVertical}

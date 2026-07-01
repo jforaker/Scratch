@@ -13,7 +13,7 @@ const baseSpacing = {
 } as const;
 
 const baseTypography = {
-  editorFontSize: 16,
+  editorFontSize: 15,
   editorLineHeight: 25,
   previewFontSize: 16,
   previewLineHeight: 25,

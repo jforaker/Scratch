@@ -1,5 +1,5 @@
 #!/bin/bash
-# mini-clean: Kill app/Metro processes and clear watch/cache
+# clean-metro: Kill app/Metro processes and clear watch/cache
 
 pkill -f "ScratchPadMacOS" || true
 pkill -f "run-macos" || true
@@ -10,4 +10,4 @@ pkill -f "node .*cli.js start" || true
 watchman watch-del-all || true
 rm -rf $TMPDIR/metro-*
 
-echo "mini-clean done"
+echo "clean-metro done"

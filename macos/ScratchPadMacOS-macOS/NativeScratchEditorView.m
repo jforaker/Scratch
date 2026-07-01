@@ -1,5 +1,63 @@
 #import "NativeScratchEditorView.h"
 
+@interface ScratchPadTextView : NSTextView
+@end
+
+@implementation ScratchPadTextView
+
+- (BOOL)performKeyEquivalent:(NSEvent *)event
+{
+  NSEventModifierFlags flags = event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask;
+  NSString *characters = event.charactersIgnoringModifiers.lowercaseString;
+  BOOL isUndoShortcut =
+    [characters isEqualToString:@"z"] &&
+    (flags == NSEventModifierFlagCommand ||
+     flags == (NSEventModifierFlagCommand | NSEventModifierFlagShift));
+
+  if (!isUndoShortcut) {
+    return [super performKeyEquivalent:event];
+  }
+
+  if ((flags & NSEventModifierFlagShift) == NSEventModifierFlagShift) {
+    [self redo:self];
+  } else {
+    [self undo:self];
+  }
+
+  return YES;
+}
+
+- (void)undo:(id)sender
+{
+  NSUndoManager *undoManager = self.undoManager;
+  if (undoManager.canUndo) {
+    [undoManager undo];
+  }
+}
+
+- (void)redo:(id)sender
+{
+  NSUndoManager *undoManager = self.undoManager;
+  if (undoManager.canRedo) {
+    [undoManager redo];
+  }
+}
+
+- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item
+{
+  if (item.action == @selector(undo:)) {
+    return self.undoManager.canUndo;
+  }
+
+  if (item.action == @selector(redo:)) {
+    return self.undoManager.canRedo;
+  }
+
+  return [super validateUserInterfaceItem:item];
+}
+
+@end
+
 @interface NativeScratchEditorView () <NSTextViewDelegate>
 @property (nonatomic, strong) NSScrollView *scrollView;
 @property (nonatomic, strong) NSTextView *textView;
@@ -36,7 +94,7 @@
 
 - (void)setupTextView
 {
-  _textView = [[NSTextView alloc] initWithFrame:_scrollView.bounds];
+  _textView = [[ScratchPadTextView alloc] initWithFrame:_scrollView.bounds];
 
   // Layout
   _textView.verticallyResizable = YES;
@@ -47,7 +105,7 @@
   _textView.maxSize = NSMakeSize(CGFLOAT_MAX, CGFLOAT_MAX);
 
   // Text appearance
-  _textView.font = [NSFont userFixedPitchFontOfSize:_fontSize];
+  _textView.font = [self editorFont];
   _textView.backgroundColor = [NSColor clearColor];
   _textView.textContainerInset = NSMakeSize(_textInsetHorizontal, _textInsetVertical);
   [self applyTheme];
@@ -118,6 +176,7 @@
 {
   _suppressChangeEvent = YES;
   _textView.string = _text ?: @"";
+  [_textView.undoManager removeAllActions];
   _suppressChangeEvent = NO;
 }
 
@@ -146,7 +205,17 @@
     return;
   }
   _fontSize = fontSize;
-  _textView.font = [NSFont userFixedPitchFontOfSize:fontSize];
+  _textView.font = [self editorFont];
+  [self applyTheme];
+}
+
+- (void)setFontFamily:(NSString *)fontFamily
+{
+  if ([fontFamily isEqualToString:_fontFamily ?: @""]) {
+    return;
+  }
+  _fontFamily = [fontFamily copy];
+  _textView.font = [self editorFont];
   [self applyTheme];
 }
 
@@ -209,7 +278,16 @@
 
 - (NSFont *)editorFont
 {
-  return [NSFont userFixedPitchFontOfSize:_fontSize];
+  if ([_fontFamily isEqualToString:@"system"]) {
+    return [NSFont systemFontOfSize:_fontSize weight:NSFontWeightRegular];
+  }
+  if (_fontFamily.length > 0) {
+    NSFont *font = [NSFont fontWithName:_fontFamily size:_fontSize];
+    if (font) {
+      return font;
+    }
+  }
+  return [NSFont monospacedSystemFontOfSize:_fontSize weight:NSFontWeightRegular];
 }
 
 - (NSParagraphStyle *)editorParagraphStyle

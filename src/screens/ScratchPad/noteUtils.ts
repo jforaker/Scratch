@@ -155,12 +155,14 @@ export function formatStatus(content: string): string {
 
 function countWords(content: string): number {
   const words = content.trim().match(/\S+/g);
+
   return words ? words.length : 0;
 }
 
 function startOfDay(timestamp: number): number {
   const date = new Date(timestamp);
   date.setHours(0, 0, 0, 0);
+
   return date.getTime();
 }
 
@@ -179,6 +181,7 @@ function formatTime(timestamp: number): string {
 
 function formatFullDate(timestamp: number): string {
   const date = new Date(timestamp);
+
   return `${monthName(
     date.getMonth(),
   )} ${date.getDate()}, ${date.getFullYear()}`;
@@ -203,5 +206,6 @@ function monthName(index: number): string {
 
 function weekdayLabel(timestamp: number): string {
   const date = new Date(timestamp);
+
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
 }

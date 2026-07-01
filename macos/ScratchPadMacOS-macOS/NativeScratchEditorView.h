@@ -6,6 +6,7 @@
 @property (nonatomic, copy) NSString *text;
 @property (nonatomic, copy) NSString *placeholder;
 @property (nonatomic, assign) CGFloat fontSize;
+@property (nonatomic, copy) NSString *fontFamily;
 @property (nonatomic, assign) CGFloat lineHeight;
 @property (nonatomic, assign) CGFloat textInsetHorizontal;
 @property (nonatomic, assign) CGFloat textInsetVertical;

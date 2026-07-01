@@ -172,6 +172,7 @@ const stylesheet = createStyleSheet((theme) => ({
     width: theme.layout.sidebarWidth,
     flex: 1,
     paddingTop: theme.spacing.md,
+    // paddingHorizontal: theme.spacing.lg,
   },
   sidebarScroll: {
     flex: 1,
@@ -222,7 +223,7 @@ const stylesheet = createStyleSheet((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
     marginBottom: theme.spacing.sm,
   },
   sectionHeaderCompact: {
@@ -253,7 +254,7 @@ const stylesheet = createStyleSheet((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: theme.radius.lg,
-    paddingHorizontal: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
   },
   noteRowSelected: {
     backgroundColor: theme.colors.selectionBackground,
