@@ -164,23 +164,14 @@ private struct MarkdownPreviewContent: View {
           .markdownMargin(top: 0, bottom: 16)
       }
       .codeBlock { configuration in
-        ScrollView(.horizontal) {
-          Text(configuration.content)
-            .font(.system(size: fontSize * 0.85, design: .monospaced))
-            .foregroundColor(themeTextColor)
-            .lineSpacing(max(2, (lineHeight - fontSize) * 0.72))
-            .textSelection(.enabled)
-            .fixedSize(horizontal: true, vertical: true)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(themeCodeBackgroundColor)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay {
-          RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .stroke(themeCodeBorderColor, lineWidth: 1)
-        }
+        CodeBlockView(
+          content: configuration.content,
+          fontSize: fontSize,
+          lineHeight: lineHeight,
+          textColor: themeTextColor,
+          backgroundColor: themeCodeBackgroundColor,
+          borderColor: themeCodeBorderColor
+        )
         .markdownMargin(top: 0, bottom: 16)
       }
   }
@@ -203,6 +194,66 @@ private struct MarkdownPreviewContent: View {
 
   private var themeCodeBorderColor: Color {
     Color(hexString: codeBorderColor, fallback: .githubCodeBlockBorder)
+  }
+}
+
+private struct CodeBlockView: View {
+  let content: String
+  let fontSize: CGFloat
+  let lineHeight: CGFloat
+  let textColor: Color
+  let backgroundColor: Color
+  let borderColor: Color
+
+  @State private var isHovering = false
+  @State private var didCopy = false
+
+  var body: some View {
+    ZStack(alignment: .topTrailing) {
+      ScrollView(.horizontal) {
+        Text(content)
+          .font(.system(size: fontSize * 0.85, design: .monospaced))
+          .foregroundColor(textColor)
+          .lineSpacing(max(2, (lineHeight - fontSize) * 0.72))
+          .textSelection(.enabled)
+          .fixedSize(horizontal: true, vertical: true)
+          .padding(.horizontal, 16)
+          .padding(.vertical, 14)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      Button(action: copyContent) {
+        Label(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+          .font(.system(size: 12, weight: .semibold))
+          .foregroundColor(textColor)
+          .padding(.horizontal, 8)
+          .padding(.vertical, 5)
+          .background(backgroundColor.opacity(0.92))
+          .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+      }
+      .buttonStyle(.plain)
+      .opacity(isHovering || didCopy ? 1 : 0)
+      .padding(.top, 8)
+      .padding(.trailing, 8)
+      .accessibilityLabel(didCopy ? "Copied code block" : "Copy code block")
+    }
+    .background(backgroundColor)
+    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: 6, style: .continuous)
+        .stroke(borderColor, lineWidth: 1)
+    }
+    .onHover { isHovering = $0 }
+  }
+
+  private func copyContent() {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(content, forType: .string)
+
+    didCopy = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+      didCopy = false
+    }
   }
 }
 
