@@ -17,6 +17,10 @@ interface NativeScratchEditorNativeProps {
   contentMaxWidth?: number;
   editable?: boolean;
   darkMode?: boolean;
+  textColor?: string;
+  insertionPointColor?: string;
+  selectionBackgroundColor?: string;
+  placeholderColor?: string;
   onChange?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -36,6 +40,10 @@ interface NativeScratchEditorProps {
   contentMaxWidth?: number;
   editable?: boolean;
   darkMode?: boolean;
+  textColor?: string;
+  insertionPointColor?: string;
+  selectionBackgroundColor?: string;
+  placeholderColor?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -51,6 +59,10 @@ export default function NativeScratchEditor({
   contentMaxWidth = 0,
   editable = true,
   darkMode = false,
+  textColor,
+  insertionPointColor,
+  selectionBackgroundColor,
+  placeholderColor,
   style,
 }: NativeScratchEditorProps) {
   const [initialText] = useState(text);
@@ -73,6 +85,10 @@ export default function NativeScratchEditor({
       contentMaxWidth={contentMaxWidth}
       editable={editable}
       darkMode={darkMode}
+      textColor={textColor}
+      insertionPointColor={insertionPointColor}
+      selectionBackgroundColor={selectionBackgroundColor}
+      placeholderColor={placeholderColor}
       onChange={handleChange}
       style={style}
     />

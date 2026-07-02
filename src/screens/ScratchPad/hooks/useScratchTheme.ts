@@ -23,8 +23,12 @@ export function useScratchTheme({ onCloseMenus }: UseScratchThemeOptions) {
     loadTheme();
   }, [systemColorScheme]);
 
-  const toggleTheme = () => {
-    const nextTheme: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
+  const changeTheme = (nextTheme: ThemeMode) => {
+    if (nextTheme === themeMode) {
+      onCloseMenus();
+      return;
+    }
+
     setThemeMode(nextTheme);
     UnistylesRuntime.setTheme(nextTheme);
     saveThemeMode(nextTheme);
@@ -33,6 +37,6 @@ export function useScratchTheme({ onCloseMenus }: UseScratchThemeOptions) {
 
   return {
     themeMode,
-    toggleTheme,
+    changeTheme,
   };
 }

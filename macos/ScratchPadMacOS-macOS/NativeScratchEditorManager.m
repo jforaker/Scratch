@@ -23,6 +23,10 @@ RCT_EXPORT_VIEW_PROPERTY(textInsetVertical, CGFloat)
 RCT_EXPORT_VIEW_PROPERTY(contentMaxWidth, CGFloat)
 RCT_EXPORT_VIEW_PROPERTY(editable, BOOL)
 RCT_EXPORT_VIEW_PROPERTY(darkMode, BOOL)
+RCT_EXPORT_VIEW_PROPERTY(textColor, NSString)
+RCT_EXPORT_VIEW_PROPERTY(insertionPointColor, NSString)
+RCT_EXPORT_VIEW_PROPERTY(selectionBackgroundColor, NSString)
+RCT_EXPORT_VIEW_PROPERTY(placeholderColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(onChange, RCTBubblingEventBlock)
 
 @end

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Animated, {
   Easing,
@@ -70,11 +70,15 @@ export function MenuItem({
   icon,
   onPress,
   destructive = false,
+  selected = false,
+  swatchColor,
 }: {
   label: string;
   icon: IconName;
   onPress: () => void;
   destructive?: boolean;
+  selected?: boolean;
+  swatchColor?: string;
 }) {
   const { styles } = useStyles(stylesheet);
 
@@ -82,12 +86,26 @@ export function MenuItem({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.74}
-      style={styles.menuItem}
+      style={[styles.menuItem, selected && styles.menuItemSelected]}
     >
-      <AppIcon name={icon} destructive={destructive} />
+      {swatchColor ? (
+        <View
+          style={[
+            styles.menuItemSwatch,
+            {
+              backgroundColor: swatchColor,
+            },
+          ]}
+        />
+      ) : (
+        <AppIcon name={icon} destructive={destructive} />
+      )}
       <Text style={[styles.menuItemText, destructive && styles.menuItemDanger]}>
         {label}
       </Text>
+      {selected && (
+        <Ionicons name="checkmark" size={15} color={styles.iconDefault.color} />
+      )}
     </TouchableOpacity>
   );
 }
@@ -106,8 +124,8 @@ export function AppIcon({
   const color = destructive
     ? styles.iconDanger.color
     : disabled
-    ? styles.iconDisabled.color
-    : styles.iconDefault.color;
+      ? styles.iconDisabled.color
+      : styles.iconDefault.color;
 
   return (
     <Ionicons
@@ -180,6 +198,16 @@ const stylesheet = createStyleSheet((theme) => ({
     borderRadius: theme.radius.md,
     marginHorizontal: 5,
     paddingHorizontal: theme.spacing.md,
+  },
+  menuItemSelected: {
+    backgroundColor: theme.colors.selectionBackground,
+  },
+  menuItemSwatch: {
+    width: 12,
+    height: 12,
+    borderRadius: theme.radius.pill,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
   },
   menuItemText: {
     flex: 1,

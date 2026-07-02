@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
-import type { ThemeMode } from '../../../constants/theme';
+import { THEME_OPTIONS, type ThemeMode } from '../../../constants/theme';
 import type { ViewMode } from '../types';
 import { MenuItem, ToolbarIconButton } from './AppControls';
 import { SegmentedControl } from './SegmentedControl';
@@ -26,7 +26,7 @@ export function ScratchToolbar({
   onToggleSettingsMenu,
   onClear,
   onDelete,
-  onToggleTheme,
+  onChangeTheme,
 }: {
   isSidebarCollapsed: boolean;
   toolbarTitle: string;
@@ -46,7 +46,7 @@ export function ScratchToolbar({
   onToggleSettingsMenu: () => void;
   onClear: () => void;
   onDelete: () => void;
-  onToggleTheme: () => void;
+  onChangeTheme: (mode: ThemeMode) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
 
@@ -123,11 +123,16 @@ export function ScratchToolbar({
         />
         {isSettingsMenuOpen && (
           <View style={styles.settingsMenu}>
-            <MenuItem
-              label={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
-              icon="theme"
-              onPress={onToggleTheme}
-            />
+            {THEME_OPTIONS.map((option) => (
+              <MenuItem
+                key={option.mode}
+                label={option.menuLabel}
+                icon="theme"
+                selected={themeMode === option.mode}
+                swatchColor={option.swatchColor}
+                onPress={() => onChangeTheme(option.mode)}
+              />
+            ))}
           </View>
         )}
       </View>
@@ -213,7 +218,7 @@ const stylesheet = createStyleSheet((theme) => ({
     position: 'absolute',
     right: 0,
     top: 38,
-    width: 184,
+    width: 220,
     paddingVertical: 5,
     borderRadius: theme.radius.lg,
     borderWidth: theme.layout.hairlineWidth,

@@ -3,4 +3,6 @@
 
 @interface AppDelegate : RCTAppDelegate
 
+- (IBAction)openSettings:(id)sender;
+
 @end

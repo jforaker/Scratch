@@ -1,5 +1,9 @@
 import React from 'react';
-import { requireNativeComponent, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  requireNativeComponent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 interface NativeScratchPreviewNativeProps {
   text: string;
@@ -9,11 +13,17 @@ interface NativeScratchPreviewNativeProps {
   textInsetVertical?: number;
   contentMaxWidth?: number;
   darkMode?: boolean;
+  textColor?: string;
+  linkColor?: string;
+  codeBackgroundColor?: string;
+  codeBorderColor?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 const NativeScratchPreviewView =
-  requireNativeComponent<NativeScratchPreviewNativeProps>('NativeScratchPreview');
+  requireNativeComponent<NativeScratchPreviewNativeProps>(
+    'NativeScratchPreview',
+  );
 
 interface NativeScratchPreviewProps {
   text: string;
@@ -23,6 +33,10 @@ interface NativeScratchPreviewProps {
   textInsetVertical?: number;
   contentMaxWidth?: number;
   darkMode?: boolean;
+  textColor?: string;
+  linkColor?: string;
+  codeBackgroundColor?: string;
+  codeBorderColor?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -34,6 +48,10 @@ export default function NativeScratchPreview({
   textInsetVertical = 16,
   contentMaxWidth = 0,
   darkMode = false,
+  textColor,
+  linkColor,
+  codeBackgroundColor,
+  codeBorderColor,
   style,
 }: NativeScratchPreviewProps) {
   return (
@@ -45,6 +63,10 @@ export default function NativeScratchPreview({
       textInsetVertical={textInsetVertical}
       contentMaxWidth={contentMaxWidth}
       darkMode={darkMode}
+      textColor={textColor}
+      linkColor={linkColor}
+      codeBackgroundColor={codeBackgroundColor}
+      codeBorderColor={codeBorderColor}
       style={style}
     />
   );

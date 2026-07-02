@@ -309,6 +309,43 @@
   [self setNeedsDisplay:YES];
 }
 
+- (void)setTextColor:(NSString *)textColor
+{
+  if ([textColor isEqualToString:_textColor ?: @""]) {
+    return;
+  }
+  _textColor = [textColor copy];
+  [self applyTheme];
+  [self setNeedsDisplay:YES];
+}
+
+- (void)setInsertionPointColor:(NSString *)insertionPointColor
+{
+  if ([insertionPointColor isEqualToString:_insertionPointColor ?: @""]) {
+    return;
+  }
+  _insertionPointColor = [insertionPointColor copy];
+  [self applyTheme];
+}
+
+- (void)setSelectionBackgroundColor:(NSString *)selectionBackgroundColor
+{
+  if ([selectionBackgroundColor isEqualToString:_selectionBackgroundColor ?: @""]) {
+    return;
+  }
+  _selectionBackgroundColor = [selectionBackgroundColor copy];
+  [self applyTheme];
+}
+
+- (void)setPlaceholderColor:(NSString *)placeholderColor
+{
+  if ([placeholderColor isEqualToString:_placeholderColor ?: @""]) {
+    return;
+  }
+  _placeholderColor = [placeholderColor copy];
+  [self setNeedsDisplay:YES];
+}
+
 - (void)applyInteractionMode
 {
   _textView.editable = _editable;
@@ -319,13 +356,15 @@
 
 - (void)applyTheme
 {
-  NSColor *textColor = _darkMode
+  NSColor *fallbackTextColor = _darkMode
     ? [NSColor colorWithWhite:0.90 alpha:1.0]
     : [NSColor colorWithWhite:0.12 alpha:1.0];
+  NSColor *textColor = [self colorFromHexString:_textColor fallbackColor:fallbackTextColor];
+  NSColor *insertionPointColor = [self colorFromHexString:_insertionPointColor fallbackColor:textColor];
 
   // Ensure both existing text and newly typed text follow the active theme.
   _textView.textColor = textColor;
-  _textView.insertionPointColor = textColor;
+  _textView.insertionPointColor = insertionPointColor;
 
   NSMutableDictionary *typingAttrs = [_textView.typingAttributes mutableCopy];
   if (!typingAttrs) {
@@ -354,17 +393,56 @@
 
 - (void)applySelectedTextAttributesWithTextColor:(NSColor *)textColor
 {
-  if (_darkMode) {
-    _textView.selectedTextAttributes = @{
-      NSBackgroundColorAttributeName: [NSColor colorWithWhite:1.0 alpha:0.2],
-      NSForegroundColorAttributeName: textColor,
-    };
-  } else {
-    _textView.selectedTextAttributes = @{
-      NSBackgroundColorAttributeName: [NSColor selectedTextBackgroundColor],
-      NSForegroundColorAttributeName: textColor,
-    };
+  NSColor *fallbackSelectionColor = _darkMode
+    ? [NSColor colorWithWhite:1.0 alpha:0.2]
+    : [NSColor selectedTextBackgroundColor];
+  NSColor *selectionColor = [self colorFromHexString:_selectionBackgroundColor fallbackColor:fallbackSelectionColor];
+
+  _textView.selectedTextAttributes = @{
+    NSBackgroundColorAttributeName: selectionColor,
+    NSForegroundColorAttributeName: textColor,
+  };
+}
+
+- (NSColor *)colorFromHexString:(NSString *)hexString fallbackColor:(NSColor *)fallbackColor
+{
+  if (hexString.length == 0) {
+    return fallbackColor;
   }
+
+  NSString *cleanHex = [[hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] uppercaseString];
+  if ([cleanHex hasPrefix:@"#"]) {
+    cleanHex = [cleanHex substringFromIndex:1];
+  }
+
+  if (cleanHex.length != 6 && cleanHex.length != 8) {
+    return fallbackColor;
+  }
+
+  unsigned long long rgbaValue = 0;
+  NSScanner *scanner = [NSScanner scannerWithString:cleanHex];
+  if (![scanner scanHexLongLong:&rgbaValue]) {
+    return fallbackColor;
+  }
+
+  CGFloat red;
+  CGFloat green;
+  CGFloat blue;
+  CGFloat alpha;
+
+  if (cleanHex.length == 8) {
+    red = ((rgbaValue >> 24) & 0xFF) / 255.0;
+    green = ((rgbaValue >> 16) & 0xFF) / 255.0;
+    blue = ((rgbaValue >> 8) & 0xFF) / 255.0;
+    alpha = (rgbaValue & 0xFF) / 255.0;
+  } else {
+    red = ((rgbaValue >> 16) & 0xFF) / 255.0;
+    green = ((rgbaValue >> 8) & 0xFF) / 255.0;
+    blue = (rgbaValue & 0xFF) / 255.0;
+    alpha = 1.0;
+  }
+
+  return [NSColor colorWithCalibratedRed:red green:green blue:blue alpha:alpha];
 }
 
 #pragma mark - Placeholder Drawing
@@ -374,9 +452,10 @@
   [super drawRect:dirtyRect];
 
   if (_textView.string.length == 0 && _placeholder.length > 0) {
-    NSColor *placeholderColor = _darkMode
+    NSColor *fallbackPlaceholderColor = _darkMode
       ? [NSColor colorWithWhite:0.55 alpha:1.0]
       : [NSColor placeholderTextColor];
+    NSColor *placeholderColor = [self colorFromHexString:_placeholderColor fallbackColor:fallbackPlaceholderColor];
     NSDictionary *attrs = @{
       NSFontAttributeName: [self editorFont],
       NSForegroundColorAttributeName: placeholderColor,

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isThemeMode, type ThemeMode } from '../constants/theme';
 import type { Note } from '../types/Note';
 
 const NOTES_INDEX_KEY = 'notes.index';
@@ -102,15 +103,15 @@ export async function clearNoteContent(id: string): Promise<void> {
 
 // --- UI preferences ---
 
-export async function loadThemeMode(): Promise<'light' | 'dark' | null> {
+export async function loadThemeMode(): Promise<ThemeMode | null> {
   const raw = await AsyncStorage.getItem(THEME_MODE_KEY);
 
-  if (raw === 'light' || raw === 'dark') return raw;
+  if (isThemeMode(raw)) return raw;
 
   return null;
 }
 
-export async function saveThemeMode(mode: 'light' | 'dark'): Promise<void> {
+export async function saveThemeMode(mode: ThemeMode): Promise<void> {
   await AsyncStorage.setItem(THEME_MODE_KEY, mode);
 }
 

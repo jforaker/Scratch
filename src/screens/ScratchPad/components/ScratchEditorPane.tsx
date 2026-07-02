@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
-import type { ThemeMode } from '../../../constants/theme';
+import { isDarkTheme, type ThemeMode } from '../../../constants/theme';
 import NativeScratchEditor from '../../../components/NativeScratchEditor';
 import NativeScratchPreview from '../../../components/NativeScratchPreview';
 import type { Note } from '../../../types/Note';
@@ -44,7 +44,7 @@ export function ScratchEditorPane({
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const noteContent = selectedNote?.content ?? '';
-  const isDarkMode = themeMode === 'dark';
+  const isDarkMode = isDarkTheme(themeMode);
   const [editorFont, setEditorFont] = useState<EditorFontChoice>('SF Pro');
 
   return (
@@ -92,6 +92,10 @@ export function ScratchEditorPane({
           textInsetVertical={theme.spacing.editorY}
           contentMaxWidth={theme.layout.editorReadableWidth}
           darkMode={isDarkMode}
+          textColor={theme.colors.textPrimary}
+          insertionPointColor={theme.colors.accent}
+          selectionBackgroundColor={theme.colors.selectionBackground}
+          placeholderColor={theme.colors.textTertiary}
           style={styles.editor}
         />
       ) : (
@@ -104,6 +108,10 @@ export function ScratchEditorPane({
           textInsetVertical={theme.spacing.lg}
           contentMaxWidth={theme.layout.editorReadableWidth}
           darkMode={isDarkMode}
+          textColor={theme.colors.textPrimary}
+          linkColor={theme.colors.link}
+          codeBackgroundColor={theme.colors.codeBackground}
+          codeBorderColor={theme.colors.codeBorder}
           style={styles.editor}
         />
       )}
