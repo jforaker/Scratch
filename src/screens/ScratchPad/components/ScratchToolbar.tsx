@@ -14,7 +14,9 @@ export function ScratchToolbar({
   searchText,
   isNoteMenuOpen,
   isSettingsMenuOpen,
+  isSettingsActive,
   themeMode,
+  showViewModeControl,
   canNavigatePrevious,
   canNavigateNext,
   onToggleSidebar,
@@ -34,7 +36,9 @@ export function ScratchToolbar({
   searchText: string;
   isNoteMenuOpen: boolean;
   isSettingsMenuOpen: boolean;
+  isSettingsActive: boolean;
   themeMode: ThemeMode;
+  showViewModeControl: boolean;
   canNavigatePrevious: boolean;
   canNavigateNext: boolean;
   onToggleSidebar: () => void;
@@ -96,7 +100,9 @@ export function ScratchToolbar({
       </View>
 
       <View style={styles.toolbarCenter}>
-        <SegmentedControl value={viewMode} onChange={onChangeViewMode} />
+        {showViewModeControl && (
+          <SegmentedControl value={viewMode} onChange={onChangeViewMode} />
+        )}
       </View>
 
       <View style={styles.toolbarRight}>
@@ -118,7 +124,7 @@ export function ScratchToolbar({
         <ToolbarIconButton
           label="Settings"
           icon="settings"
-          active={isSettingsMenuOpen}
+          active={isSettingsMenuOpen || isSettingsActive}
           onPress={onToggleSettingsMenu}
         />
         {isSettingsMenuOpen && (

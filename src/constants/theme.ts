@@ -1,5 +1,28 @@
+import type { ColorSchemeName } from 'react-native';
+
+export type ThemeScheme = 'system' | 'light' | 'dark';
+export type ThemePersona = 'refined' | 'warmPaper' | 'terminalMinimal';
 export type ThemeMode =
+  | 'refinedLight'
+  | 'refinedDark'
+  | 'warmPaperLight'
+  | 'warmPaperDark'
+  | 'terminalMinimalLight'
+  | 'terminalMinimalDark';
+
+type LegacyThemeMode =
   'light' | 'dark' | 'refinedDark' | 'warmPaper' | 'terminalMinimal';
+
+export interface ThemeSchemeOption {
+  scheme: ThemeScheme;
+  label: string;
+}
+
+export interface ThemePersonaOption {
+  persona: ThemePersona;
+  label: string;
+  swatchColor: string;
+}
 
 export interface ThemeOption {
   mode: ThemeMode;
@@ -8,6 +31,14 @@ export interface ThemeOption {
   swatchColor: string;
   isDark: boolean;
 }
+
+export interface ThemePreference {
+  scheme: ThemeScheme;
+  persona: ThemePersona;
+}
+
+export const DEFAULT_THEME_SCHEME: ThemeScheme = 'system';
+export const DEFAULT_THEME_PERSONA: ThemePersona = 'refined';
 
 const baseSpacing = {
   xs: 4,
@@ -56,61 +87,34 @@ const baseLayout = {
   hairlineWidth: 0.5,
 } as const;
 
-export const lightColors = {
-  windowBackground: '#F7F6F3',
-  sidebarBackground: '#EFEEEA',
-  toolbarBackground: '#F9F8F5',
-  editorBackground: '#FFFEFB',
-  previewBackground: '#FFFEFB',
-  statusBackground: '#F6F4F0',
-  textPrimary: '#202124',
-  textSecondary: '#6D6F73',
-  textTertiary: '#97999D',
-  separator: '#E0DDD7',
-  separatorStrong: '#D4D0C8',
-  selectionBackground: '#ECE8E1',
-  controlBackground: '#F1EFEB',
+export const refinedLightColors = {
+  windowBackground: '#F4F5F7',
+  sidebarBackground: '#ECEEF2',
+  toolbarBackground: '#F8F8FA',
+  editorBackground: '#FCFCFE',
+  previewBackground: '#FCFCFE',
+  statusBackground: '#F2F3F6',
+  textPrimary: '#20242A',
+  textSecondary: '#69707A',
+  textTertiary: '#9AA1AB',
+  separator: '#DDE1E7',
+  separatorStrong: '#CDD3DC',
+  selectionBackground: '#E7F1F8',
+  controlBackground: '#EEF1F5',
   controlBackgroundActive: '#FFFFFF',
-  controlBorder: '#DCD8D1',
+  controlBorder: '#D8DDE6',
   searchBackground: '#FFFFFF',
-  codeBackground: '#F1EFEB',
-  codeBorder: '#E1DDD6',
-  link: '#2672B9',
-  accent: '#2672B9',
+  codeBackground: '#EEF2F6',
+  codeBorder: '#DDE3EA',
+  link: '#2A78A7',
+  accent: '#52B6F1',
   destructive: '#B63D32',
   destructiveBackground: '#F8E7E4',
-  badgeBackground: '#E6E3DF',
+  badgeBackground: '#E3E7ED',
   shadow: '#000000',
 } as const;
 
-export const darkColors = {
-  windowBackground: '#202021',
-  sidebarBackground: '#262627',
-  toolbarBackground: '#222223',
-  editorBackground: '#1C1C1D',
-  previewBackground: '#1C1C1D',
-  statusBackground: '#202021',
-  textPrimary: '#E9E7E2',
-  textSecondary: '#A19E97',
-  textTertiary: '#77736D',
-  separator: '#333334',
-  separatorStrong: '#3F3F40',
-  selectionBackground: '#34332F',
-  controlBackground: '#2D2D2E',
-  controlBackgroundActive: '#39393A',
-  controlBorder: '#3B3B3C',
-  searchBackground: '#303031',
-  codeBackground: '#252526',
-  codeBorder: '#3A3A3B',
-  link: '#74A7D8',
-  accent: '#74A7D8',
-  destructive: '#F07167',
-  destructiveBackground: '#402A28',
-  badgeBackground: '#303031',
-  shadow: '#000000',
-} as const;
-
-export type ThemeColors = { [K in keyof typeof lightColors]: string };
+export type ThemeColors = { [K in keyof typeof refinedLightColors]: string };
 
 export const refinedDarkColors: ThemeColors = {
   windowBackground: '#141417',
@@ -139,7 +143,7 @@ export const refinedDarkColors: ThemeColors = {
   shadow: '#000000',
 };
 
-export const warmPaperColors: ThemeColors = {
+export const warmPaperLightColors: ThemeColors = {
   windowBackground: '#EDE8DA',
   sidebarBackground: '#E9E2D2',
   toolbarBackground: '#EFE9DB',
@@ -166,7 +170,61 @@ export const warmPaperColors: ThemeColors = {
   shadow: '#4A3214',
 };
 
-export const terminalMinimalColors: ThemeColors = {
+export const warmPaperDarkColors: ThemeColors = {
+  windowBackground: '#19150F',
+  sidebarBackground: '#1F1A12',
+  toolbarBackground: '#1B160F',
+  editorBackground: '#15110C',
+  previewBackground: '#15110C',
+  statusBackground: '#1A150F',
+  textPrimary: '#F0E5D0',
+  textSecondary: '#B7A68B',
+  textTertiary: '#82725E',
+  separator: '#302719',
+  separatorStrong: '#443722',
+  selectionBackground: '#3B2E1C',
+  controlBackground: '#211A11',
+  controlBackgroundActive: '#332719',
+  controlBorder: '#3F321F',
+  searchBackground: '#17120C',
+  codeBackground: '#201910',
+  codeBorder: '#3C2F1D',
+  link: '#E3A05A',
+  accent: '#D5934B',
+  destructive: '#FF7768',
+  destructiveBackground: '#40241D',
+  badgeBackground: '#2A2216',
+  shadow: '#000000',
+};
+
+export const terminalMinimalLightColors: ThemeColors = {
+  windowBackground: '#EEF3EE',
+  sidebarBackground: '#E5ECE5',
+  toolbarBackground: '#F2F6F2',
+  editorBackground: '#FAFCF9',
+  previewBackground: '#FAFCF9',
+  statusBackground: '#EDF3ED',
+  textPrimary: '#18221B',
+  textSecondary: '#667569',
+  textTertiary: '#92A096',
+  separator: '#D4DED5',
+  separatorStrong: '#C2D0C4',
+  selectionBackground: '#DCEBDD',
+  controlBackground: '#E8EFE8',
+  controlBackgroundActive: '#FFFFFF',
+  controlBorder: '#CEDBCF',
+  searchBackground: '#FFFFFF',
+  codeBackground: '#E7EFE8',
+  codeBorder: '#D1DED2',
+  link: '#377A4E',
+  accent: '#3FA465',
+  destructive: '#B64035',
+  destructiveBackground: '#F2DFDA',
+  badgeBackground: '#DDE7DE',
+  shadow: '#000000',
+};
+
+export const terminalMinimalDarkColors: ThemeColors = {
   windowBackground: '#080A09',
   sidebarBackground: '#080C0A',
   toolbarBackground: '#080A09',
@@ -193,20 +251,40 @@ export const terminalMinimalColors: ThemeColors = {
   shadow: '#000000',
 };
 
-export const THEME_OPTIONS: ThemeOption[] = [
+export const lightColors = refinedLightColors;
+export const darkColors = refinedDarkColors;
+
+export const THEME_SCHEME_OPTIONS: ThemeSchemeOption[] = [
+  { scheme: 'system', label: 'System' },
+  { scheme: 'light', label: 'Light' },
+  { scheme: 'dark', label: 'Dark' },
+];
+
+export const THEME_PERSONA_OPTIONS: ThemePersonaOption[] = [
   {
-    mode: 'light',
-    label: 'Light',
-    menuLabel: 'Classic Light',
-    swatchColor: lightColors.editorBackground,
-    isDark: false,
+    persona: 'refined',
+    label: 'Refined',
+    swatchColor: refinedLightColors.accent,
   },
   {
-    mode: 'dark',
-    label: 'Dark',
-    menuLabel: 'Classic Dark',
-    swatchColor: darkColors.editorBackground,
-    isDark: true,
+    persona: 'warmPaper',
+    label: 'Warm Paper',
+    swatchColor: warmPaperLightColors.accent,
+  },
+  {
+    persona: 'terminalMinimal',
+    label: 'Terminal Minimal',
+    swatchColor: terminalMinimalDarkColors.accent,
+  },
+];
+
+export const THEME_OPTIONS: ThemeOption[] = [
+  {
+    mode: 'refinedLight',
+    label: 'Refined Light',
+    menuLabel: 'Refined Light',
+    swatchColor: refinedLightColors.accent,
+    isDark: false,
   },
   {
     mode: 'refinedDark',
@@ -216,19 +294,50 @@ export const THEME_OPTIONS: ThemeOption[] = [
     isDark: true,
   },
   {
-    mode: 'warmPaper',
-    label: 'Warm Paper',
-    menuLabel: 'Warm Paper',
-    swatchColor: warmPaperColors.accent,
+    mode: 'warmPaperLight',
+    label: 'Warm Paper Light',
+    menuLabel: 'Warm Paper Light',
+    swatchColor: warmPaperLightColors.accent,
     isDark: false,
   },
   {
-    mode: 'terminalMinimal',
-    label: 'Terminal Minimal',
-    menuLabel: 'Terminal Minimal',
-    swatchColor: terminalMinimalColors.accent,
+    mode: 'warmPaperDark',
+    label: 'Warm Paper Dark',
+    menuLabel: 'Warm Paper Dark',
+    swatchColor: warmPaperDarkColors.accent,
     isDark: true,
   },
+  {
+    mode: 'terminalMinimalLight',
+    label: 'Terminal Minimal Light',
+    menuLabel: 'Terminal Minimal Light',
+    swatchColor: terminalMinimalLightColors.accent,
+    isDark: false,
+  },
+  {
+    mode: 'terminalMinimalDark',
+    label: 'Terminal Minimal Dark',
+    menuLabel: 'Terminal Minimal Dark',
+    swatchColor: terminalMinimalDarkColors.accent,
+    isDark: true,
+  },
+];
+
+const THEME_MODES: ThemeMode[] = [
+  'refinedLight',
+  'refinedDark',
+  'warmPaperLight',
+  'warmPaperDark',
+  'terminalMinimalLight',
+  'terminalMinimalDark',
+];
+
+const LEGACY_THEME_MODES: LegacyThemeMode[] = [
+  'light',
+  'dark',
+  'refinedDark',
+  'warmPaper',
+  'terminalMinimal',
 ];
 
 export interface AppTheme {
@@ -246,14 +355,9 @@ const baseTheme = {
   layout: baseLayout,
 } as const;
 
-export const lightTheme: AppTheme = {
+export const refinedLightTheme: AppTheme = {
   ...baseTheme,
-  colors: lightColors,
-};
-
-export const darkTheme: AppTheme = {
-  ...baseTheme,
-  colors: darkColors,
+  colors: refinedLightColors,
 };
 
 export const refinedDarkTheme: AppTheme = {
@@ -261,34 +365,49 @@ export const refinedDarkTheme: AppTheme = {
   colors: refinedDarkColors,
 };
 
-export const warmPaperTheme: AppTheme = {
+export const warmPaperLightTheme: AppTheme = {
   ...baseTheme,
-  colors: warmPaperColors,
+  colors: warmPaperLightColors,
 };
 
-export const terminalMinimalTheme: AppTheme = {
+export const warmPaperDarkTheme: AppTheme = {
   ...baseTheme,
-  colors: terminalMinimalColors,
+  colors: warmPaperDarkColors,
 };
 
-export function getColors(mode: ThemeMode): ThemeColors {
-  return getTheme(mode).colors;
-}
+export const terminalMinimalLightTheme: AppTheme = {
+  ...baseTheme,
+  colors: terminalMinimalLightColors,
+};
+
+export const terminalMinimalDarkTheme: AppTheme = {
+  ...baseTheme,
+  colors: terminalMinimalDarkColors,
+};
+
+export const lightTheme = refinedLightTheme;
+export const darkTheme = refinedDarkTheme;
 
 export function getTheme(mode: ThemeMode): AppTheme {
   switch (mode) {
-    case 'dark':
-      return darkTheme;
     case 'refinedDark':
       return refinedDarkTheme;
-    case 'warmPaper':
-      return warmPaperTheme;
-    case 'terminalMinimal':
-      return terminalMinimalTheme;
-    case 'light':
+    case 'warmPaperLight':
+      return warmPaperLightTheme;
+    case 'warmPaperDark':
+      return warmPaperDarkTheme;
+    case 'terminalMinimalLight':
+      return terminalMinimalLightTheme;
+    case 'terminalMinimalDark':
+      return terminalMinimalDarkTheme;
+    case 'refinedLight':
     default:
-      return lightTheme;
+      return refinedLightTheme;
   }
+}
+
+export function getColors(mode: ThemeMode): ThemeColors {
+  return getTheme(mode).colors;
 }
 
 export function isDarkTheme(mode: ThemeMode): boolean {
@@ -296,5 +415,88 @@ export function isDarkTheme(mode: ThemeMode): boolean {
 }
 
 export function isThemeMode(value: string | null): value is ThemeMode {
-  return THEME_OPTIONS.some((option) => option.mode === value);
+  return THEME_MODES.some((mode) => mode === value);
+}
+
+export function isLegacyThemeMode(
+  value: string | null,
+): value is LegacyThemeMode {
+  return LEGACY_THEME_MODES.some((mode) => mode === value);
+}
+
+export function isThemeScheme(value: string | null): value is ThemeScheme {
+  return THEME_SCHEME_OPTIONS.some((option) => option.scheme === value);
+}
+
+export function isThemePersona(value: string | null): value is ThemePersona {
+  return THEME_PERSONA_OPTIONS.some((option) => option.persona === value);
+}
+
+export function resolveThemeMode(
+  scheme: ThemeScheme,
+  persona: ThemePersona,
+  systemColorScheme: ColorSchemeName,
+): ThemeMode {
+  const resolvedScheme =
+    scheme === 'system'
+      ? systemColorScheme === 'dark'
+        ? 'dark'
+        : 'light'
+      : scheme;
+
+  return getThemeModeForPersona(persona, resolvedScheme);
+}
+
+export function getThemeModeForPersona(
+  persona: ThemePersona,
+  scheme: Exclude<ThemeScheme, 'system'>,
+): ThemeMode {
+  switch (persona) {
+    case 'warmPaper':
+      return scheme === 'dark' ? 'warmPaperDark' : 'warmPaperLight';
+    case 'terminalMinimal':
+      return scheme === 'dark' ? 'terminalMinimalDark' : 'terminalMinimalLight';
+    case 'refined':
+    default:
+      return scheme === 'dark' ? 'refinedDark' : 'refinedLight';
+  }
+}
+
+export function getThemePreferenceFromMode(mode: ThemeMode): ThemePreference {
+  switch (mode) {
+    case 'refinedDark':
+      return { scheme: 'dark', persona: 'refined' };
+    case 'warmPaperLight':
+      return { scheme: 'light', persona: 'warmPaper' };
+    case 'warmPaperDark':
+      return { scheme: 'dark', persona: 'warmPaper' };
+    case 'terminalMinimalLight':
+      return { scheme: 'light', persona: 'terminalMinimal' };
+    case 'terminalMinimalDark':
+      return { scheme: 'dark', persona: 'terminalMinimal' };
+    case 'refinedLight':
+    default:
+      return { scheme: 'light', persona: 'refined' };
+  }
+}
+
+export function getThemePreferenceFromLegacyMode(
+  value: string | null,
+): ThemePreference | null {
+  if (!isLegacyThemeMode(value)) {
+    return null;
+  }
+
+  switch (value) {
+    case 'dark':
+    case 'refinedDark':
+      return { scheme: 'dark', persona: 'refined' };
+    case 'warmPaper':
+      return { scheme: 'light', persona: 'warmPaper' };
+    case 'terminalMinimal':
+      return { scheme: 'dark', persona: 'terminalMinimal' };
+    case 'light':
+    default:
+      return { scheme: 'light', persona: 'refined' };
+  }
 }

@@ -118,6 +118,7 @@ private struct MarkdownPreviewContent: View {
         VStack(alignment: .leading, spacing: 0) {
           Markdown(text.isEmpty ? " " : text)
             .markdownTheme(previewTheme)
+            .markdownSoftBreakMode(.lineBreak)
             .textSelection(.enabled)
             .frame(maxWidth: readableWidth, alignment: .leading)
         }

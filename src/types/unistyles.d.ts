@@ -3,10 +3,11 @@ import type { AppTheme } from '../constants/theme';
 
 declare module 'react-native-unistyles' {
   interface UnistylesThemes {
-    light: AppTheme;
-    dark: AppTheme;
+    refinedLight: AppTheme;
     refinedDark: AppTheme;
-    warmPaper: AppTheme;
-    terminalMinimal: AppTheme;
+    warmPaperLight: AppTheme;
+    warmPaperDark: AppTheme;
+    terminalMinimalLight: AppTheme;
+    terminalMinimalDark: AppTheme;
   }
 }

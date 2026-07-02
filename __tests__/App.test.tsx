@@ -76,6 +76,27 @@ jest.mock('../src/components/NativeScratchPreview', () => {
   };
 });
 
+jest.mock('react-native-input-spinner', () => {
+  const ReactModule = require('react');
+  const { TextInput } = require('react-native');
+
+  return function MockInputSpinner({
+    value,
+    onChange,
+    style,
+  }: {
+    value: number;
+    onChange?: (value: number) => void;
+    style?: object;
+  }) {
+    return ReactModule.createElement(TextInput, {
+      value: String(value),
+      onChangeText: (nextValue: string) => onChange?.(Number(nextValue)),
+      style,
+    });
+  };
+});
+
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
     ReactTestRenderer.create(<App />);

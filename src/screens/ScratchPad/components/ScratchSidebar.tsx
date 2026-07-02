@@ -172,7 +172,6 @@ const stylesheet = createStyleSheet((theme) => ({
     width: theme.layout.sidebarWidth,
     flex: 1,
     paddingTop: theme.spacing.md,
-    // paddingHorizontal: theme.spacing.lg,
   },
   sidebarScroll: {
     flex: 1,
@@ -180,6 +179,7 @@ const stylesheet = createStyleSheet((theme) => ({
   sidebarContent: {
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.xl,
+    flexGrow: 1,
   },
   sidebarNewButton: {
     height: 34,

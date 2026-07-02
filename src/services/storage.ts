@@ -1,10 +1,33 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isThemeMode, type ThemeMode } from '../constants/theme';
+import {
+  DEFAULT_EDITOR_FONT,
+  DEFAULT_EDITOR_FONT_SIZE,
+  isEditorFontChoice,
+  isEditorFontSize,
+  type EditorFontChoice,
+  type EditorFontSize,
+} from '../constants/appearance';
+import {
+  DEFAULT_THEME_PERSONA,
+  DEFAULT_THEME_SCHEME,
+  getThemePreferenceFromLegacyMode,
+  isThemeMode,
+  isThemePersona,
+  isThemeScheme,
+  type ThemeMode,
+  type ThemePersona,
+  type ThemePreference,
+  type ThemeScheme,
+} from '../constants/theme';
 import type { Note } from '../types/Note';
 
 const NOTES_INDEX_KEY = 'notes.index';
 const NOTE_PREFIX = 'note.';
 const THEME_MODE_KEY = 'theme.mode';
+const THEME_SCHEME_KEY = 'theme.scheme';
+const THEME_PERSONA_KEY = 'theme.persona';
+const EDITOR_FONT_KEY = 'editor.font';
+const EDITOR_FONT_SIZE_KEY = 'editor.fontSize';
 
 function noteKey(id: string): string {
   return `${NOTE_PREFIX}${id}`;
@@ -103,6 +126,44 @@ export async function clearNoteContent(id: string): Promise<void> {
 
 // --- UI preferences ---
 
+export async function loadThemePreference(): Promise<ThemePreference> {
+  const [storedScheme, storedPersona, storedMode] = await Promise.all([
+    AsyncStorage.getItem(THEME_SCHEME_KEY),
+    AsyncStorage.getItem(THEME_PERSONA_KEY),
+    AsyncStorage.getItem(THEME_MODE_KEY),
+  ]);
+
+  const legacyPreference =
+    getThemePreferenceFromLegacyMode(storedMode) ??
+    (isThemeMode(storedMode)
+      ? {
+          scheme: storedMode.endsWith('Dark') ? 'dark' : 'light',
+          persona: storedMode.startsWith('warmPaper')
+            ? 'warmPaper'
+            : storedMode.startsWith('terminalMinimal')
+              ? 'terminalMinimal'
+              : 'refined',
+        }
+      : null);
+
+  return {
+    scheme: isThemeScheme(storedScheme)
+      ? storedScheme
+      : (legacyPreference?.scheme ?? DEFAULT_THEME_SCHEME),
+    persona: isThemePersona(storedPersona)
+      ? storedPersona
+      : (legacyPreference?.persona ?? DEFAULT_THEME_PERSONA),
+  };
+}
+
+export async function saveThemeScheme(scheme: ThemeScheme): Promise<void> {
+  await AsyncStorage.setItem(THEME_SCHEME_KEY, scheme);
+}
+
+export async function saveThemePersona(persona: ThemePersona): Promise<void> {
+  await AsyncStorage.setItem(THEME_PERSONA_KEY, persona);
+}
+
 export async function loadThemeMode(): Promise<ThemeMode | null> {
   const raw = await AsyncStorage.getItem(THEME_MODE_KEY);
 
@@ -113,6 +174,29 @@ export async function loadThemeMode(): Promise<ThemeMode | null> {
 
 export async function saveThemeMode(mode: ThemeMode): Promise<void> {
   await AsyncStorage.setItem(THEME_MODE_KEY, mode);
+}
+
+export async function loadEditorFont(): Promise<EditorFontChoice> {
+  const raw = await AsyncStorage.getItem(EDITOR_FONT_KEY);
+
+  return isEditorFontChoice(raw) ? raw : DEFAULT_EDITOR_FONT;
+}
+
+export async function saveEditorFont(font: EditorFontChoice): Promise<void> {
+  await AsyncStorage.setItem(EDITOR_FONT_KEY, font);
+}
+
+export async function loadEditorFontSize(): Promise<EditorFontSize> {
+  const raw = await AsyncStorage.getItem(EDITOR_FONT_SIZE_KEY);
+  const value = raw ? Number(raw) : DEFAULT_EDITOR_FONT_SIZE;
+
+  return isEditorFontSize(value) ? value : DEFAULT_EDITOR_FONT_SIZE;
+}
+
+export async function saveEditorFontSize(
+  fontSize: EditorFontSize,
+): Promise<void> {
+  await AsyncStorage.setItem(EDITOR_FONT_SIZE_KEY, String(fontSize));
 }
 
 // --- Migration: move old single-note data to multi-note ---
