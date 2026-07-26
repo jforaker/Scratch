@@ -1,3 +1,4 @@
+#import <React/RCTUIManager.h>
 #import <React/RCTViewManager.h>
 #import "NativeScratchEditorView.h"
 
@@ -28,5 +29,15 @@ RCT_EXPORT_VIEW_PROPERTY(insertionPointColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(selectionBackgroundColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(placeholderColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(onChange, RCTBubblingEventBlock)
+
+RCT_EXPORT_METHOD(focus:(nonnull NSNumber *)reactTag)
+{
+  [self.bridge.uiManager addUIBlock:^(RCTUIManager *uiManager, NSDictionary<NSNumber *, NSView *> *viewRegistry) {
+    NSView *view = viewRegistry[reactTag];
+    if ([view isKindOfClass:[NativeScratchEditorView class]]) {
+      [(NativeScratchEditorView *)view focusTextView];
+    }
+  }];
+}
 
 @end

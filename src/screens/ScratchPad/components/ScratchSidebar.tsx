@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { Note } from '../../../types/Note';
+import { useScrollFix } from '../hooks/useScrollFix';
 import { formatSidebarDateLabel, getCompactSidebarTitle } from '../noteUtils';
 import type { SidebarGroup } from '../types';
 import { AppIcon } from './AppControls';
@@ -28,6 +29,7 @@ export function ScratchSidebar({
   onSelectNote: (noteId: string) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
+  const scrollFix = useScrollFix();
   const sidebarProgress = useSharedValue(isCollapsed ? 1 : 0);
   const sidebarWidth = theme.layout.sidebarWidth;
   const sidebarHairlineWidth = theme.layout.hairlineWidth;
@@ -64,8 +66,10 @@ export function ScratchSidebar({
           <Text style={styles.sidebarNewButtonText}>New Scratch</Text>
         </TouchableOpacity>
         <ScrollView
+          onLayout={scrollFix.onLayout}
           style={styles.sidebarScroll}
-          contentContainerStyle={styles.sidebarContent}
+          contentContainerStyle={[styles.sidebarContent, scrollFix.style]}
+          showsVerticalScrollIndicator
         >
           {groups.map((group) => (
             <SidebarSection

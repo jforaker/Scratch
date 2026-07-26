@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import type { Note } from '../../../types/Note';
 import {
   clearNoteContent,
   createNote,
   deleteNote,
   loadAllNotes,
-  migrateIfNeeded,
   saveNoteContent,
 } from '../../../services/storage';
 import {
@@ -36,7 +35,6 @@ export function useScratchNotes({
 
   useEffect(() => {
     const loadNotes = async () => {
-      await migrateIfNeeded();
       const loaded = await loadAllNotes();
       if (loaded.length > 0) {
         const sorted = sortNotesByTimestamp(loaded);
@@ -140,44 +138,46 @@ export function useScratchNotes({
     if (!activeNoteId) return;
 
     onCloseMenus();
+    const deleteButton = {
+      text: 'Delete',
+      style: 'destructive' as const,
+      onPress: async () => {
+        const noteIdToDelete = activeNoteId;
+
+        if (notes.length <= 1) {
+          await deleteNote(noteIdToDelete);
+          const replacement = await createNote();
+          setNotes([replacement]);
+          setSelectedNoteId(replacement.id);
+          return;
+        }
+
+        const currentIndex = notes.findIndex(
+          (note) => note.id === noteIdToDelete,
+        );
+        const remaining = notes.filter((note) => note.id !== noteIdToDelete);
+        const sortedRemaining = sortNotesByTimestamp(remaining);
+        const fallbackIndex = Math.min(
+          currentIndex,
+          sortedRemaining.length - 1,
+        );
+        const nextSelection = sortedRemaining[Math.max(0, fallbackIndex)];
+
+        setNotes(sortedRemaining);
+        setSelectedNoteId(nextSelection?.id ?? null);
+        await deleteNote(noteIdToDelete);
+      },
+    };
+    const cancelButton = { text: 'Cancel', style: 'cancel' as const };
+    const deleteButtons =
+      Platform.OS === 'macos'
+        ? [deleteButton, cancelButton]
+        : [cancelButton, deleteButton];
+
     Alert.alert(
       'Delete this scratch?',
       'This note will be permanently deleted.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            const noteIdToDelete = activeNoteId;
-
-            if (notes.length <= 1) {
-              await deleteNote(noteIdToDelete);
-              const replacement = await createNote();
-              setNotes([replacement]);
-              setSelectedNoteId(replacement.id);
-              return;
-            }
-
-            const currentIndex = notes.findIndex(
-              (note) => note.id === noteIdToDelete,
-            );
-            const remaining = notes.filter(
-              (note) => note.id !== noteIdToDelete,
-            );
-            const sortedRemaining = sortNotesByTimestamp(remaining);
-            const fallbackIndex = Math.min(
-              currentIndex,
-              sortedRemaining.length - 1,
-            );
-            const nextSelection = sortedRemaining[Math.max(0, fallbackIndex)];
-
-            setNotes(sortedRemaining);
-            setSelectedNoteId(nextSelection?.id ?? null);
-            await deleteNote(noteIdToDelete);
-          },
-        },
-      ],
+      deleteButtons,
     );
   };
 

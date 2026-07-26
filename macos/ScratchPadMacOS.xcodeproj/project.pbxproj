@@ -15,6 +15,7 @@
 		514201582437B4B40078DB4F /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 514201572437B4B40078DB4F /* main.m */; };
 		53DA227A45BB5C4338101D4E /* NativeScratchEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */; };
 		5C2A65A7CE7A4D0FA8B5B6CB /* ScratchPadMenuEmitter.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F5B64D9093B4CDEB4C361A8 /* ScratchPadMenuEmitter.m */; };
+		5C2A65A7CE7A4D0FA8B5B6CC /* ScratchPadStorageModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F5B64D9093B4CDEB4C361A9 /* ScratchPadStorageModule.m */; };
 		5E88A7A40000000000000001 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E88A7A40000000000000002 /* Ionicons.ttf */; };
 		5E88A7A40000000000000003 /* iAWriterQuattroS-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E88A7A40000000000000004 /* iAWriterQuattroS-Regular.ttf */; };
 		683EEE92473A47465CAFECE2 /* libPods-ScratchPadMacOS-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D9E7E4BA85533644F542C82 /* libPods-ScratchPadMacOS-macOS.a */; };
@@ -42,6 +43,7 @@
 		7A5428C97CDCF4CB544FB86B /* NativeScratchEditorView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchEditorView.m; sourceTree = "<group>"; };
 		7A982EEB1587FB619A474166 /* NativeScratchEditorView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = NativeScratchEditorView.h; sourceTree = "<group>"; };
 		8F5B64D9093B4CDEB4C361A8 /* ScratchPadMenuEmitter.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ScratchPadMenuEmitter.m; sourceTree = "<group>"; };
+		8F5B64D9093B4CDEB4C361A9 /* ScratchPadStorageModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ScratchPadStorageModule.m; sourceTree = "<group>"; };
 		A2B1FD48461970CBA9857B88 /* Pods-ScratchPadMacOS-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ScratchPadMacOS-macOS.release.xcconfig"; path = "Target Support Files/Pods-ScratchPadMacOS-macOS/Pods-ScratchPadMacOS-macOS.release.xcconfig"; sourceTree = "<group>"; };
 		B1C2D3E4F5061728394A5B6C /* NativeScratchPreviewManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = NativeScratchPreviewManager.m; sourceTree = "<group>"; };
 		B546148B0FC1D80B54993F92 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -95,6 +97,7 @@
 				6848425F904275B75482F52D /* NativeScratchEditorManager.m */,
 				B1C2D3E4F5061728394A5B6C /* NativeScratchPreviewManager.m */,
 				8F5B64D9093B4CDEB4C361A8 /* ScratchPadMenuEmitter.m */,
+				8F5B64D9093B4CDEB4C361A9 /* ScratchPadStorageModule.m */,
 				D1A000000000000000000001 /* NativeMarkdownPreviewView.swift */,
 			);
 			path = "ScratchPadMacOS-macOS";
@@ -371,6 +374,7 @@
 				CC7AC0C7900350F9D8A44A0C /* NativeScratchEditorManager.m in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* NativeScratchPreviewManager.m in Sources */,
 				5C2A65A7CE7A4D0FA8B5B6CB /* ScratchPadMenuEmitter.m in Sources */,
+				5C2A65A7CE7A4D0FA8B5B6CC /* ScratchPadStorageModule.m in Sources */,
 				D1A000000000000000000002 /* NativeMarkdownPreviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -447,7 +451,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jakeforaker.scratch;
 				PRODUCT_NAME = ScratchPadMacOS;
 				SDKROOT = macosx;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
@@ -471,7 +475,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jakeforaker.scratch;
 				PRODUCT_NAME = ScratchPadMacOS;
 				SDKROOT = macosx;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;

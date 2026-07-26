@@ -1,5 +1,7 @@
 #import "NativeScratchEditorView.h"
 
+static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNoteNotification";
+
 @interface ScratchPadTextView : NSTextView
 @end
 
@@ -13,6 +15,15 @@
     [characters isEqualToString:@"z"] &&
     (flags == NSEventModifierFlagCommand ||
      flags == (NSEventModifierFlagCommand | NSEventModifierFlagShift));
+  BOOL isDeleteNoteShortcut =
+    characters.length == 1 &&
+    [characters characterAtIndex:0] == NSDeleteCharacter &&
+    flags == NSEventModifierFlagCommand;
+
+  if (isDeleteNoteShortcut) {
+    [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadDeleteNoteNotification object:self];
+    return YES;
+  }
 
   if (!isUndoShortcut) {
     return [super performKeyEquivalent:event];
@@ -170,6 +181,11 @@
 - (BOOL)isTextViewFocused
 {
   return self.window.firstResponder == _textView;
+}
+
+- (void)focusTextView
+{
+  [self.window makeFirstResponder:_textView];
 }
 
 - (void)renderText

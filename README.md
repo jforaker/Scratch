@@ -8,7 +8,7 @@ React Native + react-native-macos scratch pad app with:
 
 ## Quick Start
 
-This project is configured to use a dedicated Metro port (`8087`) to avoid collisions with other React Native projects.
+This project is configured to use a dedicated Metro port (`8084`) to avoid collisions with other React Native projects.
 
 Run in two terminals from project root:
 
@@ -33,9 +33,9 @@ yarn start:macos:clean
 ## Scripts
 
 - `yarn start:metro`
-  - Starts Metro on `8087` with `--reset-cache`.
+  - Starts Metro on `8084` with `--reset-cache`.
 - `yarn start:macos`
-  - Quits the running app, incrementally builds/runs the macOS app, connects to Metro on `8087`, no internal packager. This is the fast path for small native changes.
+  - Quits the running app, incrementally builds/runs the macOS app, connects to Metro on `8084`, no internal packager. This is the fast path for small native changes.
 - `yarn start:macos:clean`
   - Full refresh: quits the running app, runs `light:clean:macos` (build output + DerivedData), installs macOS Pods, then builds and starts the app.
 - `yarn quit:macos`
@@ -98,19 +98,19 @@ Usually means Metro is not running on the expected port.
 
 Fix:
 
-1. Start Metro with `yarn start:metro` (port `8087`).
+1. Start Metro with `yarn start:metro` (port `8084`).
 2. Run app with `yarn start:macos`.
 3. If still broken, run the reset steps above and rebuild.
 
 ### Fast Refresh not updating
 
 - Ensure Metro and app are started with the two-terminal flow.
-- Confirm app connects to the same port (`8087`).
+- Confirm app connects to the same port (`8084`).
 - Native file changes (`.m/.mm/.h`) require rebuild, not just hot reload.
 
 ### Multiple RN projects conflict
 
-This repo is pinned to `8087` specifically to avoid that. Always run scripts from this repo root.
+This repo is pinned to `8084` specifically to avoid that. Always run scripts from this repo root.
 
 ## Development Notes
 

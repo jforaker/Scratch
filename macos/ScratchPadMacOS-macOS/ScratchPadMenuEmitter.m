@@ -3,6 +3,10 @@
 
 static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpenSettingsMenuNotification";
 static NSString *const ScratchPadOpenSettingsMenuEvent = @"openSettingsMenu";
+static NSString *const ScratchPadNewNoteNotification = @"ScratchPadNewNoteNotification";
+static NSString *const ScratchPadNewNoteEvent = @"newNote";
+static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNoteNotification";
+static NSString *const ScratchPadDeleteNoteEvent = @"deleteNote";
 
 @interface ScratchPadMenuEmitter : RCTEventEmitter <RCTBridgeModule>
 @end
@@ -25,6 +29,14 @@ RCT_EXPORT_MODULE();
                                              selector:@selector(handleOpenSettingsMenu:)
                                                  name:ScratchPadOpenSettingsMenuNotification
                                                object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleNewNote:)
+                                                 name:ScratchPadNewNoteNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleDeleteNote:)
+                                                 name:ScratchPadDeleteNoteNotification
+                                               object:nil];
   }
 
   return self;
@@ -32,7 +44,7 @@ RCT_EXPORT_MODULE();
 
 - (NSArray<NSString *> *)supportedEvents
 {
-  return @[ScratchPadOpenSettingsMenuEvent];
+  return @[ScratchPadOpenSettingsMenuEvent, ScratchPadNewNoteEvent, ScratchPadDeleteNoteEvent];
 }
 
 - (void)startObserving
@@ -49,6 +61,20 @@ RCT_EXPORT_MODULE();
 {
   if (_hasListeners) {
     [self sendEventWithName:ScratchPadOpenSettingsMenuEvent body:@{}];
+  }
+}
+
+- (void)handleNewNote:(NSNotification *)notification
+{
+  if (_hasListeners) {
+    [self sendEventWithName:ScratchPadNewNoteEvent body:@{}];
+  }
+}
+
+- (void)handleDeleteNote:(NSNotification *)notification
+{
+  if (_hasListeners) {
+    [self sendEventWithName:ScratchPadDeleteNoteEvent body:@{}];
   }
 }
 

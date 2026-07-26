@@ -6,6 +6,7 @@
 @implementation AppDelegate
 
 static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpenSettingsMenuNotification";
+static NSString *const ScratchPadNewNoteNotification = @"ScratchPadNewNoteNotification";
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
@@ -35,7 +36,7 @@ static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpen
 - (void)applicationWillFinishLaunching:(NSNotification *)notification
 {
 #if DEBUG
-  [[RCTBundleURLProvider sharedSettings] setJsLocation:@"localhost:8087"];
+  [[RCTBundleURLProvider sharedSettings] setJsLocation:@"localhost:8084"];
 #endif
 }
 
@@ -43,6 +44,12 @@ static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpen
 {
   [NSApp activateIgnoringOtherApps:YES];
   [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadOpenSettingsMenuNotification object:self];
+}
+
+- (IBAction)newScratchNote:(id)sender
+{
+  [NSApp activateIgnoringOtherApps:YES];
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadNewNoteNotification object:self];
 }
 
 /// This method controls whether the `concurrentRoot`feature of React18 is turned on or off.

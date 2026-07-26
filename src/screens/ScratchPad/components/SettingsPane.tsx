@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Platform,
   ScrollView,
@@ -11,7 +11,7 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import InputSpinner from 'react-native-input-spinner';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
-  EDITOR_FONT_FAMILIES,
+  EDITOR_FONT_PREVIEW_FAMILIES,
   EDITOR_FONT_SIZES,
   getEditorLineHeight,
   isEditorFontSize,
@@ -24,6 +24,7 @@ import {
   type ThemePersona,
   type ThemeScheme,
 } from '../../../constants/theme';
+import { revealNotesInFinder } from '../../../services/noteFiles';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
 
 type SettingsKeyEvent = {
@@ -59,8 +60,16 @@ export function SettingsPane({
   onReturnToScratch: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
-  const fontPreviewFamily = EDITOR_FONT_FAMILIES[editorFont];
+  const fontPreviewFamily = EDITOR_FONT_PREVIEW_FAMILIES[editorFont];
   const fontPreviewLineHeight = getEditorLineHeight(editorFontSize);
+  const keyViewRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'macos') {
+      keyViewRef.current?.focus();
+    }
+  }, []);
+
   const macOSKeyProps: MacOSKeyViewProps =
     Platform.OS === 'macos'
       ? {
@@ -83,7 +92,7 @@ export function SettingsPane({
   };
 
   return (
-    <View style={styles.mainPane} {...macOSKeyProps}>
+    <View style={styles.mainPane} ref={keyViewRef} {...macOSKeyProps}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -199,8 +208,30 @@ export function SettingsPane({
               <MenuLikeValue label="60 days" />
             </SettingsRow>
 
-            <SettingsRow label="Empty Trash after" isLast>
+            <SettingsRow label="Empty Trash after">
               <MenuLikeValue label="30 days" />
+            </SettingsRow>
+
+            <SettingsRow
+              label="Notes on disk"
+              detail="Your notes are plain markdown files"
+              isLast
+            >
+              <TouchableOpacity
+                activeOpacity={0.74}
+                accessibilityRole="button"
+                onPress={() => {
+                  revealNotesInFinder();
+                }}
+                style={styles.menuLikeValue}
+              >
+                <Ionicons
+                  name="folder-open-outline"
+                  size={13}
+                  color={theme.colors.textSecondary}
+                />
+                <Text style={styles.menuLikeText}>Reveal in Finder</Text>
+              </TouchableOpacity>
             </SettingsRow>
           </SettingsSection>
         </View>

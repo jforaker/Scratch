@@ -19,4 +19,6 @@
 @property (nonatomic, copy) NSString *placeholderColor;
 @property (nonatomic, copy) RCTBubblingEventBlock onChange;
 
+- (void)focusTextView;
+
 @end

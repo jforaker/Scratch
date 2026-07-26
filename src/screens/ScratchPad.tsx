@@ -13,9 +13,12 @@ import { ScratchToolbar } from './ScratchPad/components/ScratchToolbar';
 import { useScratchMenus } from './ScratchPad/hooks/useScratchMenus';
 import { useScratchNotes } from './ScratchPad/hooks/useScratchNotes';
 import { useScratchTheme } from './ScratchPad/hooks/useScratchTheme';
+import { emitEvent } from '../services/appEvents';
 import type { MainPaneRoute, ViewMode } from './ScratchPad/types';
 
 const SCRATCH_PAD_OPEN_SETTINGS_EVENT = 'openSettingsMenu';
+const SCRATCH_PAD_NEW_NOTE_EVENT = 'newNote';
+const SCRATCH_PAD_DELETE_NOTE_EVENT = 'deleteNote';
 
 export default function ScratchPad() {
   const { styles } = useStyles(stylesheet);
@@ -37,6 +40,7 @@ export default function ScratchPad() {
   });
   const closeScratchMenus = scratchMenus.closeMenus;
   const addScratchNote = scratchNotes.handleAddNote;
+  const deleteScratchNote = scratchNotes.handleDelete;
   const selectScratchNote = scratchNotes.handleSelectNote;
 
   const showScratchPane = useCallback(() => {
@@ -48,9 +52,11 @@ export default function ScratchPad() {
     setMainPaneRoute('settings');
   }, [closeScratchMenus]);
 
-  const handleAddNote = useCallback(() => {
+  const handleAddNote = useCallback(async () => {
     showScratchPane();
-    addScratchNote();
+    await addScratchNote();
+    // Defer a frame so the newly mounted editor is the one that gets focus.
+    requestAnimationFrame(() => emitEvent('focusNote'));
   }, [addScratchNote, showScratchPane]);
 
   const handleSelectNote = useCallback(
@@ -73,13 +79,25 @@ export default function ScratchPad() {
     }
 
     const menuEmitter = new NativeEventEmitter(ScratchPadMenuEmitter);
-    const subscription = menuEmitter.addListener(
+    const settingsSubscription = menuEmitter.addListener(
       SCRATCH_PAD_OPEN_SETTINGS_EVENT,
       showSettingsPane,
     );
+    const newNoteSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_NEW_NOTE_EVENT,
+      handleAddNote,
+    );
+    const deleteNoteSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_DELETE_NOTE_EVENT,
+      deleteScratchNote,
+    );
 
-    return () => subscription.remove();
-  }, [showSettingsPane]);
+    return () => {
+      settingsSubscription.remove();
+      newNoteSubscription.remove();
+      deleteNoteSubscription.remove();
+    };
+  }, [showSettingsPane, handleAddNote, deleteScratchNote]);
 
   const isSettingsPaneOpen = mainPaneRoute === 'settings';
 

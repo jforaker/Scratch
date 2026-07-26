@@ -20,59 +20,88 @@ import {
   type ThemeScheme,
 } from '../constants/theme';
 import type { Note } from '../types/Note';
+import {
+  deleteNoteFile,
+  listNoteFiles,
+  readIndex,
+  readNoteFile,
+  writeIndex,
+  writeNoteFile,
+} from './noteFiles';
 
-const NOTES_INDEX_KEY = 'notes.index';
-const NOTE_PREFIX = 'note.';
 const THEME_MODE_KEY = 'theme.mode';
 const THEME_SCHEME_KEY = 'theme.scheme';
 const THEME_PERSONA_KEY = 'theme.persona';
 const EDITOR_FONT_KEY = 'editor.font';
 const EDITOR_FONT_SIZE_KEY = 'editor.fontSize';
 
-function noteKey(id: string): string {
-  return `${NOTE_PREFIX}${id}`;
-}
-
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-// --- Note index (ordered list of note IDs) ---
+// --- Note index (metadata for the markdown files on disk) ---
 
-export async function loadNoteIndex(): Promise<string[]> {
-  const raw = await AsyncStorage.getItem(NOTES_INDEX_KEY);
-  if (!raw) return [];
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return [];
-  }
+interface IndexEntry {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
-async function saveNoteIndex(ids: string[]): Promise<void> {
-  await AsyncStorage.setItem(NOTES_INDEX_KEY, JSON.stringify(ids));
+function isIndexEntry(value: unknown): value is IndexEntry {
+  const entry = value as IndexEntry;
+  return (
+    typeof entry?.id === 'string' &&
+    typeof entry?.createdAt === 'number' &&
+    typeof entry?.updatedAt === 'number'
+  );
+}
+
+// null means the index is missing or corrupt (as opposed to empty).
+async function readIndexEntries(): Promise<IndexEntry[] | null> {
+  const raw = await readIndex();
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed?.notes)) {
+      return parsed.notes.filter(isIndexEntry);
+    }
+  } catch {
+    // fall through to null → caller rebuilds from note files
+  }
+  return null;
+}
+
+async function writeIndexEntries(entries: IndexEntry[]): Promise<void> {
+  await writeIndex(JSON.stringify({ version: 1, notes: entries }));
+}
+
+async function loadIndexEntries(): Promise<IndexEntry[]> {
+  const entries = await readIndexEntries();
+  if (entries !== null) return entries;
+
+  // Missing/corrupt index: the note files are the source of truth. Rebuild
+  // from what's on disk, falling back to file dates for timestamps.
+  const files = await listNoteFiles();
+  const rebuilt = files.map(({ id, createdAt, updatedAt }) => ({
+    id,
+    createdAt,
+    updatedAt,
+  }));
+  await writeIndexEntries(rebuilt);
+  return rebuilt;
 }
 
 // --- Individual notes ---
 
-export async function loadNote(id: string): Promise<Note | null> {
-  const raw = await AsyncStorage.getItem(noteKey(id));
-
-  if (!raw) return null;
-
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
 export async function loadAllNotes(): Promise<Note[]> {
-  const ids = await loadNoteIndex();
-
-  if (ids.length === 0) return [];
-
-  const notes = await Promise.all(ids.map((id) => loadNote(id)));
+  const entries = await loadIndexEntries();
+  const notes = await Promise.all(
+    entries.map(async (entry): Promise<Note | null> => {
+      const content = await readNoteFile(entry.id);
+      if (content === null) return null;
+      return { ...entry, content };
+    }),
+  );
 
   return notes.filter((note): note is Note => note !== null);
 }
@@ -81,43 +110,34 @@ export async function saveNoteContent(
   id: string,
   content: string,
 ): Promise<void> {
-  const existing = await loadNote(id);
+  const entries = await loadIndexEntries();
+  const entry = entries.find((candidate) => candidate.id === id);
 
-  if (!existing) return;
+  if (!entry) return;
 
-  const updated: Note = {
-    ...existing,
-    content,
-    updatedAt: Date.now(),
-  };
-
-  await AsyncStorage.setItem(noteKey(id), JSON.stringify(updated));
+  await writeNoteFile(id, content);
+  entry.updatedAt = Date.now();
+  await writeIndexEntries(entries);
 }
 
 export async function createNote(): Promise<Note> {
   const id = generateId();
   const now = Date.now();
-  const note: Note = {
-    id,
-    content: '',
-    createdAt: now,
-    updatedAt: now,
-  };
-  const ids = await loadNoteIndex();
-  ids.push(id);
+  const entries = await loadIndexEntries();
+  entries.push({ id, createdAt: now, updatedAt: now });
 
-  await AsyncStorage.setItem(noteKey(id), JSON.stringify(note));
-  await saveNoteIndex(ids);
+  await writeNoteFile(id, '');
+  await writeIndexEntries(entries);
 
-  return note;
+  return { id, content: '', createdAt: now, updatedAt: now };
 }
 
 export async function deleteNote(id: string): Promise<void> {
-  const ids = await loadNoteIndex();
-  const filtered = ids.filter((i) => i !== id);
+  const entries = await loadIndexEntries();
+  const filtered = entries.filter((entry) => entry.id !== id);
 
-  await AsyncStorage.removeItem(noteKey(id));
-  await saveNoteIndex(filtered);
+  await deleteNoteFile(id);
+  await writeIndexEntries(filtered);
 }
 
 export async function clearNoteContent(id: string): Promise<void> {
@@ -199,19 +219,3 @@ export async function saveEditorFontSize(
   await AsyncStorage.setItem(EDITOR_FONT_SIZE_KEY, String(fontSize));
 }
 
-// --- Migration: move old single-note data to multi-note ---
-
-export async function migrateIfNeeded(): Promise<void> {
-  const OLD_KEY = 'scratch.content';
-  const ids = await loadNoteIndex();
-
-  if (ids.length > 0) return; // already migrated
-
-  const oldContent = await AsyncStorage.getItem(OLD_KEY);
-  const note = await createNote();
-
-  if (oldContent) {
-    await saveNoteContent(note.id, oldContent);
-    await AsyncStorage.removeItem(OLD_KEY);
-  }
-}

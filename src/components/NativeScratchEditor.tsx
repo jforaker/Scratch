@@ -1,6 +1,15 @@
-import React, { useCallback, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import {
+  findNodeHandle,
   requireNativeComponent,
+  UIManager,
+  type HostComponent,
   type ViewStyle,
   type StyleProp,
   type NativeSyntheticEvent,
@@ -47,25 +56,50 @@ interface NativeScratchEditorProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export default function NativeScratchEditor({
-  text,
-  onChangeText,
-  placeholder,
-  fontSize = 16,
-  fontFamily,
-  lineHeight = 25,
-  textInsetHorizontal = 44,
-  textInsetVertical = 30,
-  contentMaxWidth = 0,
-  editable = true,
-  darkMode = false,
-  textColor,
-  insertionPointColor,
-  selectionBackgroundColor,
-  placeholderColor,
-  style,
-}: NativeScratchEditorProps) {
+export interface NativeScratchEditorHandle {
+  focus: () => void;
+}
+
+const NativeScratchEditor = forwardRef<
+  NativeScratchEditorHandle,
+  NativeScratchEditorProps
+>(function NativeScratchEditor(
+  {
+    text,
+    onChangeText,
+    placeholder,
+    fontSize = 16,
+    fontFamily,
+    lineHeight = 25,
+    textInsetHorizontal = 44,
+    textInsetVertical = 30,
+    contentMaxWidth = 0,
+    editable = true,
+    darkMode = false,
+    textColor,
+    insertionPointColor,
+    selectionBackgroundColor,
+    placeholderColor,
+    style,
+  },
+  ref,
+) {
   const [initialText] = useState(text);
+  const nativeViewRef =
+    useRef<React.ComponentRef<HostComponent<NativeScratchEditorNativeProps>>>(
+      null,
+    );
+
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      const nodeHandle = findNodeHandle(nativeViewRef.current);
+
+      if (nodeHandle != null) {
+        UIManager.dispatchViewManagerCommand(nodeHandle, 'focus', []);
+      }
+    },
+  }));
+
   const handleChange = useCallback(
     (event: NativeSyntheticEvent<{ text: string }>) => {
       onChangeText?.(event.nativeEvent.text);
@@ -75,6 +109,7 @@ export default function NativeScratchEditor({
 
   return (
     <NativeScratchEditorView
+      ref={nativeViewRef}
       text={initialText}
       placeholder={placeholder}
       fontSize={fontSize}
@@ -93,4 +128,6 @@ export default function NativeScratchEditor({
       style={style}
     />
   );
-}
+});
+
+export default NativeScratchEditor;

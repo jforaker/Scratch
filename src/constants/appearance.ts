@@ -13,6 +13,17 @@ export const EDITOR_FONT_FAMILIES: Record<
   Quattro: 'iAWriterQuattroS-Regular',
 };
 
+// Real font family names for previewing in RN <Text>, since EDITOR_FONT_FAMILIES
+// uses sentinel values ('system', undefined) that only the native editor understands.
+export const EDITOR_FONT_PREVIEW_FAMILIES: Record<
+  EditorFontChoice,
+  string | undefined
+> = {
+  'SF Mono': 'Menlo',
+  'SF Pro': undefined,
+  Quattro: 'iAWriterQuattroS-Regular',
+};
+
 export const EDITOR_FONT_SIZES = [12, 13, 14, 15, 16, 17, 18] as const;
 
 export type EditorFontSize = (typeof EDITOR_FONT_SIZES)[number];

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
@@ -8,8 +8,11 @@ import {
   type EditorFontSize,
 } from '../../../constants/appearance';
 import { isDarkTheme, type ThemeMode } from '../../../constants/theme';
-import NativeScratchEditor from '../../../components/NativeScratchEditor';
+import NativeScratchEditor, {
+  type NativeScratchEditorHandle,
+} from '../../../components/NativeScratchEditor';
 import NativeScratchPreview from '../../../components/NativeScratchPreview';
+import { useEvent } from '../../../services/appEvents';
 import type { Note } from '../../../types/Note';
 import type { ViewMode } from '../types';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
@@ -43,6 +46,11 @@ export function ScratchEditorPane({
   const noteContent = selectedNote?.content ?? '';
   const isDarkMode = isDarkTheme(themeMode);
   const editorLineHeight = getEditorLineHeight(editorFontSize);
+  const editorRef = useRef<NativeScratchEditorHandle>(null);
+
+  useEvent('focusNote', () => {
+    editorRef.current?.focus();
+  });
 
   return (
     <View style={styles.mainPane}>
@@ -59,6 +67,7 @@ export function ScratchEditorPane({
       {viewMode === 'text' ? (
         <NativeScratchEditor
           key={`text-editor-${selectedNote?.id ?? 'empty'}-${editorResetKey}`}
+          ref={editorRef}
           text={noteContent}
           onChangeText={onChangeText}
           placeholder="Start typing..."

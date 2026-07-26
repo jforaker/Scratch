@@ -4,5 +4,6 @@
 @interface AppDelegate : RCTAppDelegate
 
 - (IBAction)openSettings:(id)sender;
+- (IBAction)newScratchNote:(id)sender;
 
 @end
