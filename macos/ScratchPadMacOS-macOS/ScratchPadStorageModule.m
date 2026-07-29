@@ -156,8 +156,9 @@ RCT_EXPORT_METHOD(deleteNote:(NSString *)noteId
     return;
   }
 
+  // Route through Finder's Trash so a permanent delete is still recoverable.
   NSError *removeError = nil;
-  if (![[NSFileManager defaultManager] removeItemAtURL:noteURL error:&removeError]) {
+  if (![[NSFileManager defaultManager] trashItemAtURL:noteURL resultingItemURL:nil error:&removeError]) {
     BOOL alreadyGone = [removeError.domain isEqualToString:NSCocoaErrorDomain] &&
       removeError.code == NSFileNoSuchFileError;
     if (!alreadyGone) {

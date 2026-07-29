@@ -3,36 +3,63 @@ import type { SidebarGroup, SidebarGroupKey } from './types';
 
 export const sidebarTitleCharacterLimit = 28;
 
-export function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
-  const buckets: Record<Exclude<SidebarGroupKey, 'trash'>, Note[]> = {
+// How many shelved scratches the sidebar previews before deferring to the
+// full Shelf view.
+export const shelfPreviewLimit = 4;
+
+export function isShelved(note: Note): boolean {
+  return typeof note.shelvedAt === 'number' && note.shelvedAt > 0;
+}
+
+export function isTrashed(note: Note): boolean {
+  return typeof note.trashedAt === 'number' && note.trashedAt > 0;
+}
+
+// A scratch lives in exactly one category. Trash wins outright, then the
+// Shelf: both are explicit user decisions, so they outrank every timeline
+// bucket. A shelved scratch edited today stays on the Shelf rather than also
+// appearing under Today.
+export function getNoteCategory(note: Note, now = Date.now()): SidebarGroupKey {
+  if (isTrashed(note)) return 'trash';
+  if (isShelved(note)) return 'shelf';
+
+  const todayStart = startOfDay(now);
+  const timestamp = getNoteTimestamp(note);
+
+  if (
+    note.content.trim().length === 0 &&
+    timestamp < todayStart - dayMs() * 6
+  ) {
+    return 'forgotten';
+  }
+
+  if (timestamp >= todayStart) return 'today';
+  if (timestamp >= todayStart - dayMs()) return 'yesterday';
+  if (timestamp >= todayStart - dayMs() * 6) return 'past7';
+
+  return 'archive';
+}
+
+export function buildSidebarGroups(
+  notes: Note[],
+  now = Date.now(),
+): SidebarGroup[] {
+  const buckets: Record<SidebarGroupKey, Note[]> = {
     today: [],
     yesterday: [],
     past7: [],
-    later: [],
+    shelf: [],
+    archive: [],
     forgotten: [],
+    trash: [],
   };
 
-  const now = Date.now();
-  const todayStart = startOfDay(now);
-  const yesterdayStart = todayStart - dayMs();
-  const pastSevenStart = todayStart - dayMs() * 6;
-
   notes.forEach((note) => {
-    const timestamp = getNoteTimestamp(note);
-    const isEmpty = note.content.trim().length === 0;
-
-    if (timestamp >= todayStart) {
-      buckets.today.push(note);
-    } else if (timestamp >= yesterdayStart) {
-      buckets.yesterday.push(note);
-    } else if (timestamp >= pastSevenStart) {
-      buckets.past7.push(note);
-    } else if (isEmpty) {
-      buckets.forgotten.push(note);
-    } else {
-      buckets.later.push(note);
-    }
+    buckets[getNoteCategory(note, now)].push(note);
   });
+
+  const shelf = sortNotesByShelvedAt(buckets.shelf);
+  const trash = sortNotesByTrashedAt(buckets.trash);
 
   return [
     {
@@ -58,28 +85,72 @@ export function buildSidebarGroups(notes: Note[]): SidebarGroup[] {
       compact: buckets.past7.length === 0,
     },
     {
-      key: 'later',
-      title: 'Later',
-      notes: buckets.later,
-      count: buckets.later.length,
+      key: 'shelf',
+      title: 'Shelf',
+      notes: shelf,
+      count: shelf.length,
       separated: true,
-      compact: buckets.later.length === 0,
+      compact: shelf.length === 0,
+      previewLimit: shelfPreviewLimit,
+    },
+    {
+      key: 'archive',
+      title: 'Archive',
+      notes: buckets.archive,
+      count: buckets.archive.length,
+      destination: true,
     },
     {
       key: 'forgotten',
       title: 'Forgotten',
       notes: buckets.forgotten,
       count: buckets.forgotten.length,
-      compact: buckets.forgotten.length === 0,
+      destination: true,
     },
     {
       key: 'trash',
       title: 'Trash',
-      notes: [],
-      count: 0,
-      compact: true,
+      notes: trash,
+      count: trash.length,
+      destination: true,
     },
   ];
+}
+
+// The sidebar browses only untrashed scratches, and narrows further while
+// searching — but the Trash row still has to report its true total, so it is
+// counted from the full set rather than the browsable one.
+export function buildSidebarGroupsWithTrash(
+  browsableNotes: Note[],
+  allNotes: Note[],
+  now = Date.now(),
+): SidebarGroup[] {
+  const trashed = sortNotesByTrashedAt(allNotes.filter(isTrashed));
+
+  return buildSidebarGroups(browsableNotes, now).map((group) =>
+    group.key === 'trash'
+      ? { ...group, notes: trashed, count: trashed.length }
+      : group,
+  );
+}
+
+// Most recently shelved first, so the sidebar preview shows the newest
+// decisions. Falls back to edit time for entries with no shelf timestamp.
+export function sortNotesByShelvedAt(notes: Note[]): Note[] {
+  return [...notes].sort(
+    (a, b) =>
+      (b.shelvedAt ?? getNoteTimestamp(b)) -
+      (a.shelvedAt ?? getNoteTimestamp(a)),
+  );
+}
+
+// Most recently trashed first, so the newest mistake is easiest to undo.
+export function sortNotesByTrashedAt(notes: Note[]): Note[] {
+  return [...notes].sort(
+    (a, b) =>
+      (b.trashedAt ?? getNoteTimestamp(b)) -
+      (a.trashedAt ?? getNoteTimestamp(a)),
+  );
 }
 
 export function sortNotesByTimestamp(notes: Note[]): Note[] {
@@ -121,12 +192,32 @@ export function getCompactSidebarTitle(note: Note): string {
     .trimEnd()}...`;
 }
 
+// One-line preview of the body, skipping the line already used as the title.
+export function getNoteSnippet(note: Note): string {
+  const lines = note.content
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  const snippet = lines.slice(1).join(' ');
+
+  if (snippet.length === 0) return '';
+
+  const characters = Array.from(snippet);
+
+  if (characters.length <= 90) return snippet;
+
+  return `${characters.slice(0, 87).join('').trimEnd()}...`;
+}
+
 export function formatSidebarDateLabel(note: Note): string {
   const timestamp = getNoteTimestamp(note);
   const todayStart = startOfDay(Date.now());
   const yesterdayStart = todayStart - dayMs();
+  const pastSevenStart = todayStart - dayMs() * 6;
 
   if (timestamp >= yesterdayStart) return formatTime(timestamp);
+  if (timestamp < pastSevenStart) return shortDateLabel(timestamp);
 
   return weekdayLabel(timestamp);
 }
@@ -208,4 +299,13 @@ function weekdayLabel(timestamp: number): string {
   const date = new Date(timestamp);
 
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
+}
+
+function shortDateLabel(timestamp: number): string {
+  const date = new Date(timestamp);
+  const label = `${monthName(date.getMonth())} ${date.getDate()}`;
+
+  if (date.getFullYear() === new Date().getFullYear()) return label;
+
+  return `${label}, '${String(date.getFullYear()).slice(-2)}`;
 }

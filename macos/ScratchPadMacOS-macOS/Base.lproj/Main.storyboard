@@ -122,6 +122,25 @@
                                     </items>
                                 </menu>
                             </menuItem>
+                            <menuItem title="Scratch" id="Shf-01-mnu">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Scratch" id="Shf-02-sub">
+                                    <items>
+                                        <menuItem title="Put on Shelf" id="Shf-03-put">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="putScratchOnShelf:" target="Voe-Tx-rLC" id="Shf-05-act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Remove from Shelf" id="Shf-04-rem">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="removeScratchFromShelf:" target="Voe-Tx-rLC" id="Shf-06-act"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
                             <menuItem title="Edit" id="5QF-Oa-p0T">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Edit" id="W48-6f-4Dl">

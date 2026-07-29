@@ -3,13 +3,25 @@
 #import <React/RCTBundleURLProvider.h>
 #import <ReactAppDependencyProvider/RCTAppDependencyProvider.h>
 
-@implementation AppDelegate
+@implementation AppDelegate {
+  // Mirrors whether the open scratch is on the Shelf, so the Scratch menu can
+  // enable only the action that applies. Pushed over from JS.
+  BOOL _isScratchShelved;
+}
 
 static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpenSettingsMenuNotification";
 static NSString *const ScratchPadNewNoteNotification = @"ScratchPadNewNoteNotification";
+static NSString *const ScratchPadPutOnShelfNotification = @"ScratchPadPutOnShelfNotification";
+static NSString *const ScratchPadRemoveFromShelfNotification = @"ScratchPadRemoveFromShelfNotification";
+static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfStateNotification";
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
+  [[NSNotificationCenter defaultCenter] addObserver:self
+                                           selector:@selector(handleShelfStateChanged:)
+                                               name:ScratchPadShelfStateNotification
+                                             object:nil];
+
   self.moduleName = @"ScratchPadMacOS";
   // You can add your custom initial props in the dictionary below.
   // They will be passed down to the ViewController used by React Native.
@@ -50,6 +62,34 @@ static NSString *const ScratchPadNewNoteNotification = @"ScratchPadNewNoteNotifi
 {
   [NSApp activateIgnoringOtherApps:YES];
   [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadNewNoteNotification object:self];
+}
+
+- (IBAction)putScratchOnShelf:(id)sender
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadPutOnShelfNotification object:self];
+}
+
+- (IBAction)removeScratchFromShelf:(id)sender
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadRemoveFromShelfNotification object:self];
+}
+
+- (void)handleShelfStateChanged:(NSNotification *)notification
+{
+  _isScratchShelved = [notification.userInfo[@"isShelved"] boolValue];
+}
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+  if (menuItem.action == @selector(putScratchOnShelf:)) {
+    return !_isScratchShelved;
+  }
+
+  if (menuItem.action == @selector(removeScratchFromShelf:)) {
+    return _isScratchShelved;
+  }
+
+  return YES;
 }
 
 /// This method controls whether the `concurrentRoot`feature of React18 is turned on or off.

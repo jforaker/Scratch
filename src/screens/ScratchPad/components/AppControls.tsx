@@ -159,6 +159,20 @@ function getIonicon(name: IconName): { name: IoniconName; size: number } {
       return { name: 'backspace-outline', size: 17 };
     case 'delete':
       return { name: 'trash-outline', size: 17 };
+    case 'shelf':
+      return { name: 'bookmark-outline', size: 17 };
+    case 'unshelf':
+      return { name: 'bookmark', size: 17 };
+    case 'archive':
+      return { name: 'file-tray-full-outline', size: 17 };
+    case 'forgotten':
+      return { name: 'moon-outline', size: 17 };
+    case 'open':
+      return { name: 'open-outline', size: 17 };
+    case 'finder':
+      return { name: 'folder-open-outline', size: 17 };
+    case 'restore':
+      return { name: 'arrow-undo-outline', size: 17 };
   }
 }
 

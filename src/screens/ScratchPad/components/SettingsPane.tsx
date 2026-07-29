@@ -1,12 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  Platform,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import type { ViewProps } from 'react-native';
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import InputSpinner from 'react-native-input-spinner';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
@@ -25,20 +18,12 @@ import {
   type ThemeScheme,
 } from '../../../constants/theme';
 import { revealNotesInFinder } from '../../../services/noteFiles';
+import type { MainPaneCopy } from '../routes';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
-
-type SettingsKeyEvent = {
-  nativeEvent: {
-    key?: string;
-  };
-};
-
-type MacOSKeyViewProps = ViewProps & {
-  keyDownEvents?: { key: string }[];
-  onKeyDown?: (event: SettingsKeyEvent) => void;
-};
+import { MainPaneDocument } from './MainPaneDocument';
 
 export function SettingsPane({
+  copy,
   themeScheme,
   themePersona,
   editorFont,
@@ -49,6 +34,7 @@ export function SettingsPane({
   onChangeEditorFontSize,
   onReturnToScratch,
 }: {
+  copy: MainPaneCopy;
   themeScheme: ThemeScheme;
   themePersona: ThemePersona;
   editorFont: EditorFontChoice;
@@ -62,26 +48,6 @@ export function SettingsPane({
   const { styles, theme } = useStyles(stylesheet);
   const fontPreviewFamily = EDITOR_FONT_PREVIEW_FAMILIES[editorFont];
   const fontPreviewLineHeight = getEditorLineHeight(editorFontSize);
-  const keyViewRef = useRef<View>(null);
-
-  useEffect(() => {
-    if (Platform.OS === 'macos') {
-      keyViewRef.current?.focus();
-    }
-  }, []);
-
-  const macOSKeyProps: MacOSKeyViewProps =
-    Platform.OS === 'macos'
-      ? {
-          focusable: true,
-          keyDownEvents: [{ key: 'Escape' }],
-          onKeyDown: (event) => {
-            if (event.nativeEvent.key === 'Escape') {
-              onReturnToScratch();
-            }
-          },
-        }
-      : {};
 
   const handleEditorFontSizeChange = (value: unknown) => {
     const nextSize = Number(value);
@@ -92,156 +58,139 @@ export function SettingsPane({
   };
 
   return (
-    <View style={styles.mainPane} ref={keyViewRef} {...macOSKeyProps}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={styles.document}>
-          <Text style={styles.title}>Settings</Text>
-          <Text style={styles.subtitle}>
-            Changes apply immediately. There is no Save button.
+    <MainPaneDocument copy={copy} onReturnToScratch={onReturnToScratch}>
+      <SettingsSection title="Appearance">
+        <SettingsRow label="Theme">
+          <SettingsSegmentedControl
+            value={themeScheme}
+            options={THEME_SCHEME_OPTIONS.map((option) => ({
+              value: option.scheme,
+              label: option.label,
+            }))}
+            onChange={onChangeThemeScheme}
+          />
+        </SettingsRow>
+
+        <SettingsRow label="Persona">
+          <View style={styles.personaSwatches}>
+            {THEME_PERSONA_OPTIONS.map((option) => {
+              const isActive = themePersona === option.persona;
+
+              return (
+                <TouchableOpacity
+                  key={option.persona}
+                  activeOpacity={0.72}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${option.label} persona`}
+                  accessibilityState={{ selected: isActive }}
+                  onPress={() => {
+                    if (!isActive) {
+                      onChangeThemePersona(option.persona);
+                    }
+                  }}
+                  style={[
+                    styles.personaButton,
+                    isActive && styles.personaButtonActive,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.personaSwatch,
+                      { backgroundColor: option.swatchColor },
+                    ]}
+                  />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </SettingsRow>
+
+        <SettingsRow label="Editor font">
+          <EditorFontSegmentedControl
+            value={editorFont}
+            onChange={onChangeEditorFont}
+          />
+        </SettingsRow>
+
+        <SettingsRow label="Editor text size">
+          <InputSpinner
+            min={EDITOR_FONT_SIZES[0]}
+            max={EDITOR_FONT_SIZES[EDITOR_FONT_SIZES.length - 1]}
+            step={1}
+            value={editorFontSize}
+            onChange={handleEditorFontSizeChange}
+            editable={false}
+            rounded={false}
+            showBorder={false}
+            shadow={false}
+            width={128}
+            height={32}
+            color={theme.colors.controlBackground}
+            colorLeft={theme.colors.controlBackground}
+            colorRight={theme.colors.controlBackground}
+            colorPress={theme.colors.controlBackgroundActive}
+            background={theme.colors.controlBackground}
+            textColor={theme.colors.textPrimary}
+            buttonTextColor={theme.colors.textSecondary}
+            fontSize={theme.typography.toolbarFontSize}
+            buttonFontSize={17}
+            style={styles.spinner}
+            inputStyle={styles.spinnerInput}
+            buttonStyle={styles.spinnerButton}
+          />
+        </SettingsRow>
+
+        <SettingsRow label="Font preview" isLast>
+          <Text
+            style={[
+              styles.fontPreviewText,
+              {
+                fontFamily: fontPreviewFamily,
+                fontSize: editorFontSize,
+                lineHeight: fontPreviewLineHeight,
+              },
+            ]}
+          >
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
           </Text>
+        </SettingsRow>
+      </SettingsSection>
 
-          <SettingsSection title="Appearance">
-            <SettingsRow label="Theme">
-              <SettingsSegmentedControl
-                value={themeScheme}
-                options={THEME_SCHEME_OPTIONS.map((option) => ({
-                  value: option.scheme,
-                  label: option.label,
-                }))}
-                onChange={onChangeThemeScheme}
-              />
-            </SettingsRow>
+      <SettingsSection title="Organization">
+        <SettingsRow
+          label="Mark as Forgotten after"
+          detail="Untouched scratches move out of your way"
+        >
+          <MenuLikeValue label="60 days" />
+        </SettingsRow>
 
-            <SettingsRow label="Persona">
-              <View style={styles.personaSwatches}>
-                {THEME_PERSONA_OPTIONS.map((option) => {
-                  const isActive = themePersona === option.persona;
+        <SettingsRow label="Empty Trash after">
+          <MenuLikeValue label="30 days" />
+        </SettingsRow>
 
-                  return (
-                    <TouchableOpacity
-                      key={option.persona}
-                      activeOpacity={0.72}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${option.label} persona`}
-                      accessibilityState={{ selected: isActive }}
-                      onPress={() => {
-                        if (!isActive) {
-                          onChangeThemePersona(option.persona);
-                        }
-                      }}
-                      style={[
-                        styles.personaButton,
-                        isActive && styles.personaButtonActive,
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.personaSwatch,
-                          { backgroundColor: option.swatchColor },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </SettingsRow>
-
-            <SettingsRow label="Editor font">
-              <EditorFontSegmentedControl
-                value={editorFont}
-                onChange={onChangeEditorFont}
-              />
-            </SettingsRow>
-
-            <SettingsRow label="Editor text size">
-              <InputSpinner
-                min={EDITOR_FONT_SIZES[0]}
-                max={EDITOR_FONT_SIZES[EDITOR_FONT_SIZES.length - 1]}
-                step={1}
-                value={editorFontSize}
-                onChange={handleEditorFontSizeChange}
-                editable={false}
-                rounded={false}
-                showBorder={false}
-                shadow={false}
-                width={128}
-                height={32}
-                color={theme.colors.controlBackground}
-                colorLeft={theme.colors.controlBackground}
-                colorRight={theme.colors.controlBackground}
-                colorPress={theme.colors.controlBackgroundActive}
-                background={theme.colors.controlBackground}
-                textColor={theme.colors.textPrimary}
-                buttonTextColor={theme.colors.textSecondary}
-                fontSize={theme.typography.toolbarFontSize}
-                buttonFontSize={17}
-                style={styles.spinner}
-                inputStyle={styles.spinnerInput}
-                buttonStyle={styles.spinnerButton}
-              />
-            </SettingsRow>
-
-            <SettingsRow label="Font preview" isLast>
-              <Text
-                style={[
-                  styles.fontPreviewText,
-                  {
-                    fontFamily: fontPreviewFamily,
-                    fontSize: editorFontSize,
-                    lineHeight: fontPreviewLineHeight,
-                  },
-                ]}
-              >
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-              </Text>
-            </SettingsRow>
-          </SettingsSection>
-
-          <SettingsSection title="Organization">
-            <SettingsRow
-              label="Mark as Forgotten after"
-              detail="Untouched scratches move out of your way"
-            >
-              <MenuLikeValue label="60 days" />
-            </SettingsRow>
-
-            <SettingsRow label="Empty Trash after">
-              <MenuLikeValue label="30 days" />
-            </SettingsRow>
-
-            <SettingsRow
-              label="Notes on disk"
-              detail="Your notes are plain markdown files"
-              isLast
-            >
-              <TouchableOpacity
-                activeOpacity={0.74}
-                accessibilityRole="button"
-                onPress={() => {
-                  revealNotesInFinder();
-                }}
-                style={styles.menuLikeValue}
-              >
-                <Ionicons
-                  name="folder-open-outline"
-                  size={13}
-                  color={theme.colors.textSecondary}
-                />
-                <Text style={styles.menuLikeText}>Reveal in Finder</Text>
-              </TouchableOpacity>
-            </SettingsRow>
-          </SettingsSection>
-        </View>
-      </ScrollView>
-
-      <View style={styles.statusBar}>
-        <Text style={styles.statusText}>Scratch</Text>
-        <Text style={styles.statusText}>Press Esc to return</Text>
-      </View>
-    </View>
+        <SettingsRow
+          label="Notes on disk"
+          detail="Your notes are plain markdown files"
+          isLast
+        >
+          <TouchableOpacity
+            activeOpacity={0.74}
+            accessibilityRole="button"
+            onPress={() => {
+              revealNotesInFinder();
+            }}
+            style={styles.menuLikeValue}
+          >
+            <Ionicons
+              name="folder-open-outline"
+              size={13}
+              color={theme.colors.textSecondary}
+            />
+            <Text style={styles.menuLikeText}>Reveal in Finder</Text>
+          </TouchableOpacity>
+        </SettingsRow>
+      </SettingsSection>
+    </MainPaneDocument>
   );
 }
 
@@ -351,36 +300,6 @@ function MenuLikeValue({ label }: { label: string }) {
 }
 
 const stylesheet = createStyleSheet((theme) => ({
-  mainPane: {
-    flex: 1,
-    backgroundColor: theme.colors.editorBackground,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: theme.spacing.editorX,
-    paddingTop: 44,
-    paddingBottom: 60,
-  },
-  document: {
-    width: '100%',
-    maxWidth: 744,
-    alignSelf: 'center',
-  },
-  title: {
-    color: theme.colors.textPrimary,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '700',
-  },
-  subtitle: {
-    color: theme.colors.textTertiary,
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 2,
-  },
   section: {
     marginTop: 34,
   },
@@ -516,20 +435,5 @@ const stylesheet = createStyleSheet((theme) => ({
     color: theme.colors.textPrimary,
     fontSize: theme.typography.toolbarFontSize,
     fontWeight: '600',
-  },
-  statusBar: {
-    height: theme.layout.statusBarHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderTopWidth: theme.layout.hairlineWidth,
-    borderTopColor: theme.colors.separator,
-    backgroundColor: theme.colors.statusBackground,
-    paddingHorizontal: theme.spacing.editorX,
-  },
-  statusText: {
-    color: theme.colors.textTertiary,
-    fontSize: theme.typography.statusFontSize,
-    fontWeight: '500',
   },
 }));

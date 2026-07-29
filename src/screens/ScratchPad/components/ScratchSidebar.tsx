@@ -1,5 +1,11 @@
-import React, { useEffect } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import {
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,29 +16,53 @@ import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { Note } from '../../../types/Note';
 import { useScrollFix } from '../hooks/useScrollFix';
 import { formatSidebarDateLabel, getCompactSidebarTitle } from '../noteUtils';
-import type { SidebarGroup } from '../types';
+import type { SidebarGroup, SidebarGroupKey } from '../types';
 import { AppIcon } from './AppControls';
 
 export function ScratchSidebar({
   isCollapsed,
   groups,
   selectedNoteId,
+  activeDestination,
   filteredNoteCount,
+  isSearching,
   onAddNote,
   onSelectNote,
+  onOpenDestination,
 }: {
   isCollapsed: boolean;
   groups: SidebarGroup[];
   selectedNoteId: string | null;
+  activeDestination: SidebarGroupKey | null;
   filteredNoteCount: number;
+  isSearching: boolean;
   onAddNote: () => void;
   onSelectNote: (noteId: string) => void;
+  onOpenDestination: (key: SidebarGroupKey) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const scrollFix = useScrollFix();
   const sidebarProgress = useSharedValue(isCollapsed ? 1 : 0);
   const sidebarWidth = theme.layout.sidebarWidth;
   const sidebarHairlineWidth = theme.layout.hairlineWidth;
+
+  // While searching, the Library destinations expand inline so that global
+  // search still surfaces archived and forgotten scratches. Trash stays a
+  // plain row: its scratches are not openable, and it carries the full list
+  // rather than the search matches.
+  const [listGroups, destinationGroups] = useMemo(() => {
+    if (isSearching) {
+      return [
+        groups.filter((group) => group.count > 0 && group.key !== 'trash'),
+        groups.filter((group) => group.key === 'trash'),
+      ];
+    }
+
+    return [
+      groups.filter((group) => !group.destination),
+      groups.filter((group) => group.destination),
+    ];
+  }, [groups, isSearching]);
 
   useEffect(() => {
     sidebarProgress.value = withTiming(isCollapsed ? 1 : 0, {
@@ -71,14 +101,33 @@ export function ScratchSidebar({
           contentContainerStyle={[styles.sidebarContent, scrollFix.style]}
           showsVerticalScrollIndicator
         >
-          {groups.map((group) => (
+          {listGroups.map((group) => (
             <SidebarSection
               key={group.key}
               group={group}
               selectedNoteId={selectedNoteId}
+              isSearching={isSearching}
               onSelectNote={onSelectNote}
+              onOpenDestination={onOpenDestination}
             />
           ))}
+
+          {destinationGroups.length > 0 && (
+            <View style={[styles.sidebarSection, styles.librarySection]}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Library</Text>
+              </View>
+              {destinationGroups.map((group) => (
+                <DestinationRow
+                  key={group.key}
+                  group={group}
+                  isActive={activeDestination === group.key}
+                  onOpen={onOpenDestination}
+                />
+              ))}
+            </View>
+          )}
+
           {filteredNoteCount === 0 && (
             <Text style={styles.emptySidebarText}>No matches</Text>
           )}
@@ -91,13 +140,27 @@ export function ScratchSidebar({
 function SidebarSection({
   group,
   selectedNoteId,
+  isSearching,
   onSelectNote,
+  onOpenDestination,
 }: {
   group: SidebarGroup;
   selectedNoteId: string | null;
+  isSearching: boolean;
   onSelectNote: (noteId: string) => void;
+  onOpenDestination: (key: SidebarGroupKey) => void;
 }) {
   const { styles } = useStyles(stylesheet);
+  // Search shows every match; otherwise the Shelf previews its newest few.
+  const previewLimit = isSearching ? undefined : group.previewLimit;
+  const visibleNotes = previewLimit
+    ? group.notes.slice(0, previewLimit)
+    : group.notes;
+  const hiddenCount = group.notes.length - visibleNotes.length;
+  // Every timeline/shelf heading opens its own full list view, mirroring the
+  // Library destinations below. Search takes over the header instead, since
+  // it's already showing every match inline.
+  const opensOwnView = !isSearching;
 
   return (
     <View
@@ -108,7 +171,14 @@ function SidebarSection({
         group.compact && group.separated && styles.sectionRuleCompact,
       ]}
     >
-      <View
+      <TouchableOpacity
+        disabled={!opensOwnView}
+        onPress={() => onOpenDestination(group.key)}
+        activeOpacity={0.68}
+        accessibilityRole={opensOwnView ? 'button' : undefined}
+        accessibilityLabel={
+          opensOwnView ? `${group.title}, ${group.count} scratches` : undefined
+        }
         style={[
           styles.sectionHeader,
           group.compact && styles.sectionHeaderCompact,
@@ -118,37 +188,88 @@ function SidebarSection({
         <View style={styles.countBadge}>
           <Text style={styles.countBadgeText}>{group.count}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
 
-      {!group.compact &&
-        group.notes.map((note) => (
-          <SidebarNoteRow
-            key={note.id}
-            note={note}
-            isSelected={note.id === selectedNoteId}
-            onPress={() => onSelectNote(note.id)}
-          />
-        ))}
+      {visibleNotes.map((note) => (
+        <SidebarNoteRow
+          key={note.id}
+          note={note}
+          isSelected={note.id === selectedNoteId}
+          onSelectNote={onSelectNote}
+        />
+      ))}
+
+      {hiddenCount > 0 && (
+        <TouchableOpacity
+          onPress={() => onOpenDestination(group.key)}
+          activeOpacity={0.68}
+          accessibilityRole="button"
+          accessibilityLabel={`Show all ${group.count} shelved scratches`}
+          style={styles.showAllRow}
+        >
+          <Text style={styles.showAllText}>Show all…</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
 
-function SidebarNoteRow({
+function DestinationRow({
+  group,
+  isActive,
+  onOpen,
+}: {
+  group: SidebarGroup;
+  isActive: boolean;
+  onOpen: (key: SidebarGroupKey) => void;
+}) {
+  const { styles } = useStyles(stylesheet);
+
+  return (
+    <TouchableOpacity
+      onPress={() => onOpen(group.key)}
+      activeOpacity={0.68}
+      accessibilityRole="button"
+      accessibilityLabel={`${group.title}, ${group.count} scratches`}
+      accessibilityState={{ selected: isActive }}
+      style={[styles.noteRow, isActive && styles.noteRowSelected]}
+    >
+      <Text
+        numberOfLines={1}
+        style={[styles.destinationTitle, isActive && styles.noteTitleSelected]}
+      >
+        {group.title}
+      </Text>
+      <Text style={styles.destinationCount}>{group.count}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const SidebarNoteRow = React.memo(function SidebarNoteRow({
   note,
   isSelected,
-  onPress,
+  onSelectNote,
 }: {
   note: Note;
   isSelected: boolean;
-  onPress: () => void;
+  onSelectNote: (noteId: string) => void;
 }) {
   const { styles } = useStyles(stylesheet);
   const title = getCompactSidebarTitle(note);
   const dateLabel = formatSidebarDateLabel(note);
+  const handleSelect = useCallback(() => {
+    onSelectNote(note.id);
+  }, [note.id, onSelectNote]);
+  const isMacOS = Platform.OS === 'macos';
 
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={isMacOS ? undefined : handleSelect}
+      onPressIn={isMacOS ? handleSelect : undefined}
+      onAccessibilityTap={isMacOS ? handleSelect : undefined}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ selected: isSelected }}
       style={[styles.noteRow, isSelected && styles.noteRowSelected]}
     >
       <Text style={styles.noteTime} numberOfLines={1}>
@@ -162,7 +283,7 @@ function SidebarNoteRow({
       </Text>
     </TouchableOpacity>
   );
-}
+});
 
 const stylesheet = createStyleSheet((theme) => ({
   sidebarFrame: {
@@ -233,6 +354,12 @@ const stylesheet = createStyleSheet((theme) => ({
   sectionHeaderCompact: {
     marginBottom: 0,
   },
+  librarySection: {
+    borderTopWidth: theme.layout.hairlineWidth,
+    borderTopColor: theme.colors.separator,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.xl2,
+  },
   sectionTitle: {
     color: theme.colors.textSecondary,
     fontSize: theme.typography.sectionFontSize,
@@ -278,6 +405,28 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   noteTitleSelected: {
     fontWeight: '600',
+  },
+  destinationTitle: {
+    flex: 1,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.sidebarFontSize,
+    lineHeight: 17,
+  },
+  destinationCount: {
+    color: theme.colors.textTertiary,
+    fontSize: theme.typography.captionFontSize,
+    fontVariant: ['tabular-nums'],
+  },
+  showAllRow: {
+    height: theme.layout.noteRowHeight,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.sm,
+    paddingLeft: theme.layout.noteTimeWidth + theme.spacing.sm,
+  },
+  showAllText: {
+    color: theme.colors.textTertiary,
+    fontSize: theme.typography.sidebarFontSize,
+    lineHeight: 17,
   },
   emptySidebarText: {
     color: theme.colors.textTertiary,

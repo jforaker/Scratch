@@ -45,6 +45,8 @@ interface IndexEntry {
   id: string;
   createdAt: number;
   updatedAt: number;
+  shelvedAt: number | null;
+  trashedAt: number | null;
 }
 
 function isIndexEntry(value: unknown): value is IndexEntry {
@@ -56,6 +58,37 @@ function isIndexEntry(value: unknown): value is IndexEntry {
   );
 }
 
+// Shelf and Trash membership are explicit user decisions, so each is only ever
+// set from a real timestamp. Anything else (missing, null, corrupt, a legacy
+// "save for later" flag that was never an intentional choice) normalizes to
+// "not shelved" / "not trashed".
+function normalizeTimestamp(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+
+  return null;
+}
+
+// Older indexes may carry a savedForLaterAt field. Reading it here keeps the
+// migration idempotent: once rewritten, the entry only has shelvedAt.
+function toIndexEntry(value: IndexEntry & { savedForLaterAt?: unknown }) {
+  return {
+    id: value.id,
+    createdAt: value.createdAt,
+    updatedAt: value.updatedAt,
+    shelvedAt:
+      normalizeTimestamp(value.shelvedAt) ??
+      normalizeTimestamp(value.savedForLaterAt),
+    trashedAt: normalizeTimestamp(value.trashedAt),
+  };
+}
+
 // null means the index is missing or corrupt (as opposed to empty).
 async function readIndexEntries(): Promise<IndexEntry[] | null> {
   const raw = await readIndex();
@@ -63,7 +96,7 @@ async function readIndexEntries(): Promise<IndexEntry[] | null> {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed?.notes)) {
-      return parsed.notes.filter(isIndexEntry);
+      return parsed.notes.filter(isIndexEntry).map(toIndexEntry);
     }
   } catch {
     // fall through to null → caller rebuilds from note files
@@ -86,6 +119,8 @@ async function loadIndexEntries(): Promise<IndexEntry[]> {
     id,
     createdAt,
     updatedAt,
+    shelvedAt: null,
+    trashedAt: null,
   }));
   await writeIndexEntries(rebuilt);
   return rebuilt;
@@ -109,6 +144,7 @@ export async function loadAllNotes(): Promise<Note[]> {
 export async function saveNoteContent(
   id: string,
   content: string,
+  updatedAt = Date.now(),
 ): Promise<void> {
   const entries = await loadIndexEntries();
   const entry = entries.find((candidate) => candidate.id === id);
@@ -116,7 +152,7 @@ export async function saveNoteContent(
   if (!entry) return;
 
   await writeNoteFile(id, content);
-  entry.updatedAt = Date.now();
+  entry.updatedAt = updatedAt;
   await writeIndexEntries(entries);
 }
 
@@ -124,14 +160,64 @@ export async function createNote(): Promise<Note> {
   const id = generateId();
   const now = Date.now();
   const entries = await loadIndexEntries();
-  entries.push({ id, createdAt: now, updatedAt: now });
+  entries.push({
+    id,
+    createdAt: now,
+    updatedAt: now,
+    shelvedAt: null,
+    trashedAt: null,
+  });
 
   await writeNoteFile(id, '');
   await writeIndexEntries(entries);
 
-  return { id, content: '', createdAt: now, updatedAt: now };
+  return {
+    id,
+    content: '',
+    createdAt: now,
+    updatedAt: now,
+    shelvedAt: null,
+    trashedAt: null,
+  };
 }
 
+// Shelf and Trash membership live in the index only — the markdown file is
+// untouched, so both moves are fully reversible.
+export async function setNoteShelved(
+  id: string,
+  shelvedAt: number | null,
+): Promise<void> {
+  await updateIndexEntry(id, (entry) => {
+    entry.shelvedAt = shelvedAt;
+  });
+}
+
+export async function setNoteTrashed(
+  id: string,
+  trashedAt: number | null,
+): Promise<void> {
+  await updateIndexEntry(id, (entry) => {
+    entry.trashedAt = trashedAt;
+    // A scratch cannot be on the Shelf and in the Trash at once.
+    if (trashedAt !== null) entry.shelvedAt = null;
+  });
+}
+
+async function updateIndexEntry(
+  id: string,
+  apply: (entry: IndexEntry) => void,
+): Promise<void> {
+  const entries = await loadIndexEntries();
+  const entry = entries.find((candidate) => candidate.id === id);
+
+  if (!entry) return;
+
+  apply(entry);
+  await writeIndexEntries(entries);
+}
+
+// Permanent: the markdown file goes to Finder's Trash and the index entry is
+// dropped. Use setNoteTrashed for the reversible in-app move.
 export async function deleteNote(id: string): Promise<void> {
   const entries = await loadIndexEntries();
   const filtered = entries.filter((entry) => entry.id !== id);
@@ -218,4 +304,3 @@ export async function saveEditorFontSize(
 ): Promise<void> {
   await AsyncStorage.setItem(EDITOR_FONT_SIZE_KEY, String(fontSize));
 }
-

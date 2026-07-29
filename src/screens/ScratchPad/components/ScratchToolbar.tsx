@@ -5,6 +5,7 @@ import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import { THEME_OPTIONS, type ThemeMode } from '../../../constants/theme';
 import type { ViewMode } from '../types';
 import { MenuItem, ToolbarIconButton } from './AppControls';
+import { NoteMenu } from './NoteMenu';
 import { SegmentedControl } from './SegmentedControl';
 
 export function ScratchToolbar({
@@ -15,8 +16,9 @@ export function ScratchToolbar({
   isNoteMenuOpen,
   isSettingsMenuOpen,
   isSettingsActive,
+  isSelectedNoteShelved,
   themeMode,
-  showViewModeControl,
+  showScratchControls,
   canNavigatePrevious,
   canNavigateNext,
   onToggleSidebar,
@@ -28,6 +30,7 @@ export function ScratchToolbar({
   onToggleSettingsMenu,
   onClear,
   onDelete,
+  onToggleShelf,
   onChangeTheme,
 }: {
   isSidebarCollapsed: boolean;
@@ -37,8 +40,10 @@ export function ScratchToolbar({
   isNoteMenuOpen: boolean;
   isSettingsMenuOpen: boolean;
   isSettingsActive: boolean;
+  isSelectedNoteShelved: boolean;
   themeMode: ThemeMode;
-  showViewModeControl: boolean;
+  // Scratch-only affordances: they act on the open scratch, not on a list pane.
+  showScratchControls: boolean;
   canNavigatePrevious: boolean;
   canNavigateNext: boolean;
   onToggleSidebar: () => void;
@@ -50,6 +55,7 @@ export function ScratchToolbar({
   onToggleSettingsMenu: () => void;
   onClear: () => void;
   onDelete: () => void;
+  onToggleShelf: () => void;
   onChangeTheme: (mode: ThemeMode) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
@@ -79,28 +85,39 @@ export function ScratchToolbar({
           <Text numberOfLines={1} style={styles.appTitle}>
             {toolbarTitle}
           </Text>
-          <ToolbarIconButton
-            label="Scratch actions"
-            icon="ellipsis"
-            active={isNoteMenuOpen}
-            onPress={onToggleNoteMenu}
-          />
-          {isNoteMenuOpen && (
-            <View style={styles.noteMenu}>
-              <MenuItem label="Clear Scratch" icon="clear" onPress={onClear} />
-              <MenuItem
-                label="Delete Scratch"
-                icon="delete"
-                destructive
-                onPress={onDelete}
-              />
-            </View>
+          {showScratchControls && (
+            <ToolbarIconButton
+              label="Scratch actions"
+              icon="ellipsis"
+              active={isNoteMenuOpen}
+              onPress={onToggleNoteMenu}
+            />
+          )}
+          {showScratchControls && isNoteMenuOpen && (
+            <NoteMenu
+              items={[
+                {
+                  label: isSelectedNoteShelved
+                    ? 'Remove from Shelf'
+                    : 'Put on Shelf',
+                  icon: isSelectedNoteShelved ? 'unshelf' : 'shelf',
+                  onPress: onToggleShelf,
+                },
+                { label: 'Clear Scratch', icon: 'clear', onPress: onClear },
+                {
+                  label: 'Move to Trash',
+                  icon: 'delete',
+                  destructive: true,
+                  onPress: onDelete,
+                },
+              ]}
+            />
           )}
         </View>
       </View>
 
       <View style={styles.toolbarCenter}>
-        {showViewModeControl && (
+        {showScratchControls && (
           <SegmentedControl value={viewMode} onChange={onChangeViewMode} />
         )}
       </View>
@@ -238,24 +255,5 @@ const stylesheet = createStyleSheet((theme) => ({
     shadowOpacity: 0.18,
     shadowRadius: 24,
     zIndex: 40,
-  },
-  noteMenu: {
-    position: 'absolute',
-    left: 0,
-    top: 34,
-    width: 196,
-    paddingVertical: 5,
-    borderRadius: theme.radius.lg,
-    borderWidth: theme.layout.hairlineWidth,
-    borderColor: theme.colors.controlBorder,
-    backgroundColor: theme.colors.controlBackgroundActive,
-    shadowColor: theme.colors.shadow,
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    zIndex: 45,
   },
 }));

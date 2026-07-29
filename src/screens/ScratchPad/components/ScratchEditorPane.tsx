@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
@@ -14,6 +14,7 @@ import NativeScratchEditor, {
 import NativeScratchPreview from '../../../components/NativeScratchPreview';
 import { useEvent } from '../../../services/appEvents';
 import type { Note } from '../../../types/Note';
+import { formatMetadata, formatStatus } from '../noteUtils';
 import type { ViewMode } from '../types';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
 
@@ -25,8 +26,6 @@ export function ScratchEditorPane({
   themeMode,
   editorFont,
   editorFontSize,
-  metadataLabel,
-  statusLabel,
   editorResetKey,
   onChangeText,
   onChangeEditorFont,
@@ -36,14 +35,16 @@ export function ScratchEditorPane({
   themeMode: ThemeMode;
   editorFont: EditorFontChoice;
   editorFontSize: EditorFontSize;
-  metadataLabel: string;
-  statusLabel: string;
   editorResetKey: number;
   onChangeText: (value: string) => void;
   onChangeEditorFont: (value: EditorFontChoice) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const noteContent = selectedNote?.content ?? '';
+  const [draftText, setDraftText] = useState(noteContent);
+  const [draftUpdatedAt, setDraftUpdatedAt] = useState(
+    selectedNote?.updatedAt ?? Date.now(),
+  );
   const isDarkMode = isDarkTheme(themeMode);
   const editorLineHeight = getEditorLineHeight(editorFontSize);
   const editorRef = useRef<NativeScratchEditorHandle>(null);
@@ -51,6 +52,26 @@ export function ScratchEditorPane({
   useEvent('focusNote', () => {
     editorRef.current?.focus();
   });
+
+  const handleChangeText = useCallback(
+    (value: string) => {
+      setDraftText(value);
+      setDraftUpdatedAt(Date.now());
+      onChangeText(value);
+    },
+    [onChangeText],
+  );
+  const liveNote = selectedNote
+    ? {
+        ...selectedNote,
+        content: draftText,
+        updatedAt: draftUpdatedAt,
+      }
+    : null;
+  const metadataLabel = liveNote
+    ? formatMetadata(liveNote)
+    : 'No scratch selected';
+  const statusLabel = formatStatus(draftText);
 
   return (
     <View style={styles.mainPane}>
@@ -68,8 +89,8 @@ export function ScratchEditorPane({
         <NativeScratchEditor
           key={`text-editor-${selectedNote?.id ?? 'empty'}-${editorResetKey}`}
           ref={editorRef}
-          text={noteContent}
-          onChangeText={onChangeText}
+          text={draftText}
+          onChangeText={handleChangeText}
           placeholder="Start typing..."
           fontSize={editorFontSize}
           fontFamily={EDITOR_FONT_FAMILIES[editorFont]}
@@ -87,7 +108,7 @@ export function ScratchEditorPane({
       ) : (
         <NativeScratchPreview
           key="preview"
-          text={noteContent}
+          text={draftText}
           fontSize={theme.typography.previewFontSize}
           lineHeight={theme.typography.previewLineHeight}
           textInsetHorizontal={theme.spacing.editorX}

@@ -2,10 +2,9 @@ import type { ThemeMode } from '../../constants/theme';
 import type { Note } from '../../types/Note';
 
 export type ViewMode = 'text' | 'preview';
-export type MainPaneRoute = 'scratch' | 'settings';
 
 export type SidebarGroupKey =
-  'today' | 'yesterday' | 'past7' | 'later' | 'forgotten' | 'trash';
+  'today' | 'yesterday' | 'past7' | 'shelf' | 'archive' | 'forgotten' | 'trash';
 
 export interface SidebarGroup {
   key: SidebarGroupKey;
@@ -14,6 +13,10 @@ export interface SidebarGroup {
   count: number;
   separated?: boolean;
   compact?: boolean;
+  // Library rows collapse to a single destination instead of listing notes.
+  destination?: boolean;
+  // Shelf previews a handful of rows and defers the rest to its own view.
+  previewLimit?: number;
 }
 
 export type IconName =
@@ -26,7 +29,14 @@ export type IconName =
   | 'new-scratch'
   | 'theme'
   | 'clear'
-  | 'delete';
+  | 'delete'
+  | 'shelf'
+  | 'unshelf'
+  | 'archive'
+  | 'forgotten'
+  | 'open'
+  | 'finder'
+  | 'restore';
 
 export interface SidebarSelectionHandler {
   (noteId: string): void;
