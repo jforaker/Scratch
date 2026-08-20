@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="${1:-ScratchPadMacOS}"
+APP_NAME="${1:-Scratch}"
 
 if ! pgrep -x "$APP_NAME" >/dev/null 2>&1; then
   exit 0

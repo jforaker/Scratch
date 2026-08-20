@@ -337,7 +337,7 @@ export function useScratchNotes({
 
       Alert.alert(
         'Delete this scratch permanently?',
-        "The file moves to the Finder's Trash and leaves ScratchPad.",
+        "The file moves to the Finder's Trash and leaves Scratch.",
         Platform.OS === 'macos'
           ? [deleteButton, cancelButton]
           : [cancelButton, deleteButton],

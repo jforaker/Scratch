@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROJECT_NAME="${LIGHT_CLEAN_PROJECT_NAME:-ScratchPadMacOS}"
+PROJECT_NAME="${LIGHT_CLEAN_PROJECT_NAME:-Scratch}"
 DERIVED_DATA_DIR="${HOME}/Library/Developer/Xcode/DerivedData"
 REMOVE_SHARED_XCODE_CACHES=0
 DRY_RUN=0

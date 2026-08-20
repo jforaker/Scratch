@@ -1,7 +1,7 @@
 #!/bin/bash
 # clean-metro: Kill app/Metro processes and clear watch/cache
 
-pkill -f "ScratchPadMacOS" || true
+pkill -f "Scratch" || true
 pkill -f "run-macos" || true
 pkill -f "react-native start" || true
 pkill -f "metro" || true

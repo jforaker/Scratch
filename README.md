@@ -1,4 +1,4 @@
-# ScratchPadMacOS
+# Scratch
 
 React Native + react-native-macos scratch pad app with:
 
@@ -39,7 +39,7 @@ yarn start:macos:clean
 - `yarn start:macos:clean`
   - Full refresh: quits the running app, runs `light:clean:macos` (build output + DerivedData), installs macOS Pods, then builds and starts the app.
 - `yarn quit:macos`
-  - Quits the running ScratchPadMacOS app if it is running.
+  - Quits the running Scratch app if it is running.
 - `yarn pods:macos`
   - Runs `pod install` from the `macos` directory.
 - `yarn clean:metro`
