@@ -12,7 +12,7 @@ import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { Note } from '../../../types/Note';
 import {
   buildQuickOpenResults,
-  nextQuickOpenIndex,
+  quickOpenKeyAction,
   type QuickOpenResult,
 } from '../quickOpen';
 import { AppIcon } from './AppControls';
@@ -77,26 +77,31 @@ export function QuickOpenPalette({
   };
 
   const handlePaletteKey = (key: string | undefined) => {
-    if (key === 'ArrowUp') {
-      setSelectedIndex((current) =>
-        nextQuickOpenIndex(current, resultsRef.current.length, -1),
-      );
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      setSelectedIndex((current) => {
+        const action = quickOpenKeyAction(
+          key,
+          current,
+          resultsRef.current.length,
+        );
+
+        return action.type === 'move' ? action.index : current;
+      });
       return;
     }
 
-    if (key === 'ArrowDown') {
-      setSelectedIndex((current) =>
-        nextQuickOpenIndex(current, resultsRef.current.length, 1),
-      );
-      return;
-    }
+    const action = quickOpenKeyAction(
+      key,
+      selectedIndexRef.current,
+      resultsRef.current.length,
+    );
 
-    if (key === 'Escape') {
+    if (action.type === 'close') {
       onClose();
       return;
     }
 
-    if (key === 'Enter') {
+    if (action.type === 'open') {
       activate(selectedIndexRef.current);
     }
   };

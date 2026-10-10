@@ -78,7 +78,7 @@ The search field filters the sidebar in place. Quick Open is the jump palette.
 
 ## Tests
 
-Unit tests run in Node with Vitest. They cover note organization, the save queue, sidebar titles, theme preferences, editor fonts, and main-pane routes. A macOS build and Metro are not required.
+Unit tests run in Node with Vitest. They cover note organization, Quick Open ranking, the save queue, sidebar titles, theme preferences, editor fonts, and main-pane routes. A macOS build and Metro are not required.
 
 `__tests__/App.test.tsx` still renders the app shell with the React Native Jest preset (`yarn jest __tests__/App.test.tsx`). Vitest cannot parse Flow syntax in that native import graph, so it is not part of `yarn test`.
 

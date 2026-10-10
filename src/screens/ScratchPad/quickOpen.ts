@@ -90,6 +90,33 @@ export function nextQuickOpenIndex(
   return (current + delta + count) % count;
 }
 
+export type QuickOpenKeyAction =
+  | { type: 'move'; index: number }
+  | { type: 'open' }
+  | { type: 'close' }
+  | { type: 'none' };
+
+// Arrow keys move the highlight, including wrapping from the new-scratch row
+// back to the first result. Return opens the highlight. Escape dismisses.
+export function quickOpenKeyAction(
+  key: string | undefined,
+  index: number,
+  count: number,
+): QuickOpenKeyAction {
+  if (key === 'ArrowUp') {
+    return { type: 'move', index: nextQuickOpenIndex(index, count, -1) };
+  }
+
+  if (key === 'ArrowDown') {
+    return { type: 'move', index: nextQuickOpenIndex(index, count, 1) };
+  }
+
+  if (key === 'Escape') return { type: 'close' };
+  if (key === 'Enter') return { type: 'open' };
+
+  return { type: 'none' };
+}
+
 // Lower is better. null means the scratch does not match.
 function scoreNote(
   note: Note,

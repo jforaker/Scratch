@@ -2,6 +2,7 @@ import type { Note } from '../src/types/Note';
 import {
   buildQuickOpenResults,
   nextQuickOpenIndex,
+  quickOpenKeyAction,
   quickOpenResultLimit,
 } from '../src/screens/ScratchPad/quickOpen';
 
@@ -92,6 +93,26 @@ describe('Quick Open', () => {
     expect(ids('milk', notes)).toEqual(['here']);
   });
 
+  it('shows the 8 newest scratches and drops Trash from the recent list', () => {
+    const notes = [
+      note('trashed', now + 5_000, 'Newest but gone', { trashedAt: now }),
+      ...Array.from({ length: quickOpenResultLimit + 2 }, (_, index) =>
+        note(`n${index}`, now - index * 1_000, `Note ${index}`),
+      ),
+    ];
+    const results = buildQuickOpenResults(notes, '', now);
+    const scratches = results.filter((result) => result.kind === 'scratch');
+
+    expect(scratches.map((result) => result.id)).toEqual(
+      Array.from({ length: quickOpenResultLimit }, (_, index) => `n${index}`),
+    );
+    expect(results[results.length - 1]).toMatchObject({
+      kind: 'command',
+      title: 'New Scratch',
+      content: '',
+    });
+  });
+
   it('caps matches and still offers to start a scratch from the query', () => {
     const notes = Array.from({ length: quickOpenResultLimit + 3 }, (_, index) =>
       note(`n${index}`, now - index, `Alpha note ${index}`),
@@ -124,5 +145,52 @@ describe('Quick Open', () => {
     expect(nextQuickOpenIndex(0, 4, -1)).toBe(3);
     expect(nextQuickOpenIndex(3, 4, 1)).toBe(0);
     expect(nextQuickOpenIndex(0, 0, 1)).toBe(0);
+  });
+
+  it('names the new scratch after the query', () => {
+    const [command] = buildQuickOpenResults([], 'grocery list', now).slice(-1);
+
+    expect(command).toMatchObject({
+      kind: 'command',
+      title: 'New scratch "grocery list"',
+      detail: 'Start a scratch with this title',
+      content: 'grocery list',
+    });
+  });
+
+  it('wraps keyboard selection onto the new-scratch row and back', () => {
+    const results = buildQuickOpenResults(
+      [note('a', now, 'Alpha'), note('b', earlier, 'Beta')],
+      '',
+      now,
+    );
+    const last = results.length - 1;
+
+    expect(results.map((result) => result.kind)).toEqual([
+      'scratch',
+      'scratch',
+      'command',
+    ]);
+    expect(quickOpenKeyAction('ArrowDown', 0, results.length)).toEqual({
+      type: 'move',
+      index: 1,
+    });
+    expect(quickOpenKeyAction('ArrowDown', last, results.length)).toEqual({
+      type: 'move',
+      index: 0,
+    });
+    expect(quickOpenKeyAction('ArrowUp', 0, results.length)).toEqual({
+      type: 'move',
+      index: last,
+    });
+    expect(quickOpenKeyAction('Enter', last, results.length)).toEqual({
+      type: 'open',
+    });
+    expect(quickOpenKeyAction('Escape', 1, results.length)).toEqual({
+      type: 'close',
+    });
+    expect(quickOpenKeyAction('g', 1, results.length)).toEqual({
+      type: 'none',
+    });
   });
 });
