@@ -24,6 +24,12 @@ Terminal B:
 yarn start:macos
 ```
 
+Print the local command reference any time:
+
+```bash
+yarn helper
+```
+
 After a native change (`.m/.mm/.h/.swift`, pbxproj, bundled resources), just re-run `yarn start:macos` — it quits the running app, does an incremental build (only changed files recompile), and relaunches. If things are stale or broken, use the full refresh:
 
 ```bash
@@ -32,6 +38,8 @@ yarn start:macos:clean
 
 ## Scripts
 
+- `yarn helper`
+  - Prints the local runbook: start commands, macOS refresh paths, checks, and setup status.
 - `yarn start:metro`
   - Starts Metro on `8084` with `--reset-cache`.
 - `yarn start:macos`
