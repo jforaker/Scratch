@@ -1,6 +1,10 @@
-jest.mock('react', () => ({
-  useEffect: jest.fn(),
-  useRef: jest.fn(),
+import { vi } from 'vitest';
+
+// `vi.mock` is hoisted. The Jest-style `jest.mock` call is not, so this file
+// has to ask Vitest directly.
+vi.mock('react', () => ({
+  useEffect: vi.fn(),
+  useRef: vi.fn(),
 }));
 
 import { useEffect, useRef } from 'react';
