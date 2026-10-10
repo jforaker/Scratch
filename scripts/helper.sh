@@ -54,7 +54,8 @@ printf '\n%bChecks%b\n' "$bold" "$reset"
 command_line 'yarn lint' 'Run ESLint.'
 command_line 'yarn format:check' 'Check formatting with Prettier.'
 command_line 'yarn format' 'Write Prettier formatting.'
-command_line 'yarn test' 'Run Jest.'
+command_line 'yarn test' 'Run the Vitest unit tests.'
+command_line 'yarn test:watch' 'Re-run Vitest when files change.'
 
 printf '\n%bWhen startup breaks%b\n' "$bold" "$reset"
 command_line 'yarn clean:metro' 'Kill app/Metro processes and clear watch/cache.'

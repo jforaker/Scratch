@@ -19,7 +19,8 @@
     "format": "NODE_OPTIONS=\"--experimental-strip-types\" prettier . --write",
     "format:check": "NODE_OPTIONS=\"--experimental-strip-types\" prettier . --check",
     "start": "react-native start",
-    "test": "jest"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.0.1",
@@ -53,7 +54,9 @@
     "jest": "^29.6.3",
     "prettier": "3.9.4",
     "react-test-renderer": "19.1.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
   },
   "engines": {
     "node": ">=20"
