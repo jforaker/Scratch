@@ -3,7 +3,6 @@
 React Native + react-native-macos scratch pad app with:
 
 - Multiple notes (persisted individually)
-- Per-note sidebar color tags
 - Light/dark theme toggle
 
 ## Quick Start
