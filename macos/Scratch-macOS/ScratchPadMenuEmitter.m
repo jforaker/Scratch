@@ -11,6 +11,8 @@ static NSString *const ScratchPadPutOnShelfNotification = @"ScratchPadPutOnShelf
 static NSString *const ScratchPadPutOnShelfEvent = @"putOnShelf";
 static NSString *const ScratchPadRemoveFromShelfNotification = @"ScratchPadRemoveFromShelfNotification";
 static NSString *const ScratchPadRemoveFromShelfEvent = @"removeFromShelf";
+static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNotification";
+static NSString *const ScratchPadQuickOpenEvent = @"quickOpen";
 static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfStateNotification";
 
 @interface ScratchPadMenuEmitter : RCTEventEmitter <RCTBridgeModule>
@@ -50,6 +52,10 @@ RCT_EXPORT_MODULE();
                                              selector:@selector(handleRemoveFromShelf:)
                                                  name:ScratchPadRemoveFromShelfNotification
                                                object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleQuickOpen:)
+                                                 name:ScratchPadQuickOpenNotification
+                                               object:nil];
   }
 
   return self;
@@ -62,7 +68,8 @@ RCT_EXPORT_MODULE();
     ScratchPadNewNoteEvent,
     ScratchPadDeleteNoteEvent,
     ScratchPadPutOnShelfEvent,
-    ScratchPadRemoveFromShelfEvent
+    ScratchPadRemoveFromShelfEvent,
+    ScratchPadQuickOpenEvent
   ];
 }
 
@@ -108,6 +115,13 @@ RCT_EXPORT_MODULE();
 {
   if (_hasListeners) {
     [self sendEventWithName:ScratchPadRemoveFromShelfEvent body:@{}];
+  }
+}
+
+- (void)handleQuickOpen:(NSNotification *)notification
+{
+  if (_hasListeners) {
+    [self sendEventWithName:ScratchPadQuickOpenEvent body:@{}];
   }
 }
 

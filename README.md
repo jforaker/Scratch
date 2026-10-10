@@ -4,6 +4,7 @@ React Native + react-native-macos scratch pad app with:
 
 - Multiple notes (persisted individually)
 - Light/dark theme toggle
+- Quick Open (⌘K) to jump to any scratch, or start one from what you typed
 
 ## Quick Start
 
@@ -41,6 +42,12 @@ After a native change (`.m/.mm/.h/.swift`, pbxproj, bundled resources), just re-
 ```bash
 yarn start:macos:clean
 ```
+
+## Quick Open
+
+Press **⌘K**, choose **Scratch → Quick Open**, or click the ⌘K badge in the toolbar search field. The palette lists recent scratches and narrows as you type, matching titles and note text. Return opens the highlighted row. The last row starts a new scratch, using your query as its title when you have typed one. Esc closes the palette.
+
+The search field filters the sidebar in place. Quick Open is the jump palette.
 
 ## Scripts
 

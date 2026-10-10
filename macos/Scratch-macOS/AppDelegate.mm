@@ -14,6 +14,7 @@ static NSString *const ScratchPadNewNoteNotification = @"ScratchPadNewNoteNotifi
 static NSString *const ScratchPadPutOnShelfNotification = @"ScratchPadPutOnShelfNotification";
 static NSString *const ScratchPadRemoveFromShelfNotification = @"ScratchPadRemoveFromShelfNotification";
 static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfStateNotification";
+static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNotification";
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
@@ -72,6 +73,12 @@ static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfState
 - (IBAction)removeScratchFromShelf:(id)sender
 {
   [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadRemoveFromShelfNotification object:self];
+}
+
+- (IBAction)quickOpenScratch:(id)sender
+{
+  [NSApp activateIgnoringOtherApps:YES];
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadQuickOpenNotification object:self];
 }
 
 - (void)handleShelfStateChanged:(NSNotification *)notification

@@ -126,6 +126,12 @@
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <menu key="submenu" title="Scratch" id="Shf-02-sub">
                                     <items>
+                                        <menuItem title="Quick Open" keyEquivalent="k" id="Qko-01-itm">
+                                            <connections>
+                                                <action selector="quickOpenScratch:" target="Voe-Tx-rLC" id="Qko-02-act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="Qko-03-sep"/>
                                         <menuItem title="Put on Shelf" id="Shf-03-put">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>

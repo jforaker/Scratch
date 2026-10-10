@@ -355,19 +355,25 @@ export function useScratchNotes({
     handleDeleteNote(noteId);
   }, [handleDeleteNote]);
 
-  const handleAddNote = useCallback(async () => {
-    const outgoingNoteId = activeNoteIdRef.current;
-    if (outgoingNoteId) {
-      await saveQueue.flush(outgoingNoteId);
-    }
-    await saveQueue.flushAll();
+  const handleAddNote = useCallback(
+    async (initialContent?: string) => {
+      // Callers that are press handlers may pass an event. Only a string is
+      // starting text; anything else begins a blank scratch.
+      const content = typeof initialContent === 'string' ? initialContent : '';
+      const outgoingNoteId = activeNoteIdRef.current;
+      if (outgoingNoteId) {
+        await saveQueue.flush(outgoingNoteId);
+      }
+      await saveQueue.flushAll();
 
-    const note = await createNote();
-    setNotes((prev) => sortNotesByTimestamp([...prev, note]));
-    setSelectedNoteId(note.id);
-    onShowTextView();
-    onCloseMenus();
-  }, [onCloseMenus, onShowTextView, saveQueue]);
+      const note = await createNote(content);
+      setNotes((prev) => sortNotesByTimestamp([...prev, note]));
+      setSelectedNoteId(note.id);
+      onShowTextView();
+      onCloseMenus();
+    },
+    [onCloseMenus, onShowTextView, saveQueue],
+  );
 
   const handleSelectNote = useCallback(
     (noteId: string) => {
@@ -410,6 +416,7 @@ export function useScratchNotes({
   }, [handleSelectNote]);
 
   return {
+    notes,
     canNavigatePrevious,
     canNavigateNext,
     destinationNotes,

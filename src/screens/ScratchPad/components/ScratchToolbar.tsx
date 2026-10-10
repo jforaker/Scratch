@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import { THEME_OPTIONS, type ThemeMode } from '../../../constants/theme';
@@ -32,6 +32,7 @@ export function ScratchToolbar({
   onDelete,
   onToggleShelf,
   onChangeTheme,
+  onOpenQuickOpen,
 }: {
   isSidebarCollapsed: boolean;
   toolbarTitle: string;
@@ -57,6 +58,7 @@ export function ScratchToolbar({
   onDelete: () => void;
   onToggleShelf: () => void;
   onChangeTheme: (mode: ThemeMode) => void;
+  onOpenQuickOpen: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
 
@@ -136,7 +138,15 @@ export function ScratchToolbar({
             placeholderTextColor={theme.colors.textTertiary}
             style={styles.searchInput}
           />
-          <Text style={styles.searchShortcut}>⌘K</Text>
+          <TouchableOpacity
+            onPress={onOpenQuickOpen}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Quick Open"
+            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+          >
+            <Text style={styles.searchShortcut}>⌘K</Text>
+          </TouchableOpacity>
         </View>
         <ToolbarIconButton
           label="Settings"

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   NativeEventEmitter,
   NativeModules,
@@ -11,6 +11,7 @@ import { ScratchEditorPane } from './ScratchPad/components/ScratchEditorPane';
 import { ScratchListPane } from './ScratchPad/components/ScratchListPane';
 import { ScratchSidebar } from './ScratchPad/components/ScratchSidebar';
 import { ScratchToolbar } from './ScratchPad/components/ScratchToolbar';
+import { QuickOpenPalette } from './ScratchPad/components/QuickOpenPalette';
 import { useScratchMenus } from './ScratchPad/hooks/useScratchMenus';
 import { useScratchNotes } from './ScratchPad/hooks/useScratchNotes';
 import { useScratchTheme } from './ScratchPad/hooks/useScratchTheme';
@@ -28,6 +29,7 @@ const SCRATCH_PAD_NEW_NOTE_EVENT = 'newNote';
 const SCRATCH_PAD_DELETE_NOTE_EVENT = 'deleteNote';
 const SCRATCH_PAD_PUT_ON_SHELF_EVENT = 'putOnShelf';
 const SCRATCH_PAD_REMOVE_FROM_SHELF_EVENT = 'removeFromShelf';
+const SCRATCH_PAD_QUICK_OPEN_EVENT = 'quickOpen';
 
 export default function ScratchPad() {
   const { styles } = useStyles(stylesheet);
@@ -39,6 +41,7 @@ export default function ScratchPad() {
   const [spellChecking, setSpellChecking] = useState(
     initialSpellCheckingEnabled(),
   );
+  const [isQuickOpenVisible, setIsQuickOpenVisible] = useState(false);
 
   const scratchMenus = useScratchMenus();
   const scratchTheme = useScratchTheme({
@@ -84,6 +87,15 @@ export default function ScratchPad() {
     requestAnimationFrame(() => emitEvent('focusNote'));
   }, [addScratchNote, showScratchPane]);
 
+  const handleCreateFromQuickOpen = useCallback(
+    async (content: string) => {
+      showScratchPane();
+      await addScratchNote(content);
+      requestAnimationFrame(() => emitEvent('focusNote'));
+    },
+    [addScratchNote, showScratchPane],
+  );
+
   const handleSelectNote = useCallback(
     (noteId: string) => {
       showScratchPane();
@@ -91,6 +103,23 @@ export default function ScratchPad() {
     },
     [selectScratchNote, showScratchPane],
   );
+
+  const handleQuickOpenNote = useCallback(
+    (noteId: string) => {
+      handleSelectNote(noteId);
+      requestAnimationFrame(() => emitEvent('focusNote'));
+    },
+    [handleSelectNote],
+  );
+
+  const toggleQuickOpen = useCallback(() => {
+    closeScratchMenus();
+    setIsQuickOpenVisible((open) => !open);
+  }, [closeScratchMenus]);
+
+  const closeQuickOpen = useCallback(() => {
+    setIsQuickOpenVisible(false);
+  }, []);
 
   const handleOpenDestination = useCallback(
     (key: SidebarGroupKey) => {
@@ -134,6 +163,10 @@ export default function ScratchPad() {
       SCRATCH_PAD_REMOVE_FROM_SHELF_EVENT,
       unshelveScratchNote,
     );
+    const quickOpenSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_QUICK_OPEN_EVENT,
+      toggleQuickOpen,
+    );
 
     return () => {
       settingsSubscription.remove();
@@ -141,6 +174,7 @@ export default function ScratchPad() {
       deleteNoteSubscription.remove();
       putOnShelfSubscription.remove();
       removeFromShelfSubscription.remove();
+      quickOpenSubscription.remove();
     };
   }, [
     showSettingsPane,
@@ -148,7 +182,19 @@ export default function ScratchPad() {
     deleteScratchNote,
     shelveScratchNote,
     unshelveScratchNote,
+    toggleQuickOpen,
   ]);
+
+  // Closing the palette returns the cursor to the editor. Opening a scratch
+  // from the palette focuses again once that editor has mounted.
+  const wasQuickOpenVisible = useRef(false);
+  useEffect(() => {
+    if (wasQuickOpenVisible.current && !isQuickOpenVisible) {
+      requestAnimationFrame(() => emitEvent('focusNote'));
+    }
+
+    wasQuickOpenVisible.current = isQuickOpenVisible;
+  }, [isQuickOpenVisible]);
 
   // Keep the native Scratch menu showing the action that applies right now.
   useEffect(() => {
@@ -158,6 +204,18 @@ export default function ScratchPad() {
       scratchNotes.isSelectedNoteShelved,
     );
   }, [scratchNotes.isSelectedNoteShelved]);
+
+  // The open scratch keeps its latest keystrokes in a draft until the save
+  // queue commits. Quick Open reads that draft so a search finds what is on
+  // screen, including text that has not been written to disk yet.
+  const openScratch = scratchNotes.selectedNote;
+  const quickOpenNotes = openScratch
+    ? scratchNotes.notes.map((note) =>
+        note.id === openScratch.id
+          ? { ...note, content: openScratch.content }
+          : note,
+      )
+    : scratchNotes.notes;
 
   const route = resolveMainPaneRoute(mainPaneRoute);
   const isScratchRoute = route.kind === 'scratch';
@@ -248,6 +306,7 @@ export default function ScratchPad() {
         onDelete={scratchNotes.handleDelete}
         onToggleShelf={scratchNotes.handleToggleShelf}
         onChangeTheme={scratchTheme.changeTheme}
+        onOpenQuickOpen={toggleQuickOpen}
       />
 
       <View style={styles.body}>
@@ -265,6 +324,15 @@ export default function ScratchPad() {
 
         {renderMainPane()}
       </View>
+
+      {isQuickOpenVisible && (
+        <QuickOpenPalette
+          notes={quickOpenNotes}
+          onOpenNote={handleQuickOpenNote}
+          onCreateScratch={handleCreateFromQuickOpen}
+          onClose={closeQuickOpen}
+        />
+      )}
     </View>
   );
 }

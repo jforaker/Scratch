@@ -7,5 +7,6 @@
 - (IBAction)newScratchNote:(id)sender;
 - (IBAction)putScratchOnShelf:(id)sender;
 - (IBAction)removeScratchFromShelf:(id)sender;
+- (IBAction)quickOpenScratch:(id)sender;
 
 @end
