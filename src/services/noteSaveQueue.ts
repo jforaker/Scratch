@@ -8,6 +8,14 @@ interface QueuedNoteSave extends PendingNoteSave {
   revision: number;
 }
 
+export type NoteSaveActivity =
+  | { type: 'pending'; noteId: string }
+  | { type: 'saving'; noteId: string }
+  | { type: 'committed'; noteId: string; updatedAt: number }
+  | { type: 'failed'; noteId: string }
+  | { type: 'skipped'; noteId: string }
+  | { type: 'cleared'; noteId: string };
+
 interface NoteSaveQueueOptions {
   debounceMs?: number;
   persist: (save: PendingNoteSave & { noteId: string }) => Promise<void>;
@@ -16,6 +24,7 @@ interface NoteSaveQueueOptions {
     error: unknown,
     save: PendingNoteSave & { noteId: string },
   ) => void;
+  onActivity?: (event: NoteSaveActivity) => void;
 }
 
 const defaultDebounceMs = 350;
@@ -32,6 +41,7 @@ export class NoteSaveQueue {
   private readonly persist: NoteSaveQueueOptions['persist'];
   private readonly onCommit?: NoteSaveQueueOptions['onCommit'];
   private readonly onError?: NoteSaveQueueOptions['onError'];
+  private readonly onActivity?: NoteSaveQueueOptions['onActivity'];
   private readonly pending = new Map<string, QueuedNoteSave>();
   private readonly tails = new Map<string, Promise<void>>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -43,11 +53,13 @@ export class NoteSaveQueue {
     persist,
     onCommit,
     onError,
+    onActivity,
   }: NoteSaveQueueOptions) {
     this.debounceMs = debounceMs;
     this.persist = persist;
     this.onCommit = onCommit;
     this.onError = onError;
+    this.onActivity = onActivity;
   }
 
   schedule(noteId: string, content: string, updatedAt = Date.now()): void {
@@ -55,6 +67,7 @@ export class NoteSaveQueue {
     this.revisions.set(noteId, revision);
     this.pending.set(noteId, { noteId, content, updatedAt, revision });
     this.clearTimer(noteId);
+    this.onActivity?.({ type: 'pending', noteId });
     this.timers.set(
       noteId,
       setTimeout(() => {
@@ -83,12 +96,19 @@ export class NoteSaveQueue {
 
   async cancel(noteId: string): Promise<void> {
     this.revisions.set(noteId, (this.revisions.get(noteId) ?? 0) + 1);
-    this.pending.delete(noteId);
+    const hadPending = this.pending.delete(noteId);
     this.clearTimer(noteId);
+    if (hadPending) {
+      this.onActivity?.({ type: 'cleared', noteId });
+    }
     await (this.tails.get(noteId) ?? Promise.resolve());
   }
 
   private enqueue(save: QueuedNoteSave): Promise<void> {
+    // Emit before yielding so a keystroke that lands during the write is
+    // recorded after this save, and rapid typing cannot flash "Saving".
+    this.onActivity?.({ type: 'saving', noteId: save.noteId });
+
     const next = this.tail
       .then(async () => {
         const publicSave = {
@@ -102,9 +122,17 @@ export class NoteSaveQueue {
 
           if (this.revisions.get(save.noteId) === save.revision) {
             this.onCommit?.(publicSave);
+            this.onActivity?.({
+              type: 'committed',
+              noteId: save.noteId,
+              updatedAt: save.updatedAt,
+            });
+          } else {
+            this.onActivity?.({ type: 'skipped', noteId: save.noteId });
           }
         } catch (error) {
           this.onError?.(error, publicSave);
+          this.onActivity?.({ type: 'failed', noteId: save.noteId });
         }
       })
       .finally(() => {

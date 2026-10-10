@@ -32,6 +32,7 @@ export function ScratchEditorPane({
   onChangeEditorFont,
   spellChecking,
   onSpellCheckingChange,
+  saveStatusLabel,
 }: {
   selectedNote: Note | null;
   viewMode: ViewMode;
@@ -43,6 +44,7 @@ export function ScratchEditorPane({
   onChangeEditorFont: (value: EditorFontChoice) => void;
   spellChecking: boolean;
   onSpellCheckingChange: (enabled: boolean) => void;
+  saveStatusLabel: string;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const noteContent = selectedNote?.content ?? '';
@@ -142,7 +144,7 @@ export function ScratchEditorPane({
 
       <View style={styles.statusBar}>
         <Text style={styles.statusText}>{statusLabel}</Text>
-        <Text style={styles.statusText}>No Changes</Text>
+        <Text style={styles.statusText}>{saveStatusLabel}</Text>
       </View>
     </View>
   );
