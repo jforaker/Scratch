@@ -1,59 +1,263 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  NativeEventEmitter,
+  NativeModules,
+  Platform,
+  View,
+} from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
-import NativeScratchEditor from '../components/NativeScratchEditor';
-import NotesSidebar from './scratchpad/components/NotesSidebar';
-import ScratchPadHeader from './scratchpad/components/ScratchPadHeader';
-import useScratchPadState from './scratchpad/useScratchPadState';
+import { SettingsPane } from './ScratchPad/components/SettingsPane';
+import { ScratchEditorPane } from './ScratchPad/components/ScratchEditorPane';
+import { ScratchListPane } from './ScratchPad/components/ScratchListPane';
+import { ScratchSidebar } from './ScratchPad/components/ScratchSidebar';
+import { ScratchToolbar } from './ScratchPad/components/ScratchToolbar';
+import { useScratchMenus } from './ScratchPad/hooks/useScratchMenus';
+import { useScratchNotes } from './ScratchPad/hooks/useScratchNotes';
+import { useScratchTheme } from './ScratchPad/hooks/useScratchTheme';
+import { emitEvent } from '../services/appEvents';
+import {
+  isListDestination,
+  resolveMainPaneRoute,
+  type MainPaneRoute,
+} from './ScratchPad/routes';
+import type { SidebarGroupKey, ViewMode } from './ScratchPad/types';
+
+const SCRATCH_PAD_OPEN_SETTINGS_EVENT = 'openSettingsMenu';
+const SCRATCH_PAD_NEW_NOTE_EVENT = 'newNote';
+const SCRATCH_PAD_DELETE_NOTE_EVENT = 'deleteNote';
+const SCRATCH_PAD_PUT_ON_SHELF_EVENT = 'putOnShelf';
+const SCRATCH_PAD_REMOVE_FROM_SHELF_EVENT = 'removeFromShelf';
 
 export default function ScratchPad() {
-  const { styles, theme } = useStyles(stylesheet);
-  const {
-    notes,
-    selectedNote,
-    themeMode,
-    isSidebarCollapsed,
-    toggleSidebar,
-    handleDelete,
-    handleClear,
-    handleToggleTheme,
-    handleSelectNote,
+  const { styles } = useStyles(stylesheet);
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('text');
+  const [mainPaneRoute, setMainPaneRoute] = useState<MainPaneRoute>('scratch');
+  const [searchText, setSearchText] = useState('');
+
+  const scratchMenus = useScratchMenus();
+  const scratchTheme = useScratchTheme({
+    onCloseMenus: scratchMenus.closeMenus,
+  });
+  const showTextView = useCallback(() => {
+    setViewMode('text');
+  }, []);
+
+  const scratchNotes = useScratchNotes({
+    searchText,
+    onCloseMenus: scratchMenus.closeMenus,
+    onShowTextView: showTextView,
+  });
+  const closeScratchMenus = scratchMenus.closeMenus;
+  const addScratchNote = scratchNotes.handleAddNote;
+  const deleteScratchNote = scratchNotes.handleDelete;
+  const selectScratchNote = scratchNotes.handleSelectNote;
+  const setSelectedNoteShelved = scratchNotes.handleSetShelved;
+  const selectedNoteId = scratchNotes.selectedNote?.id ?? null;
+
+  const shelveScratchNote = useCallback(() => {
+    if (selectedNoteId) setSelectedNoteShelved(selectedNoteId, true);
+  }, [selectedNoteId, setSelectedNoteShelved]);
+
+  const unshelveScratchNote = useCallback(() => {
+    if (selectedNoteId) setSelectedNoteShelved(selectedNoteId, false);
+  }, [selectedNoteId, setSelectedNoteShelved]);
+
+  const showScratchPane = useCallback(() => {
+    setMainPaneRoute('scratch');
+  }, []);
+
+  const showSettingsPane = useCallback(() => {
+    closeScratchMenus();
+    setMainPaneRoute('settings');
+  }, [closeScratchMenus]);
+
+  const handleAddNote = useCallback(async () => {
+    showScratchPane();
+    await addScratchNote();
+    // Defer a frame so the newly mounted editor is the one that gets focus.
+    requestAnimationFrame(() => emitEvent('focusNote'));
+  }, [addScratchNote, showScratchPane]);
+
+  const handleSelectNote = useCallback(
+    (noteId: string) => {
+      showScratchPane();
+      selectScratchNote(noteId);
+    },
+    [selectScratchNote, showScratchPane],
+  );
+
+  const handleOpenDestination = useCallback(
+    (key: SidebarGroupKey) => {
+      if (!isListDestination(key)) return;
+
+      closeScratchMenus();
+      setMainPaneRoute(key);
+    },
+    [closeScratchMenus],
+  );
+
+  useEffect(() => {
+    if (Platform.OS !== 'macos') {
+      return undefined;
+    }
+
+    const { ScratchPadMenuEmitter } = NativeModules;
+
+    if (!ScratchPadMenuEmitter) {
+      return undefined;
+    }
+
+    const menuEmitter = new NativeEventEmitter(ScratchPadMenuEmitter);
+    const settingsSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_OPEN_SETTINGS_EVENT,
+      showSettingsPane,
+    );
+    const newNoteSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_NEW_NOTE_EVENT,
+      handleAddNote,
+    );
+    const deleteNoteSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_DELETE_NOTE_EVENT,
+      deleteScratchNote,
+    );
+    const putOnShelfSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_PUT_ON_SHELF_EVENT,
+      shelveScratchNote,
+    );
+    const removeFromShelfSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_REMOVE_FROM_SHELF_EVENT,
+      unshelveScratchNote,
+    );
+
+    return () => {
+      settingsSubscription.remove();
+      newNoteSubscription.remove();
+      deleteNoteSubscription.remove();
+      putOnShelfSubscription.remove();
+      removeFromShelfSubscription.remove();
+    };
+  }, [
+    showSettingsPane,
     handleAddNote,
-    handleNotePressIn,
-    handleChangeText,
-  } = useScratchPadState();
+    deleteScratchNote,
+    shelveScratchNote,
+    unshelveScratchNote,
+  ]);
+
+  // Keep the native Scratch menu showing the action that applies right now.
+  useEffect(() => {
+    if (Platform.OS !== 'macos') return;
+
+    NativeModules.ScratchPadMenuEmitter?.setShelfState?.(
+      scratchNotes.isSelectedNoteShelved,
+    );
+  }, [scratchNotes.isSelectedNoteShelved]);
+
+  const route = resolveMainPaneRoute(mainPaneRoute);
+  const isScratchRoute = route.kind === 'scratch';
+  // The editor names itself after the open scratch; every other pane is titled
+  // by its route.
+  const toolbarTitle = isScratchRoute
+    ? scratchNotes.toolbarTitle
+    : route.copy.title;
+
+  const renderMainPane = () => {
+    switch (route.kind) {
+      case 'settings':
+        return (
+          <SettingsPane
+            copy={route.copy}
+            themeScheme={scratchTheme.themeScheme}
+            themePersona={scratchTheme.themePersona}
+            editorFont={scratchTheme.editorFont}
+            editorFontSize={scratchTheme.editorFontSize}
+            onChangeThemeScheme={scratchTheme.changeThemeScheme}
+            onChangeThemePersona={scratchTheme.changeThemePersona}
+            onChangeEditorFont={scratchTheme.changeEditorFont}
+            onChangeEditorFontSize={scratchTheme.changeEditorFontSize}
+            onReturnToScratch={showScratchPane}
+          />
+        );
+      case 'list':
+        return (
+          <ScratchListPane
+            key={`scratch-list-${route.key}`}
+            copy={route.copy}
+            notes={scratchNotes.destinationNotes[route.key]}
+            selectedNoteId={selectedNoteId}
+            showShelfAction={route.key === 'shelf'}
+            isTrashView={route.key === 'trash'}
+            onOpenNote={handleSelectNote}
+            onRemoveFromShelf={(noteId) =>
+              scratchNotes.handleSetShelved(noteId, false)
+            }
+            onDeleteNote={scratchNotes.handleDeleteNote}
+            onRestoreNote={scratchNotes.handleRestoreNote}
+            onDeleteNoteForever={scratchNotes.handleDeleteNoteForever}
+            onReturnToScratch={showScratchPane}
+          />
+        );
+      case 'scratch':
+        return (
+          <ScratchEditorPane
+            key={`scratch-editor-${selectedNoteId ?? 'empty'}-${scratchNotes.editorResetKey}`}
+            selectedNote={scratchNotes.selectedNote}
+            viewMode={viewMode}
+            themeMode={scratchTheme.themeMode}
+            editorFont={scratchTheme.editorFont}
+            editorFontSize={scratchTheme.editorFontSize}
+            editorResetKey={scratchNotes.editorResetKey}
+            onChangeText={scratchNotes.handleChangeText}
+            onChangeEditorFont={scratchTheme.changeEditorFont}
+          />
+        );
+    }
+  };
 
   return (
     <View style={styles.container}>
-      <ScratchPadHeader
+      <ScratchToolbar
         isSidebarCollapsed={isSidebarCollapsed}
-        themeMode={themeMode}
-        onToggleSidebar={toggleSidebar}
-        onDelete={() => handleDelete(selectedNote?.id ?? undefined)}
-        onClear={() => handleClear(selectedNote?.id ?? undefined)}
-        onToggleTheme={handleToggleTheme}
+        toolbarTitle={toolbarTitle}
+        viewMode={viewMode}
+        searchText={searchText}
+        isNoteMenuOpen={scratchMenus.isNoteMenuOpen}
+        isSettingsMenuOpen={scratchMenus.isSettingsMenuOpen}
+        isSettingsActive={route.kind === 'settings'}
+        isSelectedNoteShelved={scratchNotes.isSelectedNoteShelved}
+        themeMode={scratchTheme.themeMode}
+        showScratchControls={isScratchRoute}
+        canNavigatePrevious={scratchNotes.canNavigatePrevious}
+        canNavigateNext={scratchNotes.canNavigateNext}
+        onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
+        onNavigatePrevious={scratchNotes.handleNavigatePrevious}
+        onNavigateNext={scratchNotes.handleNavigateNext}
+        onChangeViewMode={setViewMode}
+        onChangeSearchText={setSearchText}
+        onToggleNoteMenu={scratchMenus.toggleNoteMenu}
+        onToggleSettingsMenu={scratchMenus.toggleSettingsMenu}
+        onClear={scratchNotes.handleClear}
+        onDelete={scratchNotes.handleDelete}
+        onToggleShelf={scratchNotes.handleToggleShelf}
+        onChangeTheme={scratchTheme.changeTheme}
       />
 
       <View style={styles.body}>
-        {!isSidebarCollapsed && (
-          <NotesSidebar
-            notes={notes}
-            selectedNoteId={selectedNote?.id ?? null}
-            onSelectNote={handleSelectNote}
-            onAddNote={handleAddNote}
-            onNotePressIn={handleNotePressIn}
-          />
-        )}
-
-        <NativeScratchEditor
-          text={selectedNote?.content ?? ''}
-          onChangeText={handleChangeText}
-          placeholder="Start typing..."
-          fontSize={theme.typography.fontSize}
-          fontFamily={theme.typography.fontFamily}
-          darkMode={themeMode === 'dark'}
-          style={styles.editorInner}
+        <ScratchSidebar
+          isCollapsed={isSidebarCollapsed}
+          groups={scratchNotes.sidebarGroups}
+          selectedNoteId={selectedNoteId}
+          activeDestination={route.kind === 'list' ? route.key : null}
+          filteredNoteCount={scratchNotes.filteredNoteCount}
+          isSearching={searchText.trim().length > 0}
+          onAddNote={handleAddNote}
+          onSelectNote={handleSelectNote}
+          onOpenDestination={handleOpenDestination}
         />
+
+        {renderMainPane()}
       </View>
     </View>
   );
@@ -62,20 +266,11 @@ export default function ScratchPad() {
 const stylesheet = createStyleSheet((theme) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.windowBackground,
   },
   body: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: theme.colors.background,
-  },
-  editorInner: {
-    flex: 1,
-    margin: 12,
-    padding: 10,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.headerBackground,
-    borderWidth: theme.layout.hairlineWidth,
-    borderColor: theme.colors.headerBorder,
+    zIndex: 0,
   },
 }));

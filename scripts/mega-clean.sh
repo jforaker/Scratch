@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PORT="${MEGA_CLEAN_PORT:-8087}"
+PORT="${MEGA_CLEAN_PORT:-8084}"
 YARN_TIMEOUT_SEC="${MEGA_CLEAN_YARN_TIMEOUT_SEC:-900}"
 YARN_FLAGS=(install --frozen-lockfile --non-interactive --check-files --network-timeout 600000)
 

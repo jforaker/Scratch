@@ -8,7 +8,7 @@ require "#{ws_dir}/node_modules/react-native-macos/scripts/react_native_pods.rb"
 
 prepare_react_native_project!
 
-target 'ScratchPadMacOS-macOS' do
+target 'Scratch-macOS' do
   platform :macos, '14.0'
   use_native_modules!
 
@@ -17,7 +17,6 @@ target 'ScratchPadMacOS-macOS' do
 
   use_react_native!(
     :path => '../node_modules/react-native-macos',
-    :hermes_enabled => false,
     :fabric_enabled => ENV['RCT_NEW_ARCH_ENABLED'] == '1',
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
@@ -25,5 +24,20 @@ target 'ScratchPadMacOS-macOS' do
 
   post_install do |installer|
     react_native_post_install(installer)
+
+    # fmt 11.0.2's consteval format-string validation is incompatible with
+    # Apple Clang 21 (Xcode 26). Keep validation at runtime until React Native
+    # updates its bundled fmt version. This is applied after each pod install
+    # because fmt's own feature detection overrides compiler definitions.
+    fmt_base_header = File.join(installer.sandbox.root, 'fmt/include/fmt/base.h')
+    if File.exist?(fmt_base_header)
+      File.chmod(0o644, fmt_base_header)
+      contents = File.read(fmt_base_header)
+      contents.sub!(
+        '#elif defined(__apple_build_version__) && __apple_build_version__ < 14000029L',
+        '#elif defined(__apple_build_version__)'
+      )
+      File.write(fmt_base_header, contents)
+    end
   end
 end

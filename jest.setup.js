@@ -1,76 +1,25 @@
-/* eslint-env jest */
+const { NativeModules } = require('react-native');
 
-const mockTheme = {
-  colors: {
-    background: '#F8F4E6',
-    text: '#2B2A26',
-    headerBackground: '#FFF9E8',
-    headerBorder: '#E6DEC8',
-    clearButton: '#BE4A3F',
-    clearButtonPressed: '#A33D33',
-    placeholder: '#8D8778',
-    sidebarSelected: '#EFE4C6',
-    addButtonBackground: '#F2E7C9',
-    iconButtonBackground: '#E9DDBD',
-    clearButtonText: '#FFFFFF',
+// In-memory stand-in for the native ScratchPadStorage module (macOS-only).
+const store = { index: null, notes: new Map() };
+
+NativeModules.ScratchPadStorage = {
+  readIndex: async () => store.index,
+  writeIndex: async (json) => {
+    store.index = json;
   },
-  spacing: {
-    padding: 16,
-    headerPaddingVertical: 10,
-    headerPaddingHorizontal: 16,
-    noteItemVertical: 10,
-    noteItemHorizontal: 12,
-    buttonHorizontal: 12,
+  readNote: async (id) => store.notes.get(id) ?? null,
+  writeNote: async (id, content) => {
+    store.notes.set(id, content);
   },
-  typography: {
-    fontSize: 15,
-    headerFontSize: 16,
-    listFontSize: 13,
-    fontFamily: 'Noto Sans',
+  deleteNote: async (id) => {
+    store.notes.delete(id);
   },
-  radius: {
-    sm: 4,
-    md: 8,
-    pill: 15,
-  },
-  layout: {
-    sidebarWidth: 220,
-    iconButtonSize: 30,
-    sidebarToggleWidth: 28,
-    hairlineWidth: 0.5,
-  },
+  listNoteFiles: async () =>
+    [...store.notes.keys()].map((id) => ({
+      id,
+      createdAt: 0,
+      updatedAt: 0,
+    })),
+  revealNotesInFinder: async () => {},
 };
-
-jest.mock('react-native-unistyles', () => ({
-  UnistylesRegistry: {
-    addThemes: jest.fn(),
-    addConfig: jest.fn(),
-  },
-  UnistylesRuntime: {
-    setTheme: jest.fn(),
-  },
-  createStyleSheet: (factory) => factory(mockTheme),
-  useStyles: (stylesheet) => ({
-    styles: stylesheet,
-    theme: mockTheme,
-  }),
-}));
-
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(() => Promise.resolve(null)),
-  setItem: jest.fn(() => Promise.resolve()),
-  removeItem: jest.fn(() => Promise.resolve()),
-  multiGet: jest.fn(() => Promise.resolve([])),
-  multiSet: jest.fn(() => Promise.resolve()),
-  multiRemove: jest.fn(() => Promise.resolve()),
-}));
-
-jest.mock('@react-native-vector-icons/lucide', () => ({
-  Lucide: () => null,
-}));
-
-jest.mock('@react-native-vector-icons/ionicons', () => () => null);
-
-jest.mock('lucide-react-native', () => ({
-  FileMinusCorner: () => null,
-}));

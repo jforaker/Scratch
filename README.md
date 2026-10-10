@@ -1,58 +1,66 @@
-# ScratchPadMacOS
+# Scratch
 
 React Native + react-native-macos scratch pad app with:
+
 - Multiple notes (persisted individually)
 - Per-note sidebar color tags
 - Light/dark theme toggle
 
 ## Quick Start
 
-This project is configured to use a dedicated Metro port (`8087`) to avoid collisions with other React Native projects.
+This project is configured to use a dedicated Metro port (`8084`) to avoid collisions with other React Native projects.
 
 Run in two terminals from project root:
 
 Terminal A:
+
 ```bash
 yarn start:metro
 ```
 
 Terminal B:
+
 ```bash
 yarn start:macos
+```
+
+After a native change (`.m/.mm/.h/.swift`, pbxproj, bundled resources), just re-run `yarn start:macos` — it quits the running app, does an incremental build (only changed files recompile), and relaunches. If things are stale or broken, use the full refresh:
+
+```bash
+yarn start:macos:clean
 ```
 
 ## Scripts
 
 - `yarn start:metro`
-  - Starts Metro on `8087` with `--reset-cache`.
+  - Starts Metro on `8084` with `--reset-cache`.
 - `yarn start:macos`
-  - Builds/runs macOS app, connects to Metro on `8087`, no internal packager.
-- `npm run start:dev`
-  - Opens/uses Terminal.app, ensures 2 tabs, and runs Metro + macOS app (one command kickoff).
+  - Quits the running app, incrementally builds/runs the macOS app, connects to Metro on `8084`, no internal packager. This is the fast path for small native changes.
+- `yarn start:macos:clean`
+  - Full refresh: quits the running app, runs `light:clean:macos` (build output + DerivedData), installs macOS Pods, then builds and starts the app.
+- `yarn quit:macos`
+  - Quits the running Scratch app if it is running.
+- `yarn pods:macos`
+  - Runs `pod install` from the `macos` directory.
+- `yarn clean:metro`
+  - Kills app/Metro processes and clears watchman/Metro caches. No rebuild.
+- `yarn mega:clean`
+  - Nuclear option: kills Metro, clears caches, reinstalls `node_modules` and Pods.
 - `yarn macos`
-  - Alias run command for macOS (also no packager, port `8087`).
+  - Alias for `yarn start:macos`.
 - `yarn lint`
   - Runs ESLint.
 - `yarn test`
   - Runs Jest.
-- `yarn mega:clean`
-  - Nuclear reset: kills project RN/Metro processes, clears caches/build artifacts, reinstalls JS deps with Yarn (with timeout), and reinstalls iOS + macOS pods (fast pod mode by default).
+
+> Why quit first? `run-macos` launches the app with `open`, and if an old instance is still running, macOS just refocuses it — you end up testing stale native code with fresh JS from Metro.
 
 ## Process Reset (When Things Get Weird)
 
-Kill app + Metro processes:
-```bash
-pkill -f "ScratchPadMacOS" || true
-pkill -f "run-macos" || true
-pkill -f "react-native start" || true
-pkill -f "metro" || true
-pkill -f "node .*cli.js start" || true
-```
+Kill app + Metro processes and clear watchman/Metro caches:
 
-Clear watch/cache:
 ```bash
-watchman watch-del-all || true
-rm -rf $TMPDIR/metro-*
+yarn clean:metro
 ```
 
 Then restart with the two-terminal flow above.
@@ -60,75 +68,49 @@ Then restart with the two-terminal flow above.
 ## Full Clean Rebuild (macOS)
 
 Use this after native code changes or persistent startup issues:
+
 ```bash
-rm -rf macos/build
-cd macos && pod install --repo-update && cd ..
 yarn start:metro
 # in second terminal:
-yarn start:macos
+yarn start:macos:clean
 ```
 
-Deeper reset for pod issues:
-```bash
-cd macos
-pod deintegrate
-rm -rf Pods Podfile.lock
-pod install --repo-update
-cd ..
-```
-
-## When Things Go Awry (Mega Clean)
-
-Run this one-shot reset script:
+Deeper reset for pod or dependency issues (reinstalls `node_modules` and Pods):
 
 ```bash
 yarn mega:clean
 ```
 
-It does all of this:
-- Stops common Metro / React Native / app processes
-- Clears watchman + Metro + haste temp caches
-- Clears local native build folders
-- Removes and reinstalls JS dependencies with Yarn (`yarn install --frozen-lockfile --non-interactive --check-files`)
-- Deintegrates and reinstalls CocoaPods in both `ios/` and `macos/` (without repo refresh)
+Final script lineup:
 
-Useful env vars:
 ```bash
-# Default: 900 seconds
-MEGA_CLEAN_YARN_TIMEOUT_SEC=1200 yarn mega:clean
-
-# Optional: use a different port pattern for process cleanup
-MEGA_CLEAN_PORT=8087 yarn mega:clean
-```
-
-Need a full CocoaPods specs refresh?
-```bash
-MEGA_CLEAN_REPO_UPDATE=1 yarn mega:clean
-```
-
-After it finishes:
-```bash
-yarn start:metro
-yarn start:macos
+yarn start:macos        — fast path (quit + incremental build + relaunch)
+yarn start:macos:clean  — full refresh (quit + clean + pods + build)
+yarn clean:metro        — kill processes + Metro/watchman caches, no rebuild
+yarn mega:clean         — nuclear (node_modules + Pods reinstall)
 ```
 
 ## Common Errors
 
 ### `No script URL provided`
+
 Usually means Metro is not running on the expected port.
 
 Fix:
-1. Start Metro with `yarn start:metro` (port `8087`).
+
+1. Start Metro with `yarn start:metro` (port `8084`).
 2. Run app with `yarn start:macos`.
 3. If still broken, run the reset steps above and rebuild.
 
 ### Fast Refresh not updating
+
 - Ensure Metro and app are started with the two-terminal flow.
-- Confirm app connects to the same port (`8087`).
+- Confirm app connects to the same port (`8084`).
 - Native file changes (`.m/.mm/.h`) require rebuild, not just hot reload.
 
 ### Multiple RN projects conflict
-This repo is pinned to `8087` specifically to avoid that. Always run scripts from this repo root.
+
+This repo is pinned to `8084` specifically to avoid that. Always run scripts from this repo root.
 
 ## Development Notes
 
