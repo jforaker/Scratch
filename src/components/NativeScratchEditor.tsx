@@ -35,6 +35,7 @@ interface NativeScratchEditorNativeProps {
   onSpellCheckingChange?: (
     event: NativeSyntheticEvent<{ enabled: boolean }>,
   ) => void;
+  onLift?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -59,11 +60,14 @@ interface NativeScratchEditorProps {
   selectionBackgroundColor?: string;
   placeholderColor?: string;
   onSpellCheckingChange?: (enabled: boolean) => void;
+  onLift?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   style?: StyleProp<ViewStyle>;
 }
 
 export interface NativeScratchEditorHandle {
   focus: () => void;
+  liftToMargin: () => void;
+  revealSlip: (text: string) => void;
 }
 
 const NativeScratchEditor = forwardRef<
@@ -88,6 +92,7 @@ const NativeScratchEditor = forwardRef<
     selectionBackgroundColor,
     placeholderColor,
     onSpellCheckingChange,
+    onLift,
     style,
   },
   ref,
@@ -98,13 +103,23 @@ const NativeScratchEditor = forwardRef<
       null,
     );
 
+  const dispatch = useCallback((command: string, args: string[] = []) => {
+    const nodeHandle = findNodeHandle(nativeViewRef.current);
+
+    if (nodeHandle != null) {
+      UIManager.dispatchViewManagerCommand(nodeHandle, command, args);
+    }
+  }, []);
+
   useImperativeHandle(ref, () => ({
     focus: () => {
-      const nodeHandle = findNodeHandle(nativeViewRef.current);
-
-      if (nodeHandle != null) {
-        UIManager.dispatchViewManagerCommand(nodeHandle, 'focus', []);
-      }
+      dispatch('focus');
+    },
+    liftToMargin: () => {
+      dispatch('liftToMargin');
+    },
+    revealSlip: (text: string) => {
+      dispatch('revealSlip', [text]);
     },
   }));
 
@@ -142,6 +157,7 @@ const NativeScratchEditor = forwardRef<
       placeholderColor={placeholderColor}
       onChange={handleChange}
       onSpellCheckingChange={handleSpellCheckingChange}
+      onLift={onLift}
       style={style}
     />
   );

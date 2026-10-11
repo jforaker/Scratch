@@ -42,6 +42,20 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
     characters.length == 1 &&
     [characters characterAtIndex:0] == NSDeleteCharacter &&
     flags == NSEventModifierFlagCommand;
+  BOOL isLiftShortcut =
+    [characters isEqualToString:@"l"] &&
+    flags == (NSEventModifierFlagCommand | NSEventModifierFlagShift);
+
+  if (isLiftShortcut) {
+    NSView *ancestor = self.superview;
+    while (ancestor != nil && ![ancestor isKindOfClass:[NativeScratchEditorView class]]) {
+      ancestor = ancestor.superview;
+    }
+    if ([ancestor isKindOfClass:[NativeScratchEditorView class]]) {
+      [(NativeScratchEditorView *)ancestor liftToMargin];
+      return YES;
+    }
+  }
 
   if (isDeleteNoteShortcut) {
     [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadDeleteNoteNotification object:self];
@@ -256,6 +270,64 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 - (void)focusTextView
 {
   [self.window makeFirstResponder:_textView];
+}
+
+// Selection wins. With only a caret, the line under it is the lift, which is
+// the scratch-paper gesture: park this line in the margin, leave the page.
+- (void)liftToMargin
+{
+  if (!_editable || !_onLift) {
+    return;
+  }
+
+  NSString *lifted = [[self textToLift] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (lifted.length == 0) {
+    return;
+  }
+
+  _onLift(@{ @"text": lifted });
+}
+
+- (NSString *)textToLift
+{
+  NSString *string = _textView.string ?: @"";
+  NSRange selected = _textView.selectedRange;
+
+  if (selected.length > 0 && NSMaxRange(selected) <= string.length) {
+    return [string substringWithRange:selected];
+  }
+
+  if (string.length == 0 || selected.location == NSNotFound) {
+    return @"";
+  }
+
+  NSUInteger location = MIN(selected.location, string.length);
+  if (location == string.length && location > 0) {
+    location -= 1;
+  }
+
+  if (location >= string.length) {
+    return @"";
+  }
+
+  return [string substringWithRange:[string lineRangeForRange:NSMakeRange(location, 0)]];
+}
+
+- (void)revealSlipText:(NSString *)slipText
+{
+  if (slipText.length == 0) {
+    return;
+  }
+
+  NSString *string = _textView.string ?: @"";
+  NSRange found = [string rangeOfString:slipText];
+  if (found.location == NSNotFound) {
+    return;
+  }
+
+  [self focusTextView];
+  [_textView setSelectedRange:found];
+  [_textView scrollRangeToVisible:found];
 }
 
 - (void)renderText

@@ -20,6 +20,7 @@ import {
   type ThemeScheme,
 } from '../constants/theme';
 import type { Note } from '../types/Note';
+import { clearMarginSlips } from './marginStorage';
 import {
   deleteNoteFile,
   listNoteFiles,
@@ -224,6 +225,9 @@ export async function deleteNote(id: string): Promise<void> {
 
   await deleteNoteFile(id);
   await writeIndexEntries(filtered);
+  // The margin is a sidecar. Drop it with the file so a deleted scratch
+  // does not leave lifted lines behind. Trash keeps the margin for restore.
+  await clearMarginSlips(id);
 }
 
 export async function clearNoteContent(id: string): Promise<void> {

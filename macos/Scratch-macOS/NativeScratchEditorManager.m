@@ -31,6 +31,7 @@ RCT_EXPORT_VIEW_PROPERTY(selectionBackgroundColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(placeholderColor, NSString)
 RCT_EXPORT_VIEW_PROPERTY(onChange, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onSpellCheckingChange, RCTBubblingEventBlock)
+RCT_EXPORT_VIEW_PROPERTY(onLift, RCTBubblingEventBlock)
 
 RCT_EXPORT_METHOD(focus:(nonnull NSNumber *)reactTag)
 {
@@ -38,6 +39,26 @@ RCT_EXPORT_METHOD(focus:(nonnull NSNumber *)reactTag)
     NSView *view = viewRegistry[reactTag];
     if ([view isKindOfClass:[NativeScratchEditorView class]]) {
       [(NativeScratchEditorView *)view focusTextView];
+    }
+  }];
+}
+
+RCT_EXPORT_METHOD(liftToMargin:(nonnull NSNumber *)reactTag)
+{
+  [self.bridge.uiManager addUIBlock:^(RCTUIManager *uiManager, NSDictionary<NSNumber *, NSView *> *viewRegistry) {
+    NSView *view = viewRegistry[reactTag];
+    if ([view isKindOfClass:[NativeScratchEditorView class]]) {
+      [(NativeScratchEditorView *)view liftToMargin];
+    }
+  }];
+}
+
+RCT_EXPORT_METHOD(revealSlip:(nonnull NSNumber *)reactTag text:(NSString *)text)
+{
+  [self.bridge.uiManager addUIBlock:^(RCTUIManager *uiManager, NSDictionary<NSNumber *, NSView *> *viewRegistry) {
+    NSView *view = viewRegistry[reactTag];
+    if ([view isKindOfClass:[NativeScratchEditorView class]]) {
+      [(NativeScratchEditorView *)view revealSlipText:text];
     }
   }];
 }

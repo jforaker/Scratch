@@ -21,8 +21,11 @@
 @property (nonatomic, copy) NSString *placeholderColor;
 @property (nonatomic, copy) RCTBubblingEventBlock onChange;
 @property (nonatomic, copy) RCTBubblingEventBlock onSpellCheckingChange;
+@property (nonatomic, copy) RCTBubblingEventBlock onLift;
 
 - (void)focusTextView;
 - (void)userToggledSpellChecking;
+- (void)liftToMargin;
+- (void)revealSlipText:(NSString *)slipText;
 
 @end
