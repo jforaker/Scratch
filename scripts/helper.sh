@@ -29,14 +29,16 @@ path_status() {
 printf '\n%bScratch · local project helper%b\n%s\n' "$bold" "$reset" "$rule"
 
 printf '\n%bStart developing%b\n' "$bold" "$reset"
-command_line 'yarn start:metro' 'Metro only · http://localhost:8084'
+command_line 'yarn start' 'Metro on http://localhost:8084.'
+command_line 'yarn start:metro' 'Metro only · http://localhost:8084 · reset cache'
 command_line 'yarn start:macos' 'Quit Scratch, incremental macOS build, connect to that Metro.'
 command_line 'yarn macos' 'Alias for yarn start:macos.'
 
 printf '\n%bTwo-terminal workflow%b\n' "$bold" "$reset"
 printf '  Terminal 1  yarn start:metro\n'
 printf '  Terminal 2  yarn start:macos\n'
-printf '  Metro stays on port 8084 so it does not collide with other React Native apps.\n'
+printf '  yarn start and yarn start:metro both stay on port 8084 so Metro does not\n'
+printf '  collide with other React Native apps.\n'
 printf '  Re-run `yarn start:macos` after native changes. It quits the running app first;\n'
 printf '  otherwise macOS refocuses the old instance and you test stale native code.\n'
 
@@ -47,8 +49,8 @@ command_line 'yarn quit:macos' 'Quit the running Scratch app if it is open.'
 command_line 'yarn pods:macos' 'Run pod install in macos/.'
 
 printf '\n%bOther native clients%b\n' "$bold" "$reset"
-command_line 'yarn ios' 'Build/open the iOS app.'
-command_line 'yarn android' 'Build/open the Android app.'
+command_line 'yarn ios' 'Build/open the iOS app against Metro on 8084.'
+command_line 'yarn android' 'Build/open the Android app against Metro on 8084.'
 
 printf '\n%bChecks%b\n' "$bold" "$reset"
 command_line 'yarn lint' 'Run ESLint.'
