@@ -118,8 +118,8 @@ const NativeScratchEditor = forwardRef<
     liftToMargin: () => {
       dispatch('liftToMargin');
     },
-    revealSlip: (text: string) => {
-      dispatch('revealSlip', [text]);
+    revealSlip: (slipText: string) => {
+      dispatch('revealSlip', [slipText]);
     },
   }));
 

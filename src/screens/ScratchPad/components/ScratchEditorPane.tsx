@@ -64,13 +64,15 @@ export function ScratchEditorPane({
   const isDarkMode = isDarkTheme(themeMode);
   const editorLineHeight = getEditorLineHeight(editorFontSize);
   const editorRef = useRef<NativeScratchEditorHandle>(null);
-  const margin = useScratchMargin(selectedNote?.id ?? null);
+  const { slips, ready, lift, remove } = useScratchMargin(
+    selectedNote?.id ?? null,
+  );
   // An empty margin starts no timer. Once a slip exists, a keystroke only
   // resets one, and the page check runs on the text after the pause.
   const marginPageText = useDebouncedValue(
     draftText,
     marginPageCheckDelayMs,
-    margin.slips.length > 0,
+    slips.length > 0,
   );
 
   useEvent('focusNote', () => {
@@ -79,9 +81,9 @@ export function ScratchEditorPane({
 
   const handleLift = useCallback(
     (event: NativeSyntheticEvent<{ text: string }>) => {
-      margin.lift(event.nativeEvent.text ?? '');
+      lift(event.nativeEvent.text ?? '');
     },
-    [margin.lift],
+    [lift],
   );
 
   const showSlip = useCallback((text: string) => {
@@ -115,7 +117,7 @@ export function ScratchEditorPane({
           {metadataLabel}
         </Text>
         <View style={styles.editorHeaderActions}>
-          {selectedNote && viewMode === 'text' && margin.ready ? (
+          {selectedNote && viewMode === 'text' && ready ? (
             <TouchableOpacity
               onPress={() => editorRef.current?.liftToMargin()}
               activeOpacity={0.7}
@@ -183,10 +185,10 @@ export function ScratchEditorPane({
           />
         )}
         <ScratchMargin
-          slips={margin.slips}
+          slips={slips}
           pageText={marginPageText}
           onShowSlip={viewMode === 'text' ? showSlip : undefined}
-          onRemoveSlip={margin.remove}
+          onRemoveSlip={remove}
         />
       </View>
 

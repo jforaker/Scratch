@@ -91,7 +91,7 @@ export function useScratchMargin(noteId: string | null) {
 
       slipsRef.current = next;
       setSlips(next);
-      void saveMarginSlips(noteId, next).catch((error) => {
+      saveMarginSlips(noteId, next).catch((error) => {
         console.error(`Could not save margin for scratch ${noteId}`, error);
       });
     },
@@ -108,7 +108,7 @@ export function useScratchMargin(noteId: string | null) {
 
       slipsRef.current = next;
       setSlips(next);
-      void saveMarginSlips(noteId, next).catch((error) => {
+      saveMarginSlips(noteId, next).catch((error) => {
         console.error(`Could not save margin for scratch ${noteId}`, error);
       });
     },
