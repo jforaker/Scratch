@@ -15,8 +15,10 @@ import NativeScratchPreview from '../../../components/NativeScratchPreview';
 import { useEvent } from '../../../services/appEvents';
 import type { Note } from '../../../types/Note';
 import { formatMetadata, formatStatus } from '../noteUtils';
+import type { SaveStatusLabel } from '../saveStatus';
 import type { ViewMode } from '../types';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
+import { SaveStatusText } from './SaveStatusText';
 import { SpellCheckToggle } from './SpellCheckToggle';
 
 const JAKE_TESTING = true;
@@ -44,7 +46,7 @@ export function ScratchEditorPane({
   onChangeEditorFont: (value: EditorFontChoice) => void;
   spellChecking: boolean;
   onSpellCheckingChange: (enabled: boolean) => void;
-  saveStatusLabel: string;
+  saveStatusLabel: SaveStatusLabel;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const noteContent = selectedNote?.content ?? '';
@@ -144,7 +146,7 @@ export function ScratchEditorPane({
 
       <View style={styles.statusBar}>
         <Text style={styles.statusText}>{statusLabel}</Text>
-        <Text style={styles.statusText}>{saveStatusLabel}</Text>
+        <SaveStatusText label={saveStatusLabel} style={styles.statusText} />
       </View>
     </View>
   );

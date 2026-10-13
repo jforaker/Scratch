@@ -25,6 +25,18 @@ const minuteMs = 60_000;
 const hourMs = 60 * minuteMs;
 const dayMs = 24 * hourMs;
 
+export type SavedAgoLabel =
+  | 'Saved just now'
+  | 'Saved 1 min ago'
+  | `Saved ${number} min ago`
+  | 'Saved 1 hr ago'
+  | `Saved ${number} hr ago`
+  | 'Saved 1 day ago'
+  | `Saved ${number} days ago`;
+
+export type SaveStatusLabel =
+  '' | 'Unsaved' | 'Saving...' | 'Save failed' | SavedAgoLabel;
+
 export function createSaveStatusModel(): SaveStatusModel {
   return { notes: {} };
 }
@@ -48,7 +60,7 @@ export function deriveSaveStatusLabel(
   noteId: string | null,
   fallbackSavedAt: number | null,
   now: number,
-): string {
+): SaveStatusLabel {
   if (!noteId) return '';
 
   const track = model.notes[noteId];
@@ -58,7 +70,7 @@ export function deriveSaveStatusLabel(
   return formatSaveStatusLabel(phase, savedAt, now);
 }
 
-export function formatSavedAgo(savedAt: number, now: number): string {
+export function formatSavedAgo(savedAt: number, now: number): SavedAgoLabel {
   const elapsed = Math.max(0, now - savedAt);
 
   if (elapsed < justNowMs) return 'Saved just now';
@@ -88,11 +100,11 @@ function resolveSavePhase(track: NoteSaveTrack | undefined): SavePhase {
   return 'idle';
 }
 
-function formatSaveStatusLabel(
+export function formatSaveStatusLabel(
   phase: SavePhase,
   savedAt: number | null,
   now: number,
-): string {
+): SaveStatusLabel {
   switch (phase) {
     case 'pending':
       return 'Unsaved';

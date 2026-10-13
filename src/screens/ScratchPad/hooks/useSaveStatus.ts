@@ -4,10 +4,11 @@ import {
   applySaveActivity,
   createSaveStatusModel,
   deriveSaveStatusLabel,
+  type SaveStatusLabel,
   type SaveStatusModel,
 } from '../saveStatus';
 
-const relativeTimeTickMs = 15_000;
+export const saveStatusTickMs = 15_000;
 
 export function useSaveStatus(
   noteId: string | null,
@@ -16,7 +17,7 @@ export function useSaveStatus(
   const modelRef = useRef<SaveStatusModel>(createSaveStatusModel());
   const noteIdRef = useRef(noteId);
   const fallbackRef = useRef(fallbackSavedAt);
-  const labelRef = useRef('');
+  const labelRef = useRef<SaveStatusLabel>('');
   const [revision, setRevision] = useState(0);
 
   noteIdRef.current = noteId;
@@ -30,6 +31,8 @@ export function useSaveStatus(
         fallbackSavedAt,
         Date.now(),
       ),
+    // The model lives in a ref. `revision` bumps only when the copy changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [fallbackSavedAt, noteId, revision],
   );
   labelRef.current = label;
@@ -62,7 +65,7 @@ export function useSaveStatus(
       if (next === labelRef.current) return;
 
       setRevision((current) => current + 1);
-    }, relativeTimeTickMs);
+    }, saveStatusTickMs);
 
     return () => clearInterval(timer);
   }, [label]);

@@ -1,10 +1,14 @@
-import { vi } from 'vitest';
+import { expectTypeOf, vi } from 'vitest';
 import { NoteSaveQueue } from '../src/services/noteSaveQueue';
 import {
   applySaveActivity,
   createSaveStatusModel,
   deriveSaveStatusLabel,
+  formatSaveStatusLabel,
+  formatSavedAgo,
+  type SaveStatusLabel,
   type SaveStatusModel,
+  type SavedAgoLabel,
 } from '../src/screens/ScratchPad/saveStatus';
 
 const debounceMs = 350;
@@ -228,5 +232,57 @@ describe('save status', () => {
 
     expect(persist).not.toHaveBeenCalled();
     expect(label(noteId, savedAt, savedAt)).toBe('Saved just now');
+  });
+});
+
+describe('save status copy', () => {
+  const now = 1_700_000_000_000;
+
+  it('types formatter results as string-literal unions', () => {
+    expectTypeOf(formatSavedAgo).returns.toEqualTypeOf<SavedAgoLabel>();
+    expectTypeOf(
+      formatSaveStatusLabel,
+    ).returns.toEqualTypeOf<SaveStatusLabel>();
+    expectTypeOf(
+      deriveSaveStatusLabel,
+    ).returns.toEqualTypeOf<SaveStatusLabel>();
+    expectTypeOf<SavedAgoLabel>().not.toEqualTypeOf<string>();
+    expectTypeOf<SaveStatusLabel>().not.toEqualTypeOf<string>();
+    expectTypeOf<'Saved just now'>().toMatchTypeOf<SavedAgoLabel>();
+    expectTypeOf<`Saved ${number} min ago`>().toMatchTypeOf<SavedAgoLabel>();
+    expectTypeOf<`Saved ${number} hr ago`>().toMatchTypeOf<SavedAgoLabel>();
+    expectTypeOf<'Saved 1 day ago'>().toMatchTypeOf<SavedAgoLabel>();
+    expectTypeOf<`Saved ${number} days ago`>().toMatchTypeOf<SavedAgoLabel>();
+    expectTypeOf<'Unsaved'>().toMatchTypeOf<SaveStatusLabel>();
+    expectTypeOf<'Saving...'>().toMatchTypeOf<SaveStatusLabel>();
+    expectTypeOf<'Save failed'>().toMatchTypeOf<SaveStatusLabel>();
+  });
+
+  it('formats each saved-ago boundary', () => {
+    expect(formatSavedAgo(now + 5_000, now)).toBe('Saved just now');
+    expect(formatSavedAgo(now, now)).toBe('Saved just now');
+    expect(formatSavedAgo(now, now + 59_999)).toBe('Saved just now');
+    expect(formatSavedAgo(now, now + 60_000)).toBe('Saved 1 min ago');
+    expect(formatSavedAgo(now, now + 2 * 60_000)).toBe('Saved 2 min ago');
+    expect(formatSavedAgo(now, now + 59 * 60_000)).toBe('Saved 59 min ago');
+    expect(formatSavedAgo(now, now + 60 * 60_000)).toBe('Saved 1 hr ago');
+    expect(formatSavedAgo(now, now + 2 * 60 * 60_000)).toBe('Saved 2 hr ago');
+    expect(formatSavedAgo(now, now + 23 * 60 * 60_000)).toBe('Saved 23 hr ago');
+    expect(formatSavedAgo(now, now + 24 * 60 * 60_000)).toBe('Saved 1 day ago');
+    expect(formatSavedAgo(now, now + 3 * 24 * 60 * 60_000)).toBe(
+      'Saved 3 days ago',
+    );
+  });
+
+  it('formats each save phase', () => {
+    expect(formatSaveStatusLabel('pending', now, now)).toBe('Unsaved');
+    expect(formatSaveStatusLabel('saving', now, now)).toBe('Saving...');
+    expect(formatSaveStatusLabel('failed', now, now)).toBe('Save failed');
+    expect(formatSaveStatusLabel('idle', null, now)).toBe('');
+    expect(formatSaveStatusLabel('saved', null, now)).toBe('');
+    expect(formatSaveStatusLabel('idle', now, now + 5 * 60_000)).toBe(
+      'Saved 5 min ago',
+    );
+    expect(formatSaveStatusLabel('saved', now, now)).toBe('Saved just now');
   });
 });
