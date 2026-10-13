@@ -69,7 +69,8 @@ yarn-error.log
 # testing
 /coverage
 
-# Yarn
+# Yarn (non-zero-install)
+.pnp.*
 .yarn/*
 !.yarn/patches
 !.yarn/plugins

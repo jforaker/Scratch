@@ -9,6 +9,13 @@ React Native + react-native-macos scratch pad app with:
 
 This project is configured to use a dedicated Metro port (`8084`) to avoid collisions with other React Native projects.
 
+Dependencies install with the Yarn 4 version pinned in `package.json`. Enable Corepack so that version is selected:
+
+```bash
+corepack enable
+yarn install
+```
+
 Run in two terminals from project root:
 
 Terminal A:

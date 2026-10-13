@@ -5,7 +5,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PORT="${MEGA_CLEAN_PORT:-8084}"
 YARN_TIMEOUT_SEC="${MEGA_CLEAN_YARN_TIMEOUT_SEC:-900}"
-YARN_FLAGS=(install --frozen-lockfile --non-interactive --check-files --network-timeout 600000)
+# Yarn 4: --immutable is the Classic --frozen-lockfile equivalent.
+# Checksums are verified by default, and installs do not prompt.
+# YARN_HTTP_TIMEOUT replaces Classic --network-timeout (milliseconds).
+YARN_FLAGS=(install --immutable)
+YARN_HTTP_TIMEOUT_MS=600000
 
 log() {
   printf '[mega-clean] %s\n' "$*"
@@ -59,8 +63,11 @@ pod_install_dir() {
 cd "$ROOT_DIR"
 log "Starting in $ROOT_DIR"
 
-if ! command -v yarn >/dev/null 2>&1; then
-  log "yarn not found on PATH."
+if command -v corepack >/dev/null 2>&1; then
+  log "Enabling Corepack so Yarn matches packageManager"
+  corepack enable
+elif ! command -v yarn >/dev/null 2>&1; then
+  log "yarn not found on PATH and corepack is unavailable."
   exit 1
 fi
 
@@ -84,10 +91,10 @@ rm -rf "$ROOT_DIR/node_modules"
 
 log "Reinstalling JS dependencies using yarn"
 log "Running: yarn ${YARN_FLAGS[*]}"
-if ! run_with_timeout "$YARN_TIMEOUT_SEC" env YARN_ENABLE_PROGRESS_BARS=0 yarn "${YARN_FLAGS[@]}"; then
+if ! run_with_timeout "$YARN_TIMEOUT_SEC" env YARN_ENABLE_PROGRESS_BARS=0 YARN_HTTP_TIMEOUT="$YARN_HTTP_TIMEOUT_MS" yarn "${YARN_FLAGS[@]}"; then
   log "Yarn install failed or timed out."
   log "Try manual debug:"
-  log "  yarn install --verbose --network-timeout 600000"
+  log "  YARN_HTTP_TIMEOUT=${YARN_HTTP_TIMEOUT_MS} yarn install --immutable"
   log "  yarn cache clean"
   exit 1
 fi
