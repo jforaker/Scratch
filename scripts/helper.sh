@@ -71,8 +71,8 @@ printf '  node_modules  %b\n' "$(path_status 'node_modules')"
 printf '  macos/Pods    %b\n' "$(path_status 'macos/Pods')"
 printf '  ios/Pods      %b\n' "$(path_status 'ios/Pods')"
 if [[ ! -d node_modules || ! -d macos/Pods || ! -d ios/Pods ]]; then
-  printf '  Install anything marked missing: `yarn`, `yarn pods:macos`,\n'
-  printf '  and `cd ios && pod install`.\n'
+  printf '  Install anything marked missing: `corepack enable && yarn install`,\n'
+  printf '  `yarn pods:macos`, and `cd ios && pod install`.\n'
 fi
 
 printf '\n%s\nTip: run %byarn helper%b whenever you return to this project.\n\n' "$rule" "$cyan" "$reset"

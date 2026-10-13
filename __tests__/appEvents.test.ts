@@ -73,5 +73,7 @@ describe('appEvents', () => {
 
 function subscribe(handler: (data?: unknown) => void) {
   mockedUseRef.mockReturnValue({ current: handler });
+  // Test helper invokes the hook with mocked React primitives, outside a component.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   useEvent('focusNote', handler);
 }
