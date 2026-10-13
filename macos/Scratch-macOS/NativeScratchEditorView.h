@@ -12,13 +12,17 @@
 @property (nonatomic, assign) CGFloat textInsetVertical;
 @property (nonatomic, assign) CGFloat contentMaxWidth;
 @property (nonatomic, assign) BOOL editable;
+// Opt-in native spell check (NSTextView continuous spelling). Off by default.
+@property (nonatomic, assign) BOOL spellChecking;
 @property (nonatomic, assign) BOOL darkMode;
 @property (nonatomic, copy) NSString *textColor;
 @property (nonatomic, copy) NSString *insertionPointColor;
 @property (nonatomic, copy) NSString *selectionBackgroundColor;
 @property (nonatomic, copy) NSString *placeholderColor;
 @property (nonatomic, copy) RCTBubblingEventBlock onChange;
+@property (nonatomic, copy) RCTBubblingEventBlock onSpellCheckingChange;
 
 - (void)focusTextView;
+- (void)userToggledSpellChecking;
 
 @end

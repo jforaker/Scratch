@@ -25,12 +25,16 @@ interface NativeScratchEditorNativeProps {
   textInsetVertical?: number;
   contentMaxWidth?: number;
   editable?: boolean;
+  spellChecking?: boolean;
   darkMode?: boolean;
   textColor?: string;
   insertionPointColor?: string;
   selectionBackgroundColor?: string;
   placeholderColor?: string;
   onChange?: (event: NativeSyntheticEvent<{ text: string }>) => void;
+  onSpellCheckingChange?: (
+    event: NativeSyntheticEvent<{ enabled: boolean }>,
+  ) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -48,11 +52,13 @@ interface NativeScratchEditorProps {
   textInsetVertical?: number;
   contentMaxWidth?: number;
   editable?: boolean;
+  spellChecking?: boolean;
   darkMode?: boolean;
   textColor?: string;
   insertionPointColor?: string;
   selectionBackgroundColor?: string;
   placeholderColor?: string;
+  onSpellCheckingChange?: (enabled: boolean) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -75,11 +81,13 @@ const NativeScratchEditor = forwardRef<
     textInsetVertical = 30,
     contentMaxWidth = 0,
     editable = true,
+    spellChecking = false,
     darkMode = false,
     textColor,
     insertionPointColor,
     selectionBackgroundColor,
     placeholderColor,
+    onSpellCheckingChange,
     style,
   },
   ref,
@@ -107,6 +115,13 @@ const NativeScratchEditor = forwardRef<
     [onChangeText],
   );
 
+  const handleSpellCheckingChange = useCallback(
+    (event: NativeSyntheticEvent<{ enabled: boolean }>) => {
+      onSpellCheckingChange?.(event.nativeEvent.enabled);
+    },
+    [onSpellCheckingChange],
+  );
+
   return (
     <NativeScratchEditorView
       ref={nativeViewRef}
@@ -119,12 +134,14 @@ const NativeScratchEditor = forwardRef<
       textInsetVertical={textInsetVertical}
       contentMaxWidth={contentMaxWidth}
       editable={editable}
+      spellChecking={spellChecking}
       darkMode={darkMode}
       textColor={textColor}
       insertionPointColor={insertionPointColor}
       selectionBackgroundColor={selectionBackgroundColor}
       placeholderColor={placeholderColor}
       onChange={handleChange}
+      onSpellCheckingChange={handleSpellCheckingChange}
       style={style}
     />
   );

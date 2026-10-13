@@ -14,6 +14,7 @@ import { ScratchToolbar } from './ScratchPad/components/ScratchToolbar';
 import { useScratchMenus } from './ScratchPad/hooks/useScratchMenus';
 import { useScratchNotes } from './ScratchPad/hooks/useScratchNotes';
 import { useScratchTheme } from './ScratchPad/hooks/useScratchTheme';
+import { initialSpellCheckingEnabled } from './ScratchPad/spellChecking';
 import { emitEvent } from '../services/appEvents';
 import {
   isListDestination,
@@ -35,6 +36,9 @@ export default function ScratchPad() {
   const [viewMode, setViewMode] = useState<ViewMode>('text');
   const [mainPaneRoute, setMainPaneRoute] = useState<MainPaneRoute>('scratch');
   const [searchText, setSearchText] = useState('');
+  const [spellChecking, setSpellChecking] = useState(
+    initialSpellCheckingEnabled(),
+  );
 
   const scratchMenus = useScratchMenus();
   const scratchTheme = useScratchTheme({
@@ -211,6 +215,8 @@ export default function ScratchPad() {
             editorResetKey={scratchNotes.editorResetKey}
             onChangeText={scratchNotes.handleChangeText}
             onChangeEditorFont={scratchTheme.changeEditorFont}
+            spellChecking={spellChecking}
+            onSpellCheckingChange={setSpellChecking}
           />
         );
     }
