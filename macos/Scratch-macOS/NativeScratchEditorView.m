@@ -7,10 +7,33 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 
 @implementation ScratchPadTextView
 
+- (NativeScratchEditorView *)enclosingEditorView
+{
+  NSView *view = self.superview;
+  while (view != nil) {
+    if ([view isKindOfClass:[NativeScratchEditorView class]]) {
+      return (NativeScratchEditorView *)view;
+    }
+    view = view.superview;
+  }
+  return nil;
+}
+
 - (BOOL)performKeyEquivalent:(NSEvent *)event
 {
   NSEventModifierFlags flags = event.modifierFlags & NSEventModifierFlagDeviceIndependentFlagsMask;
   NSString *characters = event.charactersIgnoringModifiers.lowercaseString;
+  // Option-Command-semicolon. Caps Lock is ignored so the chord still matches.
+  NSEventModifierFlags shortcutFlags = flags & ~NSEventModifierFlagCapsLock;
+  if ([characters isEqualToString:@";"] &&
+      shortcutFlags == (NSEventModifierFlagCommand | NSEventModifierFlagOption)) {
+    NativeScratchEditorView *editor = [self enclosingEditorView];
+    if (editor) {
+      [editor userToggledSpellChecking];
+      return YES;
+    }
+  }
+
   BOOL isUndoShortcut =
     [characters isEqualToString:@"z"] &&
     (flags == NSEventModifierFlagCommand ||
@@ -67,12 +90,49 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   return [super validateUserInterfaceItem:item];
 }
 
+// Edit ▸ Spelling and Grammar ▸ Check Spelling While Typing.
+// Route through the editor so the button and underlines stay in sync.
+- (void)toggleContinuousSpellChecking:(id)sender
+{
+  NativeScratchEditorView *editor = [self enclosingEditorView];
+  if (!editor) {
+    [super toggleContinuousSpellChecking:sender];
+    return;
+  }
+
+  [editor userToggledSpellChecking];
+}
+
+- (void)handleTextCheckingResults:(NSArray<NSTextCheckingResult *> *)results
+                         forRange:(NSRange)range
+                            types:(NSTextCheckingTypes)checkingTypes
+                          options:(NSDictionary<NSTextCheckingOptionKey, id> *)options
+                      orthography:(NSOrthography *)orthography
+                        wordCount:(NSInteger)wordCount
+{
+  NativeScratchEditorView *editor = [self enclosingEditorView];
+  // Drop late results so turning spell check off clears underlines for good.
+  if (editor && !editor.spellChecking) {
+    return;
+  }
+
+  [super handleTextCheckingResults:results
+                          forRange:range
+                             types:checkingTypes
+                           options:options
+                       orthography:orthography
+                         wordCount:wordCount];
+}
+
 @end
 
 @interface NativeScratchEditorView () <NSTextViewDelegate>
 @property (nonatomic, strong) NSScrollView *scrollView;
 @property (nonatomic, strong) NSTextView *textView;
 @property (nonatomic, assign) BOOL suppressChangeEvent;
+- (void)applySpellChecking;
+- (void)markMisspellings;
+- (void)clearSpellingMarks;
 @end
 
 @implementation NativeScratchEditorView
@@ -86,6 +146,7 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
     _textInsetVertical = 30;
     _contentMaxWidth = 0;
     _editable = YES;
+    _spellChecking = NO;
     _darkMode = NO;
     [self setupScrollView];
     [self setupTextView];
@@ -127,7 +188,8 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   _textView.richText = NO;
   _textView.allowsUndo = YES;
 
-  // Disable all autocorrect / spell check
+  // Substitutions and autocorrect stay off. Spell check is opt-in and uses
+  // the local NSSpellChecker via continuousSpellCheckingEnabled.
   _textView.automaticSpellingCorrectionEnabled = NO;
   _textView.automaticQuoteSubstitutionEnabled = NO;
   _textView.automaticDashSubstitutionEnabled = NO;
@@ -157,6 +219,14 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   [super layout];
   _scrollView.frame = self.bounds;
   [self updateTextViewFrame];
+}
+
+- (void)viewDidMoveToWindow
+{
+  [super viewDidMoveToWindow];
+  if (self.window != nil && _spellChecking) {
+    [self markMisspellings];
+  }
 }
 
 #pragma mark - Props
@@ -194,6 +264,9 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   _textView.string = _text ?: @"";
   [_textView.undoManager removeAllActions];
   _suppressChangeEvent = NO;
+  if (_spellChecking) {
+    [self markMisspellings];
+  }
 }
 
 - (void)setPlaceholder:(NSString *)placeholder
@@ -203,6 +276,86 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   }
   _placeholder = [placeholder copy];
   [self setNeedsDisplay:YES];
+}
+
+- (void)setSpellChecking:(BOOL)spellChecking
+{
+  if (_spellChecking == spellChecking) {
+    return;
+  }
+  _spellChecking = spellChecking;
+  [self applySpellChecking];
+}
+
+- (void)userToggledSpellChecking
+{
+  self.spellChecking = !_spellChecking;
+  if (_onSpellCheckingChange) {
+    _onSpellCheckingChange(@{@"enabled": @(_spellChecking)});
+  }
+}
+
+- (void)applySpellChecking
+{
+  if (!_textView) {
+    return;
+  }
+
+  // Underlines only. Never turn on autocorrect, which would rewrite text.
+  _textView.automaticSpellingCorrectionEnabled = NO;
+
+  NSTextCheckingTypes checkingTypes = _textView.enabledTextCheckingTypes;
+  if (_spellChecking) {
+    checkingTypes |= NSTextCheckingTypeSpelling;
+  } else {
+    checkingTypes &= ~NSTextCheckingTypeSpelling;
+  }
+  _textView.enabledTextCheckingTypes = checkingTypes;
+  _textView.continuousSpellCheckingEnabled = _spellChecking;
+
+  if (_spellChecking) {
+    [self markMisspellings];
+  } else {
+    [self clearSpellingMarks];
+  }
+}
+
+- (void)markMisspellings
+{
+  // checkTextInRange: is a no-op until the view is on screen, and it asks
+  // the system spelling checker (on device, not a network service).
+  if (_textView == nil || _textView.window == nil) {
+    return;
+  }
+
+  NSString *string = _textView.string ?: @"";
+  if (string.length == 0) {
+    return;
+  }
+
+  [_textView checkTextInRange:NSMakeRange(0, string.length)
+                        types:NSTextCheckingTypeSpelling
+                      options:nil];
+}
+
+- (void)clearSpellingMarks
+{
+  if (!_textView) {
+    return;
+  }
+
+  [[NSSpellChecker sharedSpellChecker] dismissCorrectionIndicatorForView:_textView];
+
+  NSUInteger length = _textView.string.length;
+  NSLayoutManager *layoutManager = _textView.layoutManager;
+  if (length == 0 || layoutManager == nil) {
+    return;
+  }
+
+  NSRange range = NSMakeRange(0, length);
+  [layoutManager removeTemporaryAttribute:NSSpellingStateAttributeName
+                        forCharacterRange:range];
+  [layoutManager invalidateDisplayForCharacterRange:range];
 }
 
 - (void)setEditable:(BOOL)editable
@@ -405,6 +558,11 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   }
 
   [self applySelectedTextAttributesWithTextColor:textColor];
+
+  // Rewriting font and color attributes can drop the spelling underlines.
+  if (_spellChecking) {
+    [self markMisspellings];
+  }
 }
 
 - (void)applySelectedTextAttributesWithTextColor:(NSColor *)textColor

@@ -17,6 +17,7 @@ import type { Note } from '../../../types/Note';
 import { formatMetadata, formatStatus } from '../noteUtils';
 import type { ViewMode } from '../types';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
+import { SpellCheckToggle } from './SpellCheckToggle';
 
 const JAKE_TESTING = true;
 
@@ -29,6 +30,8 @@ export function ScratchEditorPane({
   editorResetKey,
   onChangeText,
   onChangeEditorFont,
+  spellChecking,
+  onSpellCheckingChange,
 }: {
   selectedNote: Note | null;
   viewMode: ViewMode;
@@ -38,6 +41,8 @@ export function ScratchEditorPane({
   editorResetKey: number;
   onChangeText: (value: string) => void;
   onChangeEditorFont: (value: EditorFontChoice) => void;
+  spellChecking: boolean;
+  onSpellCheckingChange: (enabled: boolean) => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const noteContent = selectedNote?.content ?? '';
@@ -76,13 +81,23 @@ export function ScratchEditorPane({
   return (
     <View style={styles.mainPane}>
       <View style={styles.editorHeader}>
-        <Text style={styles.metadataText}>{metadataLabel}</Text>
-        {JAKE_TESTING && (
-          <EditorFontSegmentedControl
-            value={editorFont}
-            onChange={onChangeEditorFont}
-          />
-        )}
+        <Text numberOfLines={1} style={styles.metadataText}>
+          {metadataLabel}
+        </Text>
+        <View style={styles.editorHeaderActions}>
+          {viewMode === 'text' && (
+            <SpellCheckToggle
+              enabled={spellChecking}
+              onChange={onSpellCheckingChange}
+            />
+          )}
+          {JAKE_TESTING && (
+            <EditorFontSegmentedControl
+              value={editorFont}
+              onChange={onChangeEditorFont}
+            />
+          )}
+        </View>
       </View>
 
       {viewMode === 'text' ? (
@@ -103,6 +118,8 @@ export function ScratchEditorPane({
           insertionPointColor={theme.colors.accent}
           selectionBackgroundColor={theme.colors.selectionBackground}
           placeholderColor={theme.colors.textTertiary}
+          spellChecking={spellChecking}
+          onSpellCheckingChange={onSpellCheckingChange}
           style={styles.editor}
         />
       ) : (
@@ -149,6 +166,13 @@ const stylesheet = createStyleSheet((theme) => ({
     color: theme.colors.textTertiary,
     fontSize: theme.typography.metadataFontSize,
     fontWeight: '500',
+    flexShrink: 1,
+  },
+  editorHeaderActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: theme.spacing.sm,
   },
   editor: {
     flex: 1,
