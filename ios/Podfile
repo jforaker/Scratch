@@ -1,3 +1,32 @@
+# React-Core compiles RCT_METRO_PORT from the environment and falls back to
+# 8081 when that variable is empty. Rewrite the generated pod configs so
+# Scratch's reserved port is baked in for Xcode builds.
+def pin_scratch_metro_port(installer)
+  port_flag = 'RCT_METRO_PORT=8084'
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      defs = config.build_settings['GCC_PREPROCESSOR_DEFINITIONS']
+      next if defs.nil?
+
+      if defs.is_a?(Array)
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = defs.map do |item|
+          item.to_s.gsub(/RCT_METRO_PORT=\$\{?RCT_METRO_PORT\}?/, port_flag)
+        end
+      elsif defs.is_a?(String)
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] =
+          defs.gsub(/RCT_METRO_PORT=\$\{?RCT_METRO_PORT\}?/, port_flag)
+      end
+    end
+  end
+
+  support_files = File.join(installer.sandbox.root.to_s, 'Target Support Files')
+  Dir.glob(File.join(support_files, '**', '*.xcconfig')).each do |xcconfig|
+    text = File.read(xcconfig)
+    updated = text.gsub(/RCT_METRO_PORT=\$\{?RCT_METRO_PORT\}?/, port_flag)
+    File.write(xcconfig, updated) if updated != text
+  end
+end
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -31,5 +60,6 @@ target 'Scratch' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    pin_scratch_metro_port(installer)
   end
 end
