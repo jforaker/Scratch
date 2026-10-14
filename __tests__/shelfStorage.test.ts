@@ -1,5 +1,6 @@
 import { NativeModules } from 'react-native';
 import {
+  createNote,
   deleteNote,
   loadAllNotes,
   setNoteShelved,
@@ -109,6 +110,16 @@ describe('shelf persistence', () => {
     await deleteNote('a');
 
     expect(await loadAllNotes()).toEqual([]);
+  });
+
+  it('stores optional starting text on a new scratch', async () => {
+    await native.writeIndex(JSON.stringify({ version: 1, notes: [] }));
+
+    const created = await createNote('Grocery list');
+    const [loaded] = await loadAllNotes();
+
+    expect(loaded.id).toBe(created.id);
+    expect(loaded.content).toBe('Grocery list');
   });
 
   it('rewrites the index so the migration does not run twice', async () => {

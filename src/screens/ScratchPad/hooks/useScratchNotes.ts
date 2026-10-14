@@ -15,7 +15,6 @@ import {
   buildSidebarGroups,
   buildSidebarGroupsWithTrash,
   getCompactSidebarTitle,
-  getSidebarTitle,
   isShelved,
   isTrashed,
   sortNotesByShelvedAt,
@@ -24,13 +23,11 @@ import {
 } from '../noteUtils';
 
 interface UseScratchNotesOptions {
-  searchText: string;
   onCloseMenus: () => void;
   onShowTextView: () => void;
 }
 
 export function useScratchNotes({
-  searchText,
   onCloseMenus,
   onShowTextView,
 }: UseScratchNotesOptions) {
@@ -124,19 +121,12 @@ export function useScratchNotes({
       }
     : null;
 
-  const filteredNotes = useMemo(() => {
-    const query = searchText.trim().toLowerCase();
-    const sorted = sortNotesByTimestamp(activeNotes);
-
-    if (!query) return sorted;
-
-    return sorted.filter((note) => {
-      const title = getSidebarTitle(note).toLowerCase();
-      return (
-        title.includes(query) || note.content.toLowerCase().includes(query)
-      );
-    });
-  }, [activeNotes, searchText]);
+  // The sidebar always shows the full timeline. Finding a scratch now belongs
+  // to Quick Open, so its keyboard navigation uses this complete ordering too.
+  const filteredNotes = useMemo(
+    () => sortNotesByTimestamp(activeNotes),
+    [activeNotes],
+  );
 
   const sidebarGroups = useMemo(
     () => buildSidebarGroupsWithTrash(filteredNotes, notes),
@@ -355,19 +345,25 @@ export function useScratchNotes({
     handleDeleteNote(noteId);
   }, [handleDeleteNote]);
 
-  const handleAddNote = useCallback(async () => {
-    const outgoingNoteId = activeNoteIdRef.current;
-    if (outgoingNoteId) {
-      await saveQueue.flush(outgoingNoteId);
-    }
-    await saveQueue.flushAll();
+  const handleAddNote = useCallback(
+    async (initialContent?: string) => {
+      // Callers that are press handlers may pass an event. Only a string is
+      // starting text; anything else begins a blank scratch.
+      const content = typeof initialContent === 'string' ? initialContent : '';
+      const outgoingNoteId = activeNoteIdRef.current;
+      if (outgoingNoteId) {
+        await saveQueue.flush(outgoingNoteId);
+      }
+      await saveQueue.flushAll();
 
-    const note = await createNote();
-    setNotes((prev) => sortNotesByTimestamp([...prev, note]));
-    setSelectedNoteId(note.id);
-    onShowTextView();
-    onCloseMenus();
-  }, [onCloseMenus, onShowTextView, saveQueue]);
+      const note = await createNote(content);
+      setNotes((prev) => sortNotesByTimestamp([...prev, note]));
+      setSelectedNoteId(note.id);
+      onShowTextView();
+      onCloseMenus();
+    },
+    [onCloseMenus, onShowTextView, saveQueue],
+  );
 
   const handleSelectNote = useCallback(
     (noteId: string) => {
@@ -410,6 +406,7 @@ export function useScratchNotes({
   }, [handleSelectNote]);
 
   return {
+    notes,
     canNavigatePrevious,
     canNavigateNext,
     destinationNotes,

@@ -156,7 +156,7 @@ export async function saveNoteContent(
   await writeIndexEntries(entries);
 }
 
-export async function createNote(): Promise<Note> {
+export async function createNote(content = ''): Promise<Note> {
   const id = generateId();
   const now = Date.now();
   const entries = await loadIndexEntries();
@@ -168,12 +168,12 @@ export async function createNote(): Promise<Note> {
     trashedAt: null,
   });
 
-  await writeNoteFile(id, '');
+  await writeNoteFile(id, content);
   await writeIndexEntries(entries);
 
   return {
     id,
-    content: '',
+    content,
     createdAt: now,
     updatedAt: now,
     shelvedAt: null,

@@ -4,6 +4,7 @@ React Native + react-native-macos scratch pad app with:
 
 - Multiple notes (persisted individually)
 - Light/dark theme toggle
+- Quick Open (⌘K) to jump to any scratch, or start one from what you typed
 
 ## Quick Start
 
@@ -42,6 +43,12 @@ After a native change (`.m/.mm/.h/.swift`, pbxproj, bundled resources), just re-
 yarn start:macos:clean
 ```
 
+## Quick Open
+
+Press **⌘K**, choose **Scratch → Quick Open**, or click the ⌘K badge in the toolbar search field. The palette lists recent scratches and narrows as you type, matching titles and note text. Return opens the highlighted row. The last row starts a new scratch, using your query as its title when you have typed one. Esc closes the palette.
+
+The search field filters the sidebar in place. Quick Open is the jump palette.
+
 ## Scripts
 
 - `yarn helper`
@@ -71,7 +78,7 @@ yarn start:macos:clean
 
 ## Tests
 
-Unit tests run in Node with Vitest. They cover note organization, the save queue, sidebar titles, theme preferences, editor fonts, and main-pane routes. A macOS build and Metro are not required.
+Unit tests run in Node with Vitest. They cover note organization, Quick Open ranking, the save queue, sidebar titles, theme preferences, editor fonts, and main-pane routes. A macOS build and Metro are not required.
 
 `__tests__/App.test.tsx` still renders the app shell with the React Native Jest preset (`yarn jest __tests__/App.test.tsx`). Vitest cannot parse Flow syntax in that native import graph, so it is not part of `yarn test`.
 
