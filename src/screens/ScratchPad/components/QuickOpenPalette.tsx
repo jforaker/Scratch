@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -33,6 +34,7 @@ export function QuickOpenPalette({
   const { styles, theme } = useStyles(stylesheet);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<TextInput>(null);
   const listRef = useRef<ScrollView>(null);
   const resultsRef = useRef<QuickOpenResult[]>([]);
   const selectedIndexRef = useRef(0);
@@ -46,6 +48,14 @@ export function QuickOpenPalette({
 
   resultsRef.current = results;
   selectedIndexRef.current = activeIndex;
+
+  // On macOS the overlay can mount while focus is still on the editor. Give
+  // the search field focus explicitly so its keyDownEvents receive navigation,
+  // Return, and Escape consistently.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -107,7 +117,7 @@ export function QuickOpenPalette({
   };
 
   return (
-    <View style={styles.overlay}>
+    <View pointerEvents="box-none" style={styles.overlay}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close Quick Open"
@@ -122,6 +132,7 @@ export function QuickOpenPalette({
             color={theme.colors.textTertiary}
           />
           <TextInput
+            ref={inputRef}
             autoFocus
             value={query}
             onChangeText={setQuery}
@@ -131,6 +142,7 @@ export function QuickOpenPalette({
             autoCorrect={false}
             spellCheck={false}
             style={styles.input}
+            onSubmitEditing={() => activate(selectedIndexRef.current)}
             {...({
               keyDownEvents: [
                 { key: 'ArrowUp' },
@@ -191,7 +203,12 @@ function ResultRow({
 
   return (
     <TouchableOpacity
-      onPress={onPress}
+      // TouchableOpacity's onPress can miss pointer clicks inside a macOS
+      // ScrollView. The sidebar uses onPressIn for the same native behavior;
+      // keep onPress for the other React Native platforms.
+      onPress={Platform.OS === 'macos' ? undefined : onPress}
+      onPressIn={Platform.OS === 'macos' ? onPress : undefined}
+      onAccessibilityTap={Platform.OS === 'macos' ? onPress : undefined}
       activeOpacity={0.74}
       accessibilityRole="button"
       accessibilityLabel={label}

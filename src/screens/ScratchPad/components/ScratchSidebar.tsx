@@ -25,7 +25,6 @@ export function ScratchSidebar({
   selectedNoteId,
   activeDestination,
   filteredNoteCount,
-  isSearching,
   onAddNote,
   onSelectNote,
   onOpenDestination,
@@ -35,7 +34,6 @@ export function ScratchSidebar({
   selectedNoteId: string | null;
   activeDestination: SidebarGroupKey | null;
   filteredNoteCount: number;
-  isSearching: boolean;
   onAddNote: () => void;
   onSelectNote: (noteId: string) => void;
   onOpenDestination: (key: SidebarGroupKey) => void;
@@ -46,23 +44,12 @@ export function ScratchSidebar({
   const sidebarWidth = theme.layout.sidebarWidth;
   const sidebarHairlineWidth = theme.layout.hairlineWidth;
 
-  // While searching, the Library destinations expand inline so that global
-  // search still surfaces archived and forgotten scratches. Trash stays a
-  // plain row: its scratches are not openable, and it carries the full list
-  // rather than the search matches.
   const [listGroups, destinationGroups] = useMemo(() => {
-    if (isSearching) {
-      return [
-        groups.filter((group) => group.count > 0 && group.key !== 'trash'),
-        groups.filter((group) => group.key === 'trash'),
-      ];
-    }
-
     return [
       groups.filter((group) => !group.destination),
       groups.filter((group) => group.destination),
     ];
-  }, [groups, isSearching]);
+  }, [groups]);
 
   useEffect(() => {
     sidebarProgress.value = withTiming(isCollapsed ? 1 : 0, {
@@ -106,7 +93,6 @@ export function ScratchSidebar({
               key={group.key}
               group={group}
               selectedNoteId={selectedNoteId}
-              isSearching={isSearching}
               onSelectNote={onSelectNote}
               onOpenDestination={onOpenDestination}
             />
@@ -140,27 +126,23 @@ export function ScratchSidebar({
 function SidebarSection({
   group,
   selectedNoteId,
-  isSearching,
   onSelectNote,
   onOpenDestination,
 }: {
   group: SidebarGroup;
   selectedNoteId: string | null;
-  isSearching: boolean;
   onSelectNote: (noteId: string) => void;
   onOpenDestination: (key: SidebarGroupKey) => void;
 }) {
   const { styles } = useStyles(stylesheet);
-  // Search shows every match; otherwise the Shelf previews its newest few.
-  const previewLimit = isSearching ? undefined : group.previewLimit;
+  const previewLimit = group.previewLimit;
   const visibleNotes = previewLimit
     ? group.notes.slice(0, previewLimit)
     : group.notes;
   const hiddenCount = group.notes.length - visibleNotes.length;
   // Every timeline/shelf heading opens its own full list view, mirroring the
-  // Library destinations below. Search takes over the header instead, since
-  // it's already showing every match inline.
-  const opensOwnView = !isSearching;
+  // Library destinations below.
+  const opensOwnView = true;
 
   return (
     <View

@@ -37,7 +37,6 @@ export default function ScratchPad() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('text');
   const [mainPaneRoute, setMainPaneRoute] = useState<MainPaneRoute>('scratch');
-  const [searchText, setSearchText] = useState('');
   const [spellChecking, setSpellChecking] = useState(
     initialSpellCheckingEnabled(),
   );
@@ -52,7 +51,6 @@ export default function ScratchPad() {
   }, []);
 
   const scratchNotes = useScratchNotes({
-    searchText,
     onCloseMenus: scratchMenus.closeMenus,
     onShowTextView: showTextView,
   });
@@ -286,7 +284,6 @@ export default function ScratchPad() {
         isSidebarCollapsed={isSidebarCollapsed}
         toolbarTitle={toolbarTitle}
         viewMode={viewMode}
-        searchText={searchText}
         isNoteMenuOpen={scratchMenus.isNoteMenuOpen}
         isSettingsMenuOpen={scratchMenus.isSettingsMenuOpen}
         isSettingsActive={route.kind === 'settings'}
@@ -299,7 +296,6 @@ export default function ScratchPad() {
         onNavigatePrevious={scratchNotes.handleNavigatePrevious}
         onNavigateNext={scratchNotes.handleNavigateNext}
         onChangeViewMode={setViewMode}
-        onChangeSearchText={setSearchText}
         onToggleNoteMenu={scratchMenus.toggleNoteMenu}
         onToggleSettingsMenu={scratchMenus.toggleSettingsMenu}
         onClear={scratchNotes.handleClear}
@@ -316,7 +312,6 @@ export default function ScratchPad() {
           selectedNoteId={selectedNoteId}
           activeDestination={route.kind === 'list' ? route.key : null}
           filteredNoteCount={scratchNotes.filteredNoteCount}
-          isSearching={searchText.trim().length > 0}
           onAddNote={handleAddNote}
           onSelectNote={handleSelectNote}
           onOpenDestination={handleOpenDestination}

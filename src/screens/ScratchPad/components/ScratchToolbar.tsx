@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import { THEME_OPTIONS, type ThemeMode } from '../../../constants/theme';
@@ -12,7 +12,6 @@ export function ScratchToolbar({
   isSidebarCollapsed,
   toolbarTitle,
   viewMode,
-  searchText,
   isNoteMenuOpen,
   isSettingsMenuOpen,
   isSettingsActive,
@@ -25,7 +24,6 @@ export function ScratchToolbar({
   onNavigatePrevious,
   onNavigateNext,
   onChangeViewMode,
-  onChangeSearchText,
   onToggleNoteMenu,
   onToggleSettingsMenu,
   onClear,
@@ -37,7 +35,6 @@ export function ScratchToolbar({
   isSidebarCollapsed: boolean;
   toolbarTitle: string;
   viewMode: ViewMode;
-  searchText: string;
   isNoteMenuOpen: boolean;
   isSettingsMenuOpen: boolean;
   isSettingsActive: boolean;
@@ -51,7 +48,6 @@ export function ScratchToolbar({
   onNavigatePrevious: () => void;
   onNavigateNext: () => void;
   onChangeViewMode: (value: ViewMode) => void;
-  onChangeSearchText: (value: string) => void;
   onToggleNoteMenu: () => void;
   onToggleSettingsMenu: () => void;
   onClear: () => void;
@@ -125,29 +121,21 @@ export function ScratchToolbar({
       </View>
 
       <View style={styles.toolbarRight}>
-        <View style={styles.searchField}>
+        <TouchableOpacity
+          onPress={onOpenQuickOpen}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Quick Open"
+          style={styles.quickOpenButton}
+        >
           <Ionicons
             name="search-outline"
             size={15}
             color={theme.colors.textTertiary}
           />
-          <TextInput
-            value={searchText}
-            onChangeText={onChangeSearchText}
-            placeholder="Search"
-            placeholderTextColor={theme.colors.textTertiary}
-            style={styles.searchInput}
-          />
-          <TouchableOpacity
-            onPress={onOpenQuickOpen}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Quick Open"
-            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-          >
-            <Text style={styles.searchShortcut}>⌘K</Text>
-          </TouchableOpacity>
-        </View>
+          <Text style={styles.quickOpenLabel}>Quick Open</Text>
+          <Text style={styles.quickOpenShortcut}>⌘K</Text>
+        </TouchableOpacity>
         <ToolbarIconButton
           label="Settings"
           icon="settings"
@@ -220,7 +208,7 @@ const stylesheet = createStyleSheet((theme) => ({
     gap: theme.spacing.xs,
     position: 'relative',
   },
-  searchField: {
+  quickOpenButton: {
     width: 240,
     height: 30,
     flexDirection: 'row',
@@ -228,17 +216,16 @@ const stylesheet = createStyleSheet((theme) => ({
     borderRadius: theme.radius.md,
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
-    backgroundColor: theme.colors.searchBackground,
+    backgroundColor: theme.colors.controlBackgroundActive,
     paddingHorizontal: theme.spacing.lg,
     gap: theme.spacing.sm,
   },
-  searchInput: {
+  quickOpenLabel: {
     flex: 1,
-    color: theme.colors.textPrimary,
+    color: theme.colors.textTertiary,
     fontSize: theme.typography.toolbarFontSize,
-    padding: 0,
   },
-  searchShortcut: {
+  quickOpenShortcut: {
     color: theme.colors.textTertiary,
     fontSize: theme.typography.captionFontSize,
     backgroundColor: theme.colors.badgeBackground,
