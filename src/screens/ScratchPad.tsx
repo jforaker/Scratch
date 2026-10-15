@@ -272,6 +272,7 @@ export default function ScratchPad() {
             onChangeEditorFont={scratchTheme.changeEditorFont}
             spellChecking={spellChecking}
             onSpellCheckingChange={setSpellChecking}
+            saveStatusLabel={scratchNotes.saveStatusLabel}
           />
         );
     }

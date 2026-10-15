@@ -10,7 +10,11 @@ import {
   setNoteShelved,
   setNoteTrashed,
 } from '../../../services/storage';
-import { NoteSaveQueue } from '../../../services/noteSaveQueue';
+import {
+  NoteSaveQueue,
+  type NoteSaveActivity,
+} from '../../../services/noteSaveQueue';
+import { useSaveStatus } from './useSaveStatus';
 import {
   buildSidebarGroups,
   buildSidebarGroupsWithTrash,
@@ -53,6 +57,7 @@ export function useScratchNotes({
   const mountedRef = useRef(true);
   const notesRef = useRef<Note[]>([]);
   const saveQueueRef = useRef<NoteSaveQueue | null>(null);
+  const saveActivityRef = useRef<(event: NoteSaveActivity) => void>(() => {});
 
   if (!saveQueueRef.current) {
     saveQueueRef.current = new NoteSaveQueue({
@@ -71,6 +76,9 @@ export function useScratchNotes({
       },
       onError: (error, { noteId }) => {
         console.error(`Could not save scratch ${noteId}`, error);
+      },
+      onActivity: (event) => {
+        saveActivityRef.current(event);
       },
     });
   }
@@ -112,6 +120,11 @@ export function useScratchNotes({
 
   const storedSelectedNote =
     notes.find((note) => note.id === activeNoteId) ?? null;
+  const saveStatus = useSaveStatus(
+    activeNoteId,
+    storedSelectedNote?.updatedAt ?? null,
+  );
+  saveActivityRef.current = saveStatus.onActivity;
   const selectedNote = storedSelectedNote
     ? {
         ...storedSelectedNote,
@@ -415,6 +428,7 @@ export function useScratchNotes({
     isSelectedNoteShelved: selectedNote ? isShelved(selectedNote) : false,
     selectedNote,
     sidebarGroups,
+    saveStatusLabel: saveStatus.label,
     toolbarTitle,
     handleAddNote,
     handleChangeText,
