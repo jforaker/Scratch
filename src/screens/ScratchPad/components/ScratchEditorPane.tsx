@@ -18,7 +18,7 @@ import { formatMetadata, formatStatus } from '../noteUtils';
 import type { SaveStatusLabel } from '../saveStatus';
 import type { ViewMode } from '../types';
 import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
-import { SaveStatusText } from './SaveStatusText';
+import { SaveStatusIndicator } from './SaveStatusIndicator';
 import { SpellCheckToggle } from './SpellCheckToggle';
 
 const JAKE_TESTING = true;
@@ -146,7 +146,7 @@ export function ScratchEditorPane({
 
       <View style={styles.statusBar}>
         <Text style={styles.statusText}>{statusLabel}</Text>
-        <SaveStatusText label={saveStatusLabel} style={styles.statusText} />
+        <SaveStatusIndicator label={saveStatusLabel} darkMode={isDarkMode} />
       </View>
     </View>
   );
