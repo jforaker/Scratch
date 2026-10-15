@@ -1,5 +1,6 @@
 import {
   isListDestination,
+  isSubviewRoute,
   resolveMainPaneRoute,
 } from '../src/screens/ScratchPad/routes';
 
@@ -19,5 +20,22 @@ describe('main pane routes', () => {
       kind: 'settings',
       copy: { title: 'Settings' },
     });
+  });
+
+  it('shows a Back button on every subview but not on the open scratch', () => {
+    expect(isSubviewRoute('scratch')).toBe(false);
+
+    for (const route of [
+      'settings',
+      'today',
+      'yesterday',
+      'past7',
+      'shelf',
+      'archive',
+      'forgotten',
+      'trash',
+    ] as const) {
+      expect(isSubviewRoute(route)).toBe(true);
+    }
   });
 });

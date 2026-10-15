@@ -19,6 +19,7 @@ import { initialSpellCheckingEnabled } from './ScratchPad/spellChecking';
 import { emitEvent } from '../services/appEvents';
 import {
   isListDestination,
+  isSubviewRoute,
   resolveMainPaneRoute,
   type MainPaneRoute,
 } from './ScratchPad/routes';
@@ -43,9 +44,7 @@ export default function ScratchPad() {
   const [isQuickOpenVisible, setIsQuickOpenVisible] = useState(false);
 
   const scratchMenus = useScratchMenus();
-  const scratchTheme = useScratchTheme({
-    onCloseMenus: scratchMenus.closeMenus,
-  });
+  const scratchTheme = useScratchTheme();
   const showTextView = useCallback(() => {
     setViewMode('text');
   }, []);
@@ -285,10 +284,8 @@ export default function ScratchPad() {
         toolbarTitle={toolbarTitle}
         viewMode={viewMode}
         isNoteMenuOpen={scratchMenus.isNoteMenuOpen}
-        isSettingsMenuOpen={scratchMenus.isSettingsMenuOpen}
         isSettingsActive={route.kind === 'settings'}
         isSelectedNoteShelved={scratchNotes.isSelectedNoteShelved}
-        themeMode={scratchTheme.themeMode}
         showScratchControls={isScratchRoute}
         canNavigatePrevious={scratchNotes.canNavigatePrevious}
         canNavigateNext={scratchNotes.canNavigateNext}
@@ -297,11 +294,10 @@ export default function ScratchPad() {
         onNavigateNext={scratchNotes.handleNavigateNext}
         onChangeViewMode={setViewMode}
         onToggleNoteMenu={scratchMenus.toggleNoteMenu}
-        onToggleSettingsMenu={scratchMenus.toggleSettingsMenu}
+        onOpenSettings={showSettingsPane}
         onClear={scratchNotes.handleClear}
         onDelete={scratchNotes.handleDelete}
         onToggleShelf={scratchNotes.handleToggleShelf}
-        onChangeTheme={scratchTheme.changeTheme}
         onOpenQuickOpen={toggleQuickOpen}
       />
 
@@ -312,9 +308,11 @@ export default function ScratchPad() {
           selectedNoteId={selectedNoteId}
           activeDestination={route.kind === 'list' ? route.key : null}
           filteredNoteCount={scratchNotes.filteredNoteCount}
+          showBackButton={isSubviewRoute(mainPaneRoute)}
           onAddNote={handleAddNote}
           onSelectNote={handleSelectNote}
           onOpenDestination={handleOpenDestination}
+          onBack={showScratchPane}
         />
 
         {renderMainPane()}

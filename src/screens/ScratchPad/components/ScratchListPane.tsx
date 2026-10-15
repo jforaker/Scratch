@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
+import { Hoverable } from './Hoverable';
 import type { Note } from '../../../types/Note';
 import { revealNotesInFinder } from '../../../services/noteFiles';
 import {
@@ -205,16 +206,16 @@ function ListRow({
     <View
       style={[styles.rowContainer, isMenuOpen && styles.rowContainerMenuOpen]}
     >
-      <TouchableOpacity
+      <Hoverable
         onPress={() => {
           // A trashed scratch is not editable until it is restored.
           if (!isTrashView) onOpenNote(note.id);
         }}
         activeOpacity={isTrashView ? 1 : 0.74}
-        accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityState={{ selected: isSelected }}
         style={[styles.row, isSelected && styles.rowSelected]}
+        hoveredStyle={!isSelected && !isTrashView && styles.rowHovered}
       >
         <Text style={styles.rowDate}>{formatSidebarDateLabel(note)}</Text>
         <View style={styles.rowText}>
@@ -228,31 +229,31 @@ function ListRow({
           )}
         </View>
         {isTrashView ? (
-          <TouchableOpacity
+          <Hoverable
             onPress={() => onRestoreNote(note.id)}
             activeOpacity={0.74}
-            accessibilityRole="button"
             accessibilityLabel={`Put back ${title}`}
             style={styles.putBackButton}
+            hoveredStyle={styles.putBackButtonHovered}
           >
             <Text style={styles.putBackLabel}>Put Back</Text>
-          </TouchableOpacity>
+          </Hoverable>
         ) : (
-          <TouchableOpacity
+          <Hoverable
             onPress={onToggleMenu}
             activeOpacity={0.74}
-            accessibilityRole="button"
             accessibilityLabel={`Actions for ${title}`}
             style={styles.rowMenuButton}
+            hoveredStyle={styles.rowMenuButtonHovered}
           >
             <Ionicons
               name="ellipsis-horizontal"
               size={17}
               color={styles.rowDate.color}
             />
-          </TouchableOpacity>
+          </Hoverable>
         )}
-      </TouchableOpacity>
+      </Hoverable>
 
       {isMenuOpen && <NoteMenu items={menuItems} anchor="right" top={44} />}
     </View>
@@ -306,6 +307,9 @@ const stylesheet = createStyleSheet((theme) => ({
   rowSelected: {
     backgroundColor: theme.colors.selectionBackground,
   },
+  rowHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
   rowDate: {
     width: 68,
     color: theme.colors.textTertiary,
@@ -334,6 +338,9 @@ const stylesheet = createStyleSheet((theme) => ({
     justifyContent: 'center',
     borderRadius: theme.radius.md,
   },
+  rowMenuButtonHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
   putBackButton: {
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: 4,
@@ -341,6 +348,9 @@ const stylesheet = createStyleSheet((theme) => ({
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
     backgroundColor: theme.colors.controlBackground,
+  },
+  putBackButtonHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
   },
   putBackLabel: {
     color: theme.colors.textSecondary,

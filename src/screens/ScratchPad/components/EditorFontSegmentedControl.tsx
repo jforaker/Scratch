@@ -1,10 +1,11 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
   EDITOR_FONT_CHOICES,
   type EditorFontChoice,
 } from '../../../constants/appearance';
+import { Hoverable } from './Hoverable';
 
 export function EditorFontSegmentedControl({
   value,
@@ -21,7 +22,7 @@ export function EditorFontSegmentedControl({
         const isActive = value === choice;
 
         return (
-          <TouchableOpacity
+          <Hoverable
             key={choice}
             onPress={() => {
               if (!isActive) {
@@ -33,6 +34,7 @@ export function EditorFontSegmentedControl({
               styles.fontMenuOption,
               isActive && styles.fontMenuOptionActive,
             ]}
+            hoveredStyle={!isActive && styles.fontMenuOptionHovered}
           >
             <Text
               style={[
@@ -42,7 +44,7 @@ export function EditorFontSegmentedControl({
             >
               {choice}
             </Text>
-          </TouchableOpacity>
+          </Hoverable>
         );
       })}
     </View>
@@ -71,6 +73,9 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.controlBackgroundActive,
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
+  },
+  fontMenuOptionHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
   },
   fontMenuOptionText: {
     color: theme.colors.textTertiary,

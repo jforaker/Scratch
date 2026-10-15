@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import {
-  Platform,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Hoverable } from './Hoverable';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -25,18 +21,22 @@ export function ScratchSidebar({
   selectedNoteId,
   activeDestination,
   filteredNoteCount,
+  showBackButton,
   onAddNote,
   onSelectNote,
   onOpenDestination,
+  onBack,
 }: {
   isCollapsed: boolean;
   groups: SidebarGroup[];
   selectedNoteId: string | null;
   activeDestination: SidebarGroupKey | null;
   filteredNoteCount: number;
+  showBackButton: boolean;
   onAddNote: () => void;
   onSelectNote: (noteId: string) => void;
   onOpenDestination: (key: SidebarGroupKey) => void;
+  onBack: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
   const scrollFix = useScrollFix();
@@ -74,14 +74,15 @@ export function ScratchSidebar({
       style={[styles.sidebarFrame, animatedSidebarStyle]}
     >
       <Animated.View style={[styles.sidebar, animatedSidebarContentStyle]}>
-        <TouchableOpacity
+        <Hoverable
           onPress={onAddNote}
           activeOpacity={0.74}
           style={styles.sidebarNewButton}
+          hoveredStyle={styles.sidebarNewButtonHovered}
         >
           <AppIcon name="new-scratch" />
           <Text style={styles.sidebarNewButtonText}>New Scratch</Text>
-        </TouchableOpacity>
+        </Hoverable>
         <ScrollView
           onLayout={scrollFix.onLayout}
           style={styles.sidebarScroll}
@@ -118,6 +119,24 @@ export function ScratchSidebar({
             <Text style={styles.emptySidebarText}>No matches</Text>
           )}
         </ScrollView>
+        {showBackButton && (
+          <View style={styles.sidebarFooter}>
+            <Hoverable
+              onPress={onBack}
+              activeOpacity={0.74}
+              accessibilityLabel="Back to scratch"
+              style={styles.sidebarBackButton}
+              hoveredStyle={styles.sidebarBackButtonHovered}
+            >
+              <Ionicons
+                name="chevron-back"
+                size={16}
+                color={theme.colors.textSecondary}
+              />
+              <Text style={styles.sidebarBackButtonText}>Back</Text>
+            </Hoverable>
+          </View>
+        )}
       </Animated.View>
     </Animated.View>
   );
@@ -153,7 +172,7 @@ function SidebarSection({
         group.compact && group.separated && styles.sectionRuleCompact,
       ]}
     >
-      <TouchableOpacity
+      <Hoverable
         disabled={!opensOwnView}
         onPress={() => onOpenDestination(group.key)}
         activeOpacity={0.68}
@@ -165,12 +184,13 @@ function SidebarSection({
           styles.sectionHeader,
           group.compact && styles.sectionHeaderCompact,
         ]}
+        hoveredStyle={styles.sectionHeaderHovered}
       >
         <Text style={styles.sectionTitle}>{group.title}</Text>
         <View style={styles.countBadge}>
           <Text style={styles.countBadgeText}>{group.count}</Text>
         </View>
-      </TouchableOpacity>
+      </Hoverable>
 
       {visibleNotes.map((note) => (
         <SidebarNoteRow
@@ -182,15 +202,15 @@ function SidebarSection({
       ))}
 
       {hiddenCount > 0 && (
-        <TouchableOpacity
+        <Hoverable
           onPress={() => onOpenDestination(group.key)}
           activeOpacity={0.68}
-          accessibilityRole="button"
           accessibilityLabel={`Show all ${group.count} shelved scratches`}
           style={styles.showAllRow}
+          hoveredStyle={styles.showAllRowHovered}
         >
           <Text style={styles.showAllText}>Show all…</Text>
-        </TouchableOpacity>
+        </Hoverable>
       )}
     </View>
   );
@@ -208,13 +228,13 @@ function DestinationRow({
   const { styles } = useStyles(stylesheet);
 
   return (
-    <TouchableOpacity
+    <Hoverable
       onPress={() => onOpen(group.key)}
       activeOpacity={0.68}
-      accessibilityRole="button"
       accessibilityLabel={`${group.title}, ${group.count} scratches`}
       accessibilityState={{ selected: isActive }}
       style={[styles.noteRow, isActive && styles.noteRowSelected]}
+      hoveredStyle={!isActive && styles.noteRowHovered}
     >
       <Text
         numberOfLines={1}
@@ -223,7 +243,7 @@ function DestinationRow({
         {group.title}
       </Text>
       <Text style={styles.destinationCount}>{group.count}</Text>
-    </TouchableOpacity>
+    </Hoverable>
   );
 }
 
@@ -245,14 +265,14 @@ const SidebarNoteRow = React.memo(function SidebarNoteRow({
   const isMacOS = Platform.OS === 'macos';
 
   return (
-    <TouchableOpacity
+    <Hoverable
       onPress={isMacOS ? undefined : handleSelect}
       onPressIn={isMacOS ? handleSelect : undefined}
       onAccessibilityTap={isMacOS ? handleSelect : undefined}
-      accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ selected: isSelected }}
       style={[styles.noteRow, isSelected && styles.noteRowSelected]}
+      hoveredStyle={!isSelected && styles.noteRowHovered}
     >
       <Text style={styles.noteTime} numberOfLines={1}>
         {dateLabel}
@@ -263,7 +283,7 @@ const SidebarNoteRow = React.memo(function SidebarNoteRow({
       >
         {title}
       </Text>
-    </TouchableOpacity>
+    </Hoverable>
   );
 });
 
@@ -306,6 +326,34 @@ const stylesheet = createStyleSheet((theme) => ({
     fontSize: theme.typography.sidebarFontSize,
     fontWeight: '600',
   },
+  sidebarNewButtonHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
+  sidebarBackButtonHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
+  sidebarFooter: {
+    borderTopWidth: theme.layout.hairlineWidth,
+    borderTopColor: theme.colors.separator,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+  },
+  sidebarBackButton: {
+    height: 34,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    backgroundColor: theme.colors.controlBackgroundActive,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
+  },
+  sidebarBackButtonText: {
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.sidebarFontSize,
+    fontWeight: '600',
+  },
   sidebarSection: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
@@ -335,6 +383,10 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   sectionHeaderCompact: {
     marginBottom: 0,
+  },
+  sectionHeaderHovered: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.controlBackground,
   },
   librarySection: {
     borderTopWidth: theme.layout.hairlineWidth,
@@ -372,6 +424,9 @@ const stylesheet = createStyleSheet((theme) => ({
   noteRowSelected: {
     backgroundColor: theme.colors.selectionBackground,
   },
+  noteRowHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
   noteTime: {
     width: theme.layout.noteTimeWidth,
     color: theme.colors.textTertiary,
@@ -404,6 +459,10 @@ const stylesheet = createStyleSheet((theme) => ({
     justifyContent: 'center',
     paddingHorizontal: theme.spacing.sm,
     paddingLeft: theme.layout.noteTimeWidth + theme.spacing.sm,
+  },
+  showAllRowHovered: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.controlBackground,
   },
   showAllText: {
     color: theme.colors.textTertiary,

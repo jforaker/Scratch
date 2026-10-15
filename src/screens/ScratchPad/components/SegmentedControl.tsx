@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { ViewMode } from '../types';
+import { Hoverable } from './Hoverable';
 
 export function SegmentedControl({
   value,
@@ -17,7 +18,7 @@ export function SegmentedControl({
       {(['text', 'preview'] as const).map((mode) => {
         const isActive = value === mode;
         return (
-          <TouchableOpacity
+          <Hoverable
             key={mode}
             onPress={() => {
               if (!isActive) {
@@ -28,6 +29,7 @@ export function SegmentedControl({
               styles.segmentedOption,
               isActive && styles.segmentedOptionActive,
             ]}
+            hoveredStyle={!isActive && styles.segmentedOptionHovered}
           >
             <Text
               style={[
@@ -37,7 +39,7 @@ export function SegmentedControl({
             >
               {mode === 'text' ? 'Text' : 'Preview'}
             </Text>
-          </TouchableOpacity>
+          </Hoverable>
         );
       })}
     </View>
@@ -65,6 +67,9 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.controlBackgroundActive,
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
+  },
+  segmentedOptionHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
   },
   segmentedOptionText: {
     color: theme.colors.textSecondary,

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text } from 'react-native';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
   SPELL_CHECK_SHORTCUT_LABEL,
   toggleSpellChecking,
 } from '../spellChecking';
+import { Hoverable } from './Hoverable';
 
 export function SpellCheckToggle({
   enabled,
@@ -16,18 +17,18 @@ export function SpellCheckToggle({
   const { styles } = useStyles(stylesheet);
 
   return (
-    <TouchableOpacity
+    <Hoverable
       onPress={() => onChange(toggleSpellChecking(enabled))}
       activeOpacity={0.74}
-      accessibilityRole="button"
       accessibilityLabel={enabled ? 'Spell check on' : 'Spell check off'}
       accessibilityHint={`Shortcut ${SPELL_CHECK_SHORTCUT_LABEL}`}
       accessibilityState={{ checked: enabled }}
       style={[styles.button, enabled && styles.buttonOn]}
+      hoveredStyle={!enabled && styles.buttonHovered}
     >
       <Text style={[styles.label, enabled && styles.labelOn]}>ABC</Text>
       <Text style={styles.shortcut}>{SPELL_CHECK_SHORTCUT_LABEL}</Text>
-    </TouchableOpacity>
+    </Hoverable>
   );
 }
 
@@ -44,6 +45,9 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.controlBackground,
   },
   buttonOn: {
+    backgroundColor: theme.colors.controlBackgroundActive,
+  },
+  buttonHovered: {
     backgroundColor: theme.colors.controlBackgroundActive,
   },
   label: {

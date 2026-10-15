@@ -10,7 +10,6 @@ import {
 import {
   DEFAULT_THEME_PERSONA,
   DEFAULT_THEME_SCHEME,
-  getThemePreferenceFromMode,
   resolveThemeMode,
   type ThemeMode,
   type ThemePersona,
@@ -22,16 +21,11 @@ import {
   loadThemePreference,
   saveEditorFont,
   saveEditorFontSize,
-  saveThemeMode,
   saveThemePersona,
   saveThemeScheme,
 } from '../../../services/storage';
 
-interface UseScratchThemeOptions {
-  onCloseMenus: () => void;
-}
-
-export function useScratchTheme({ onCloseMenus }: UseScratchThemeOptions) {
+export function useScratchTheme() {
   const systemColorScheme = useColorScheme();
   const [themeScheme, setThemeScheme] =
     useState<ThemeScheme>(DEFAULT_THEME_SCHEME);
@@ -90,21 +84,6 @@ export function useScratchTheme({ onCloseMenus }: UseScratchThemeOptions) {
     UnistylesRuntime.setTheme(resolvedTheme);
   }, [systemColorScheme, themePersona, themeScheme]);
 
-  const changeTheme = useCallback(
-    (nextTheme: ThemeMode) => {
-      const nextPreference = getThemePreferenceFromMode(nextTheme);
-
-      setThemeScheme(nextPreference.scheme);
-      setThemePersona(nextPreference.persona);
-      saveThemeScheme(nextPreference.scheme);
-      saveThemePersona(nextPreference.persona);
-      saveThemeMode(nextTheme);
-
-      onCloseMenus();
-    },
-    [onCloseMenus],
-  );
-
   const changeThemeScheme = useCallback(
     (nextScheme: ThemeScheme) => {
       if (nextScheme === themeScheme) {
@@ -159,7 +138,6 @@ export function useScratchTheme({ onCloseMenus }: UseScratchThemeOptions) {
     themeMode,
     editorFont,
     editorFontSize,
-    changeTheme,
     changeThemeScheme,
     changeThemePersona,
     changeEditorFont,

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Hoverable } from './Hoverable';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -45,7 +46,7 @@ export function ToolbarIconButton({
   }));
 
   return (
-    <TouchableOpacity
+    <Hoverable
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.68}
@@ -54,14 +55,14 @@ export function ToolbarIconButton({
         active && styles.toolbarIconButtonActive,
         disabled && styles.toolbarIconButtonDisabled,
       ]}
-      accessibilityRole="button"
+      hoveredStyle={styles.toolbarIconButtonHovered}
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
     >
       <Animated.View style={animatedIconStyle}>
         <AppIcon name={icon} disabled={disabled} />
       </Animated.View>
-    </TouchableOpacity>
+    </Hoverable>
   );
 }
 
@@ -83,10 +84,11 @@ export function MenuItem({
   const { styles } = useStyles(stylesheet);
 
   return (
-    <TouchableOpacity
+    <Hoverable
       onPress={onPress}
       activeOpacity={0.74}
       style={[styles.menuItem, selected && styles.menuItemSelected]}
+      hoveredStyle={!selected && styles.menuItemHovered}
     >
       {swatchColor ? (
         <View
@@ -106,7 +108,7 @@ export function MenuItem({
       {selected && (
         <Ionicons name="checkmark" size={15} color={styles.iconDefault.color} />
       )}
-    </TouchableOpacity>
+    </Hoverable>
   );
 }
 
@@ -188,6 +190,9 @@ const stylesheet = createStyleSheet((theme) => ({
   toolbarIconButtonActive: {
     backgroundColor: theme.colors.controlBackgroundActive,
   },
+  toolbarIconButtonHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
   toolbarIconButtonDisabled: {
     opacity: 0.38,
   },
@@ -215,6 +220,9 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   menuItemSelected: {
     backgroundColor: theme.colors.selectionBackground,
+  },
+  menuItemHovered: {
+    backgroundColor: theme.colors.controlBackground,
   },
   menuItemSwatch: {
     width: 12,

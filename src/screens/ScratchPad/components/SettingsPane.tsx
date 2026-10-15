@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Hoverable } from './Hoverable';
 import InputSpinner from 'react-native-input-spinner';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
@@ -77,10 +78,9 @@ export function SettingsPane({
               const isActive = themePersona === option.persona;
 
               return (
-                <TouchableOpacity
+                <Hoverable
                   key={option.persona}
                   activeOpacity={0.72}
-                  accessibilityRole="button"
                   accessibilityLabel={`${option.label} persona`}
                   accessibilityState={{ selected: isActive }}
                   onPress={() => {
@@ -92,6 +92,7 @@ export function SettingsPane({
                     styles.personaButton,
                     isActive && styles.personaButtonActive,
                   ]}
+                  hoveredStyle={!isActive && styles.personaButtonHovered}
                 >
                   <View
                     style={[
@@ -99,7 +100,7 @@ export function SettingsPane({
                       { backgroundColor: option.swatchColor },
                     ]}
                   />
-                </TouchableOpacity>
+                </Hoverable>
               );
             })}
           </View>
@@ -173,13 +174,13 @@ export function SettingsPane({
           detail="Your notes are plain markdown files"
           isLast
         >
-          <TouchableOpacity
+          <Hoverable
             activeOpacity={0.74}
-            accessibilityRole="button"
             onPress={() => {
               revealNotesInFinder();
             }}
             style={styles.menuLikeValue}
+            hoveredStyle={styles.menuLikeValueHovered}
           >
             <Ionicons
               name="folder-open-outline"
@@ -187,7 +188,7 @@ export function SettingsPane({
               color={theme.colors.textSecondary}
             />
             <Text style={styles.menuLikeText}>Reveal in Finder</Text>
-          </TouchableOpacity>
+          </Hoverable>
         </SettingsRow>
       </SettingsSection>
     </MainPaneDocument>
@@ -252,7 +253,7 @@ function SettingsSegmentedControl<T extends string>({
         const isActive = option.value === value;
 
         return (
-          <TouchableOpacity
+          <Hoverable
             key={option.value}
             onPress={() => {
               if (!isActive) {
@@ -264,6 +265,7 @@ function SettingsSegmentedControl<T extends string>({
               styles.segmentedOption,
               isActive && styles.segmentedOptionActive,
             ]}
+            hoveredStyle={!isActive && styles.segmentedOptionHovered}
           >
             <Text
               style={[
@@ -273,7 +275,7 @@ function SettingsSegmentedControl<T extends string>({
             >
               {option.label}
             </Text>
-          </TouchableOpacity>
+          </Hoverable>
         );
       })}
     </View>
@@ -369,6 +371,9 @@ const stylesheet = createStyleSheet((theme) => ({
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
   },
+  segmentedOptionHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
+  },
   segmentedOptionText: {
     color: theme.colors.textSecondary,
     fontSize: theme.typography.toolbarFontSize,
@@ -394,6 +399,9 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   personaButtonActive: {
     borderColor: theme.colors.accent,
+  },
+  personaButtonHovered: {
+    borderColor: theme.colors.controlBorder,
   },
   personaSwatch: {
     width: 18,
@@ -430,6 +438,9 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.controlBackground,
     borderWidth: theme.layout.hairlineWidth,
     borderColor: theme.colors.controlBorder,
+  },
+  menuLikeValueHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
   },
   menuLikeText: {
     color: theme.colors.textPrimary,

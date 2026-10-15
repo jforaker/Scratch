@@ -114,3 +114,9 @@ export function resolveMainPaneRoute(
 export function isListDestination(key: string): key is ListDestinationKey {
   return MAIN_PANE_ROUTES[key as MainPaneRoute]?.kind === 'list';
 }
+
+// Every route except the open scratch is a subview: Settings and each list
+// destination show a Back button that returns to the open scratch.
+export function isSubviewRoute(route: MainPaneRoute): boolean {
+  return route !== 'scratch';
+}

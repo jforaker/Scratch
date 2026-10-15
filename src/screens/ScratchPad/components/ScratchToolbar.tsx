@@ -1,10 +1,10 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
-import { THEME_OPTIONS, type ThemeMode } from '../../../constants/theme';
 import type { ViewMode } from '../types';
-import { MenuItem, ToolbarIconButton } from './AppControls';
+import { ToolbarIconButton } from './AppControls';
+import { Hoverable } from './Hoverable';
 import { NoteMenu } from './NoteMenu';
 import { SegmentedControl } from './SegmentedControl';
 
@@ -13,10 +13,8 @@ export function ScratchToolbar({
   toolbarTitle,
   viewMode,
   isNoteMenuOpen,
-  isSettingsMenuOpen,
   isSettingsActive,
   isSelectedNoteShelved,
-  themeMode,
   showScratchControls,
   canNavigatePrevious,
   canNavigateNext,
@@ -25,21 +23,18 @@ export function ScratchToolbar({
   onNavigateNext,
   onChangeViewMode,
   onToggleNoteMenu,
-  onToggleSettingsMenu,
+  onOpenSettings,
   onClear,
   onDelete,
   onToggleShelf,
-  onChangeTheme,
   onOpenQuickOpen,
 }: {
   isSidebarCollapsed: boolean;
   toolbarTitle: string;
   viewMode: ViewMode;
   isNoteMenuOpen: boolean;
-  isSettingsMenuOpen: boolean;
   isSettingsActive: boolean;
   isSelectedNoteShelved: boolean;
-  themeMode: ThemeMode;
   // Scratch-only affordances: they act on the open scratch, not on a list pane.
   showScratchControls: boolean;
   canNavigatePrevious: boolean;
@@ -49,11 +44,10 @@ export function ScratchToolbar({
   onNavigateNext: () => void;
   onChangeViewMode: (value: ViewMode) => void;
   onToggleNoteMenu: () => void;
-  onToggleSettingsMenu: () => void;
+  onOpenSettings: () => void;
   onClear: () => void;
   onDelete: () => void;
   onToggleShelf: () => void;
-  onChangeTheme: (mode: ThemeMode) => void;
   onOpenQuickOpen: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
@@ -121,12 +115,12 @@ export function ScratchToolbar({
       </View>
 
       <View style={styles.toolbarRight}>
-        <TouchableOpacity
+        <Hoverable
           onPress={onOpenQuickOpen}
           activeOpacity={0.7}
-          accessibilityRole="button"
           accessibilityLabel="Quick Open"
           style={styles.quickOpenButton}
+          hoveredStyle={styles.quickOpenButtonHovered}
         >
           <Ionicons
             name="search-outline"
@@ -135,27 +129,13 @@ export function ScratchToolbar({
           />
           <Text style={styles.quickOpenLabel}>Quick Open</Text>
           <Text style={styles.quickOpenShortcut}>⌘K</Text>
-        </TouchableOpacity>
+        </Hoverable>
         <ToolbarIconButton
           label="Settings"
           icon="settings"
-          active={isSettingsMenuOpen || isSettingsActive}
-          onPress={onToggleSettingsMenu}
+          active={isSettingsActive}
+          onPress={onOpenSettings}
         />
-        {isSettingsMenuOpen && (
-          <View style={styles.settingsMenu}>
-            {THEME_OPTIONS.map((option) => (
-              <MenuItem
-                key={option.mode}
-                label={option.menuLabel}
-                icon="theme"
-                selected={themeMode === option.mode}
-                swatchColor={option.swatchColor}
-                onPress={() => onChangeTheme(option.mode)}
-              />
-            ))}
-          </View>
-        )}
       </View>
     </View>
   );
@@ -220,6 +200,9 @@ const stylesheet = createStyleSheet((theme) => ({
     paddingHorizontal: theme.spacing.lg,
     gap: theme.spacing.sm,
   },
+  quickOpenButtonHovered: {
+    backgroundColor: theme.colors.controlBackground,
+  },
   quickOpenLabel: {
     flex: 1,
     color: theme.colors.textTertiary,
@@ -233,24 +216,5 @@ const stylesheet = createStyleSheet((theme) => ({
     paddingHorizontal: 5,
     paddingVertical: 2,
     overflow: 'hidden',
-  },
-  settingsMenu: {
-    position: 'absolute',
-    right: 0,
-    top: 38,
-    width: 220,
-    paddingVertical: 5,
-    borderRadius: theme.radius.lg,
-    borderWidth: theme.layout.hairlineWidth,
-    borderColor: theme.colors.controlBorder,
-    backgroundColor: theme.colors.controlBackgroundActive,
-    shadowColor: theme.colors.shadow,
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    zIndex: 40,
   },
 }));

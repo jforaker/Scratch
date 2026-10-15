@@ -5,12 +5,12 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { Note } from '../../../types/Note';
+import { Hoverable } from './Hoverable';
 import {
   buildQuickOpenResults,
   quickOpenKeyAction,
@@ -125,37 +125,39 @@ export function QuickOpenPalette({
         style={styles.backdrop}
       />
       <View accessibilityLabel="Quick Open" style={styles.panel}>
-        <View style={styles.field}>
-          <Ionicons
-            name="search-outline"
-            size={16}
-            color={theme.colors.textTertiary}
-          />
-          <TextInput
-            ref={inputRef}
-            autoFocus
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Jump to a scratch"
-            placeholderTextColor={theme.colors.textTertiary}
-            autoCapitalize="none"
-            autoCorrect={false}
-            spellCheck={false}
-            style={styles.input}
-            onSubmitEditing={() => activate(selectedIndexRef.current)}
-            {...({
-              keyDownEvents: [
-                { key: 'ArrowUp' },
-                { key: 'ArrowDown' },
-                { key: 'Escape' },
-                { key: 'Enter' },
-              ],
-              onKeyDown: (event: { nativeEvent: { key?: string } }) => {
-                handlePaletteKey(event.nativeEvent.key);
-              },
-            } as object)}
-          />
-          <Text style={styles.shortcut}>⌘K</Text>
+        <View style={styles.searchHeader}>
+          <View style={styles.field}>
+            <Ionicons
+              name="search-outline"
+              size={15}
+              color={theme.colors.textTertiary}
+            />
+            <TextInput
+              ref={inputRef}
+              autoFocus
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Jump to a scratch"
+              placeholderTextColor={theme.colors.textTertiary}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+              style={styles.input}
+              onSubmitEditing={() => activate(selectedIndexRef.current)}
+              {...({
+                keyDownEvents: [
+                  { key: 'ArrowUp' },
+                  { key: 'ArrowDown' },
+                  { key: 'Escape' },
+                  { key: 'Enter' },
+                ],
+                onKeyDown: (event: { nativeEvent: { key?: string } }) => {
+                  handlePaletteKey(event.nativeEvent.key);
+                },
+              } as object)}
+            />
+            <Text style={styles.shortcut}>⌘K</Text>
+          </View>
         </View>
 
         <ScrollView
@@ -202,18 +204,18 @@ function ResultRow({
       : result.title;
 
   return (
-    <TouchableOpacity
-      // TouchableOpacity's onPress can miss pointer clicks inside a macOS
+    <Hoverable
+      // Pressable's onPress can miss pointer clicks inside a macOS
       // ScrollView. The sidebar uses onPressIn for the same native behavior;
       // keep onPress for the other React Native platforms.
       onPress={Platform.OS === 'macos' ? undefined : onPress}
       onPressIn={Platform.OS === 'macos' ? onPress : undefined}
       onAccessibilityTap={Platform.OS === 'macos' ? onPress : undefined}
       activeOpacity={0.74}
-      accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isSelected }}
       style={[styles.row, isSelected && styles.rowSelected]}
+      hoveredStyle={!isSelected && styles.rowHovered}
     >
       {result.kind === 'command' ? (
         <View style={styles.commandIcon}>
@@ -245,7 +247,7 @@ function ResultRow({
           </Text>
         </View>
       ) : null}
-    </TouchableOpacity>
+    </Hoverable>
   );
 }
 
@@ -285,19 +287,28 @@ const stylesheet = createStyleSheet((theme) => ({
     shadowOpacity: 0.22,
     shadowRadius: 40,
   },
+  searchHeader: {
+    paddingHorizontal: theme.spacing.md,
+    paddingTop: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
+    borderBottomWidth: theme.layout.hairlineWidth,
+    borderBottomColor: theme.colors.separator,
+  },
   field: {
-    height: 48,
+    height: 36,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.lg,
-    borderBottomWidth: theme.layout.hairlineWidth,
-    borderBottomColor: theme.colors.separator,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
+    backgroundColor: theme.colors.searchBackground,
   },
   input: {
     flex: 1,
     color: theme.colors.textPrimary,
-    fontSize: 16,
+    fontSize: 15,
     padding: 0,
   },
   shortcut: {
@@ -334,6 +345,9 @@ const stylesheet = createStyleSheet((theme) => ({
   rowSelected: {
     backgroundColor: theme.colors.selectionBackground,
     borderRadius: theme.radius.lg,
+  },
+  rowHovered: {
+    backgroundColor: theme.colors.controlBackground,
   },
   commandIcon: {
     width: 22,
