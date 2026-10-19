@@ -77,6 +77,13 @@ export default function ScratchPad() {
     setMainPaneRoute('settings');
   }, [closeScratchMenus]);
 
+  const toggleSettingsPane = useCallback(() => {
+    closeScratchMenus();
+    setMainPaneRoute((current) =>
+      current === 'settings' ? 'scratch' : 'settings',
+    );
+  }, [closeScratchMenus]);
+
   const handleAddNote = useCallback(async () => {
     showScratchPane();
     await addScratchNote();
@@ -295,7 +302,7 @@ export default function ScratchPad() {
         onNavigateNext={scratchNotes.handleNavigateNext}
         onChangeViewMode={setViewMode}
         onToggleNoteMenu={scratchMenus.toggleNoteMenu}
-        onOpenSettings={showSettingsPane}
+        onToggleSettings={toggleSettingsPane}
         onClear={scratchNotes.handleClear}
         onDelete={scratchNotes.handleDelete}
         onToggleShelf={scratchNotes.handleToggleShelf}

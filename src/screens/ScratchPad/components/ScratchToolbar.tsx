@@ -23,7 +23,7 @@ export function ScratchToolbar({
   onNavigateNext,
   onChangeViewMode,
   onToggleNoteMenu,
-  onOpenSettings,
+  onToggleSettings,
   onClear,
   onDelete,
   onToggleShelf,
@@ -44,7 +44,7 @@ export function ScratchToolbar({
   onNavigateNext: () => void;
   onChangeViewMode: (value: ViewMode) => void;
   onToggleNoteMenu: () => void;
-  onOpenSettings: () => void;
+  onToggleSettings: () => void;
   onClear: () => void;
   onDelete: () => void;
   onToggleShelf: () => void;
@@ -131,10 +131,10 @@ export function ScratchToolbar({
           <Text style={styles.quickOpenShortcut}>⌘K</Text>
         </Hoverable>
         <ToolbarIconButton
-          label="Settings"
+          label={isSettingsActive ? 'Close Settings' : 'Settings'}
           icon="settings"
           active={isSettingsActive}
-          onPress={onOpenSettings}
+          onPress={onToggleSettings}
         />
       </View>
     </View>
