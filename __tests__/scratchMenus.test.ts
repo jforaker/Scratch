@@ -1,5 +1,6 @@
 import React from 'react';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act } from 'react';
+import { createRoot, type Root } from 'test-renderer';
 import { useScratchMenus } from '../src/screens/ScratchPad/hooks/useScratchMenus';
 
 (
@@ -10,7 +11,7 @@ type Menus = ReturnType<typeof useScratchMenus>;
 
 function renderMenus() {
   let current: Menus | undefined;
-  let renderer: TestRenderer.ReactTestRenderer | undefined;
+  const renderer: Root = createRoot();
 
   function Probe() {
     current = useScratchMenus();
@@ -18,7 +19,7 @@ function renderMenus() {
   }
 
   act(() => {
-    renderer = TestRenderer.create(React.createElement(Probe));
+    renderer.render(React.createElement(Probe));
   });
 
   return {
@@ -28,7 +29,7 @@ function renderMenus() {
     },
     unmount() {
       act(() => {
-        renderer?.unmount();
+        renderer.unmount();
       });
     },
   };

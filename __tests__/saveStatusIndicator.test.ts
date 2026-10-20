@@ -1,21 +1,21 @@
 import React, { act } from 'react';
-import TestRenderer from 'react-test-renderer';
+import { createRoot, type JsonElement, type TestInstance } from 'test-renderer';
 import { SaveStatusIndicator } from '../src/screens/ScratchPad/components/SaveStatusIndicator';
 import type { SaveStatusLabel } from '../src/screens/ScratchPad/saveStatus';
 
 describe('SaveStatusIndicator', () => {
   async function render(label: SaveStatusLabel, darkMode = false) {
-    let renderer: TestRenderer.ReactTestRenderer;
+    const renderer = createRoot();
     await act(async () => {
-      renderer = TestRenderer.create(
+      renderer.render(
         React.createElement(SaveStatusIndicator, { label, darkMode }),
       );
     });
-    return renderer!;
+    return renderer;
   }
 
   it('hides when there is no save status', async () => {
-    expect((await render('')).toJSON()).toBeNull();
+    expect((await render('')).container.children).toHaveLength(0);
   });
 
   it.each([false, true])(
@@ -32,9 +32,11 @@ describe('SaveStatusIndicator', () => {
 
       for (const label of labels) {
         const renderer = await render(label, darkMode);
-        const node = renderer.toJSON() as TestRenderer.ReactTestRendererJSON;
+        const node = (
+          renderer.container.children[0] as TestInstance
+        ).toJSON() as JsonElement;
         expect(node.type).toBe('View');
-        expect(node.children).toBeNull();
+        expect(node.children).toHaveLength(0);
         expect(node.props.accessible).toBe(true);
         expect(node.props.accessibilityLabel).toBe(label);
         colors.push(node.props.style[1].backgroundColor);

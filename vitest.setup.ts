@@ -4,6 +4,9 @@ import { NativeModules } from 'react-native';
 // Existing tests call Jest's timer and mock helpers. Vitest's `vi` implements
 // the same methods; `vi.mock` still has to be written as `vi.mock` to hoist.
 (globalThis as unknown as { jest: typeof vi }).jest = vi;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 const store = {
   index: null as string | null,

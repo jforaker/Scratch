@@ -1,5 +1,5 @@
 import React, { act } from 'react';
-import TestRenderer from 'react-test-renderer';
+import { createRoot } from 'test-renderer';
 import { vi } from 'vitest';
 import {
   saveStatusTickMs,
@@ -39,7 +39,7 @@ describe('useSaveStatus', () => {
 
   async function mount(id: string | null, savedAt: number | null) {
     await act(async () => {
-      TestRenderer.create(React.createElement(Probe, { id, savedAt }));
+      createRoot().render(React.createElement(Probe, { id, savedAt }));
     });
   }
 
