@@ -132,6 +132,16 @@
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="Qko-03-sep"/>
+                                        <menuItem title="Back" keyEquivalent="[" id="Bck-01-itm">
+                                            <connections>
+                                                <action selector="navigateBack:" target="Voe-Tx-rLC" id="Bck-02-act"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Forward" keyEquivalent="]" id="Fwd-01-itm">
+                                            <connections>
+                                                <action selector="navigateForward:" target="Voe-Tx-rLC" id="Fwd-02-act"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem title="Put on Shelf" id="Shf-03-put">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>

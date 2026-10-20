@@ -49,6 +49,11 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   }
 
   if (!isUndoShortcut) {
+    // Returning NO lets the Scratch menu take Command-[ and Command-].
+    if (([characters isEqualToString:@"["] || [characters isEqualToString:@"]"]) &&
+        shortcutFlags == NSEventModifierFlagCommand) {
+      return NO;
+    }
     return [super performKeyEquivalent:event];
   }
 
