@@ -133,8 +133,6 @@ export function useScratchNotes({
       }
     : null;
 
-  // The sidebar always shows the full timeline. Finding a scratch now belongs
-  // to Quick Open.
   const filteredNotes = useMemo(
     () => sortNotesByTimestamp(activeNotes),
     [activeNotes],

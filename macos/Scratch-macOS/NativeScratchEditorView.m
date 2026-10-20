@@ -42,18 +42,20 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
     characters.length == 1 &&
     [characters characterAtIndex:0] == NSDeleteCharacter &&
     flags == NSEventModifierFlagCommand;
+  BOOL isNavigationShortcut =
+    ([characters isEqualToString:@"["] || [characters isEqualToString:@"]"]) &&
+    shortcutFlags == NSEventModifierFlagCommand;
 
   if (isDeleteNoteShortcut) {
     [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadDeleteNoteNotification object:self];
     return YES;
   }
 
+  if (isNavigationShortcut) {
+    return NO;
+  }
+
   if (!isUndoShortcut) {
-    // Returning NO lets the Scratch menu take Command-[ and Command-].
-    if (([characters isEqualToString:@"["] || [characters isEqualToString:@"]"]) &&
-        shortcutFlags == NSEventModifierFlagCommand) {
-      return NO;
-    }
     return [super performKeyEquivalent:event];
   }
 

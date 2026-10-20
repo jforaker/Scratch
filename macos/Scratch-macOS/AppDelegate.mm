@@ -18,6 +18,8 @@ static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfState
 static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNotification";
 static NSString *const ScratchPadNavigateBackNotification = @"ScratchPadNavigateBackNotification";
 static NSString *const ScratchPadNavigateForwardNotification = @"ScratchPadNavigateForwardNotification";
+static const NSInteger ScratchPadBackMouseButton = 3;
+static const NSInteger ScratchPadForwardMouseButton = 4;
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
@@ -26,15 +28,14 @@ static NSString *const ScratchPadNavigateForwardNotification = @"ScratchPadNavig
                                                name:ScratchPadShelfStateNotification
                                              object:nil];
 
-  // Buttons 3 and 4 are the side buttons other macOS apps use for Back and Forward.
   __weak AppDelegate *weakSelf = self;
   _navigationMouseMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskOtherMouseDown
                                                                    handler:^NSEvent *(NSEvent *event) {
-    if (event.buttonNumber == 3) {
+    if (event.buttonNumber == ScratchPadBackMouseButton) {
       [weakSelf navigateBack:nil];
       return nil;
     }
-    if (event.buttonNumber == 4) {
+    if (event.buttonNumber == ScratchPadForwardMouseButton) {
       [weakSelf navigateForward:nil];
       return nil;
     }
@@ -56,7 +57,6 @@ static NSString *const ScratchPadNavigateForwardNotification = @"ScratchPadNavig
     [NSEvent removeMonitor:_navigationMouseMonitor];
     _navigationMouseMonitor = nil;
   }
-  [super applicationWillTerminate:notification];
 }
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
