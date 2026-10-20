@@ -276,7 +276,6 @@ export default function ScratchPad() {
             editorFontSize={scratchTheme.editorFontSize}
             editorResetKey={scratchNotes.editorResetKey}
             onChangeText={scratchNotes.handleChangeText}
-            onChangeEditorFont={scratchTheme.changeEditorFont}
             spellChecking={spellChecking}
             onSpellCheckingChange={setSpellChecking}
             saveStatusLabel={scratchNotes.saveStatusLabel}

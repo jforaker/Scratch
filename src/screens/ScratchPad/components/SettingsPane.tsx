@@ -5,9 +5,9 @@ import { Hoverable } from './Hoverable';
 import InputSpinner from 'react-native-input-spinner';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import {
-  EDITOR_FONT_PREVIEW_FAMILIES,
+  EDITOR_FONT_CHOICES,
   EDITOR_FONT_SIZES,
-  getEditorLineHeight,
+  getEditorFontPreviewStyle,
   isEditorFontSize,
   type EditorFontChoice,
   type EditorFontSize,
@@ -20,8 +20,10 @@ import {
 } from '../../../constants/theme';
 import { revealNotesInFinder } from '../../../services/noteFiles';
 import type { MainPaneCopy } from '../routes';
-import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
 import { MainPaneDocument } from './MainPaneDocument';
+
+const FONT_PREVIEW_PARAGRAPH =
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
 export function SettingsPane({
   copy,
@@ -47,8 +49,6 @@ export function SettingsPane({
   onReturnToScratch: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
-  const fontPreviewFamily = EDITOR_FONT_PREVIEW_FAMILIES[editorFont];
-  const fontPreviewLineHeight = getEditorLineHeight(editorFontSize);
 
   const handleEditorFontSizeChange = (value: unknown) => {
     const nextSize = Number(value);
@@ -106,13 +106,6 @@ export function SettingsPane({
           </View>
         </SettingsRow>
 
-        <SettingsRow label="Editor font">
-          <EditorFontSegmentedControl
-            value={editorFont}
-            onChange={onChangeEditorFont}
-          />
-        </SettingsRow>
-
         <SettingsRow label="Editor text size">
           <InputSpinner
             min={EDITOR_FONT_SIZES[0]}
@@ -141,19 +134,28 @@ export function SettingsPane({
           />
         </SettingsRow>
 
-        <SettingsRow label="Font preview" isLast>
-          <Text
-            style={[
-              styles.fontPreviewText,
-              {
-                fontFamily: fontPreviewFamily,
-                fontSize: editorFontSize,
-                lineHeight: fontPreviewLineHeight,
-              },
-            ]}
-          >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          </Text>
+        <SettingsRow
+          label="Editor font"
+          isLast
+          footer={
+            <Text
+              style={[
+                styles.fontPreviewText,
+                getEditorFontPreviewStyle(editorFont, editorFontSize),
+              ]}
+            >
+              {FONT_PREVIEW_PARAGRAPH}
+            </Text>
+          }
+        >
+          <SettingsSegmentedControl
+            value={editorFont}
+            options={EDITOR_FONT_CHOICES.map((choice) => ({
+              value: choice,
+              label: choice,
+            }))}
+            onChange={onChangeEditorFont}
+          />
         </SettingsRow>
       </SettingsSection>
 
@@ -216,22 +218,27 @@ function SettingsRow({
   label,
   detail,
   children,
+  footer,
   isLast = false,
 }: {
   label: string;
   detail?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   isLast?: boolean;
 }) {
   const { styles } = useStyles(stylesheet);
 
   return (
     <View style={[styles.row, isLast && styles.rowLast]}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
+      <View style={styles.rowLine}>
+        <View style={styles.rowText}>
+          <Text style={styles.rowLabel}>{label}</Text>
+          {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
+        </View>
+        <View style={styles.rowControl}>{children}</View>
       </View>
-      <View style={styles.rowControl}>{children}</View>
+      {footer ? <View style={styles.rowFooter}>{footer}</View> : null}
     </View>
   );
 }
@@ -314,11 +321,17 @@ const stylesheet = createStyleSheet((theme) => ({
     marginBottom: theme.spacing.md,
   },
   row: {
+    borderBottomWidth: theme.layout.hairlineWidth,
+    borderBottomColor: theme.colors.separator,
+  },
+  rowLine: {
     minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: theme.layout.hairlineWidth,
-    borderBottomColor: theme.colors.separator,
+  },
+  rowFooter: {
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.lg,
   },
   rowLast: {
     borderBottomWidth: 0,
@@ -345,7 +358,6 @@ const stylesheet = createStyleSheet((theme) => ({
     alignItems: 'flex-end',
   },
   fontPreviewText: {
-    maxWidth: 360,
     color: theme.colors.textPrimary,
     textAlign: 'left',
   },

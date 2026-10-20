@@ -17,11 +17,8 @@ import type { Note } from '../../../types/Note';
 import { formatMetadata, formatStatus } from '../noteUtils';
 import type { SaveStatusLabel } from '../saveStatus';
 import type { ViewMode } from '../types';
-import { EditorFontSegmentedControl } from './EditorFontSegmentedControl';
 import { SaveStatusIndicator } from './SaveStatusIndicator';
 import { SpellCheckToggle } from './SpellCheckToggle';
-
-const JAKE_TESTING = true;
 
 export function ScratchEditorPane({
   selectedNote,
@@ -31,7 +28,6 @@ export function ScratchEditorPane({
   editorFontSize,
   editorResetKey,
   onChangeText,
-  onChangeEditorFont,
   spellChecking,
   onSpellCheckingChange,
   saveStatusLabel,
@@ -43,7 +39,6 @@ export function ScratchEditorPane({
   editorFontSize: EditorFontSize;
   editorResetKey: number;
   onChangeText: (value: string) => void;
-  onChangeEditorFont: (value: EditorFontChoice) => void;
   spellChecking: boolean;
   onSpellCheckingChange: (enabled: boolean) => void;
   saveStatusLabel: SaveStatusLabel;
@@ -93,12 +88,6 @@ export function ScratchEditorPane({
             <SpellCheckToggle
               enabled={spellChecking}
               onChange={onSpellCheckingChange}
-            />
-          )}
-          {JAKE_TESTING && (
-            <EditorFontSegmentedControl
-              value={editorFont}
-              onChange={onChangeEditorFont}
             />
           )}
         </View>
