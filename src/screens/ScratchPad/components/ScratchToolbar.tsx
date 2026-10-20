@@ -16,11 +16,11 @@ export function ScratchToolbar({
   isSettingsActive,
   isSelectedNoteShelved,
   showScratchControls,
-  canNavigatePrevious,
-  canNavigateNext,
+  canGoBack,
+  canGoForward,
   onToggleSidebar,
-  onNavigatePrevious,
-  onNavigateNext,
+  onGoBack,
+  onGoForward,
   onChangeViewMode,
   onToggleNoteMenu,
   onToggleSettings,
@@ -37,11 +37,11 @@ export function ScratchToolbar({
   isSelectedNoteShelved: boolean;
   // Scratch-only affordances: they act on the open scratch, not on a list pane.
   showScratchControls: boolean;
-  canNavigatePrevious: boolean;
-  canNavigateNext: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
   onToggleSidebar: () => void;
-  onNavigatePrevious: () => void;
-  onNavigateNext: () => void;
+  onGoBack: () => void;
+  onGoForward: () => void;
   onChangeViewMode: (value: ViewMode) => void;
   onToggleNoteMenu: () => void;
   onToggleSettings: () => void;
@@ -62,16 +62,16 @@ export function ScratchToolbar({
           onPress={onToggleSidebar}
         />
         <ToolbarIconButton
-          label="Previous scratch"
+          label="Back"
           icon="chevron-left"
-          disabled={!canNavigatePrevious}
-          onPress={onNavigatePrevious}
+          disabled={!canGoBack}
+          onPress={onGoBack}
         />
         <ToolbarIconButton
-          label="Next scratch"
+          label="Forward"
           icon="chevron-right"
-          disabled={!canNavigateNext}
-          onPress={onNavigateNext}
+          disabled={!canGoForward}
+          onPress={onGoForward}
         />
         <View style={styles.titleMenuContainer}>
           <Text numberOfLines={1} style={styles.appTitle}>

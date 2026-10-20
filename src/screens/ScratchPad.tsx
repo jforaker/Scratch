@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   NativeEventEmitter,
   NativeModules,
@@ -24,6 +30,14 @@ import {
   type MainPaneRoute,
 } from './ScratchPad/routes';
 import type { SidebarGroupKey, ViewMode } from './ScratchPad/types';
+import {
+  emptyHistory,
+  navigationAction,
+  recordVisit,
+  type HistoryDirection,
+  type HistoryEntry,
+  type NavigationHistory,
+} from './ScratchPad/navigationHistory';
 
 const SCRATCH_PAD_OPEN_SETTINGS_EVENT = 'openSettingsMenu';
 const SCRATCH_PAD_NEW_NOTE_EVENT = 'newNote';
@@ -31,6 +45,8 @@ const SCRATCH_PAD_DELETE_NOTE_EVENT = 'deleteNote';
 const SCRATCH_PAD_PUT_ON_SHELF_EVENT = 'putOnShelf';
 const SCRATCH_PAD_REMOVE_FROM_SHELF_EVENT = 'removeFromShelf';
 const SCRATCH_PAD_QUICK_OPEN_EVENT = 'quickOpen';
+const SCRATCH_PAD_NAVIGATE_BACK_EVENT = 'navigateBack';
+const SCRATCH_PAD_NAVIGATE_FORWARD_EVENT = 'navigateForward';
 
 export default function ScratchPad() {
   const { styles } = useStyles(stylesheet);
@@ -125,6 +141,28 @@ export default function ScratchPad() {
     setIsQuickOpenVisible(false);
   }, []);
 
+  const showHistoryEntry = useCallback(
+    (entry: HistoryEntry) => {
+      if (entry.kind === 'scratch') {
+        handleSelectNote(entry.id);
+        return;
+      }
+
+      closeScratchMenus();
+      setMainPaneRoute(entry.route);
+    },
+    [closeScratchMenus, handleSelectNote],
+  );
+
+  const navigation = useNavigationHistory({
+    route: mainPaneRoute,
+    selectedNoteId,
+    isQuickOpenVisible,
+    isScratchGone: scratchNotes.isScratchGone,
+    onShowEntry: showHistoryEntry,
+    onCloseQuickOpen: closeQuickOpen,
+  });
+
   const handleOpenDestination = useCallback(
     (key: SidebarGroupKey) => {
       if (!isListDestination(key)) return;
@@ -171,6 +209,14 @@ export default function ScratchPad() {
       SCRATCH_PAD_QUICK_OPEN_EVENT,
       toggleQuickOpen,
     );
+    const navigateBackSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_NAVIGATE_BACK_EVENT,
+      navigation.goBack,
+    );
+    const navigateForwardSubscription = menuEmitter.addListener(
+      SCRATCH_PAD_NAVIGATE_FORWARD_EVENT,
+      navigation.goForward,
+    );
 
     return () => {
       settingsSubscription.remove();
@@ -179,6 +225,8 @@ export default function ScratchPad() {
       putOnShelfSubscription.remove();
       removeFromShelfSubscription.remove();
       quickOpenSubscription.remove();
+      navigateBackSubscription.remove();
+      navigateForwardSubscription.remove();
     };
   }, [
     showSettingsPane,
@@ -187,6 +235,8 @@ export default function ScratchPad() {
     shelveScratchNote,
     unshelveScratchNote,
     toggleQuickOpen,
+    navigation.goBack,
+    navigation.goForward,
   ]);
 
   // Closing the palette returns the cursor to the editor. Opening a scratch
@@ -294,11 +344,11 @@ export default function ScratchPad() {
         isSettingsActive={route.kind === 'settings'}
         isSelectedNoteShelved={scratchNotes.isSelectedNoteShelved}
         showScratchControls={isScratchRoute}
-        canNavigatePrevious={scratchNotes.canNavigatePrevious}
-        canNavigateNext={scratchNotes.canNavigateNext}
+        canGoBack={navigation.canGoBack}
+        canGoForward={navigation.canGoForward}
         onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
-        onNavigatePrevious={scratchNotes.handleNavigatePrevious}
-        onNavigateNext={scratchNotes.handleNavigateNext}
+        onGoBack={navigation.goBack}
+        onGoForward={navigation.goForward}
         onChangeViewMode={setViewMode}
         onToggleNoteMenu={scratchMenus.toggleNoteMenu}
         onToggleSettings={toggleSettingsPane}
@@ -348,3 +398,60 @@ const stylesheet = createStyleSheet((theme) => ({
     zIndex: 0,
   },
 }));
+
+function useNavigationHistory({
+  route,
+  selectedNoteId,
+  isQuickOpenVisible,
+  isScratchGone,
+  onShowEntry,
+  onCloseQuickOpen,
+}: {
+  route: MainPaneRoute;
+  selectedNoteId: string | null;
+  isQuickOpenVisible: boolean;
+  isScratchGone: (noteId: string) => boolean;
+  onShowEntry: (entry: HistoryEntry) => void;
+  onCloseQuickOpen: () => void;
+}): {
+  canGoBack: boolean;
+  canGoForward: boolean;
+  goBack: () => void;
+  goForward: () => void;
+} {
+  const [history, setHistory] = useState<NavigationHistory>(emptyHistory);
+
+  useLayoutEffect(() => {
+    setHistory((current) => recordVisit(current, route, selectedNoteId));
+  }, [route, selectedNoteId]);
+
+  const context = { isQuickOpenVisible, isScratchGone };
+  const back = navigationAction(history, 'back', context);
+  const forward = navigationAction(history, 'forward', context);
+  const actionsRef = useRef({ back, forward });
+  actionsRef.current = { back, forward };
+
+  const run = useCallback(
+    (direction: HistoryDirection) => {
+      const action = actionsRef.current[direction];
+      if (action.type === 'none') return;
+
+      onCloseQuickOpen();
+      if (action.type === 'travel') {
+        setHistory(action.history);
+        onShowEntry(action.destination);
+      }
+    },
+    [onCloseQuickOpen, onShowEntry],
+  );
+
+  const goBack = useCallback(() => run('back'), [run]);
+  const goForward = useCallback(() => run('forward'), [run]);
+
+  return {
+    canGoBack: back.type !== 'none',
+    canGoForward: forward.type !== 'none',
+    goBack,
+    goForward,
+  };
+}

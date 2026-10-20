@@ -53,7 +53,6 @@ export function useScratchNotes({
     null;
   const activeNoteIdRef = useRef<string | null>(null);
   const draftContentRef = useRef(new Map<string, string>());
-  const filteredNotesRef = useRef<Note[]>([]);
   const mountedRef = useRef(true);
   const notesRef = useRef<Note[]>([]);
   const saveQueueRef = useRef<NoteSaveQueue | null>(null);
@@ -135,7 +134,7 @@ export function useScratchNotes({
     : null;
 
   // The sidebar always shows the full timeline. Finding a scratch now belongs
-  // to Quick Open, so its keyboard navigation uses this complete ordering too.
+  // to Quick Open.
   const filteredNotes = useMemo(
     () => sortNotesByTimestamp(activeNotes),
     [activeNotes],
@@ -164,13 +163,11 @@ export function useScratchNotes({
       trash: sortNotesByTrashedAt(byKey('trash')),
     };
   }, [notes]);
-  filteredNotesRef.current = filteredNotes;
-  const selectedNoteIndex = filteredNotes.findIndex(
-    (note) => note.id === activeNoteId,
+
+  const isScratchGone = useCallback(
+    (noteId: string) => !activeNotes.some((note) => note.id === noteId),
+    [activeNotes],
   );
-  const canNavigatePrevious = selectedNoteIndex > 0;
-  const canNavigateNext =
-    selectedNoteIndex >= 0 && selectedNoteIndex < filteredNotes.length - 1;
 
   const toolbarTitle = selectedNote
     ? getCompactSidebarTitle(selectedNote)
@@ -396,35 +393,12 @@ export function useScratchNotes({
     [onCloseMenus, saveQueue],
   );
 
-  const handleNavigatePrevious = useCallback(() => {
-    const currentNoteId = activeNoteIdRef.current;
-    const currentNotes = filteredNotesRef.current;
-    const currentIndex = currentNotes.findIndex(
-      (note) => note.id === currentNoteId,
-    );
-    if (currentIndex <= 0) return;
-
-    handleSelectNote(currentNotes[currentIndex - 1].id);
-  }, [handleSelectNote]);
-
-  const handleNavigateNext = useCallback(() => {
-    const currentNoteId = activeNoteIdRef.current;
-    const currentNotes = filteredNotesRef.current;
-    const currentIndex = currentNotes.findIndex(
-      (note) => note.id === currentNoteId,
-    );
-    if (currentIndex < 0 || currentIndex >= currentNotes.length - 1) return;
-
-    handleSelectNote(currentNotes[currentIndex + 1].id);
-  }, [handleSelectNote]);
-
   return {
     notes,
-    canNavigatePrevious,
-    canNavigateNext,
     destinationNotes,
     editorResetKey,
     filteredNoteCount: filteredNotes.length,
+    isScratchGone,
     isSelectedNoteShelved: selectedNote ? isShelved(selectedNote) : false,
     selectedNote,
     sidebarGroups,
@@ -437,8 +411,6 @@ export function useScratchNotes({
     handleDeleteNote,
     handleDeleteNoteForever,
     handleRestoreNote,
-    handleNavigateNext,
-    handleNavigatePrevious,
     handleSelectNote,
     handleSetShelved,
     handleToggleShelf,
