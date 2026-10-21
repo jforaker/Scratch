@@ -7,6 +7,7 @@
   // Mirrors whether the open scratch is on the Shelf, so the Scratch menu can
   // enable only the action that applies. Pushed over from JS.
   BOOL _isScratchShelved;
+  id _navigationMouseMonitor;
 }
 
 static NSString *const ScratchPadOpenSettingsMenuNotification = @"ScratchPadOpenSettingsMenuNotification";
@@ -15,6 +16,10 @@ static NSString *const ScratchPadPutOnShelfNotification = @"ScratchPadPutOnShelf
 static NSString *const ScratchPadRemoveFromShelfNotification = @"ScratchPadRemoveFromShelfNotification";
 static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfStateNotification";
 static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNotification";
+static NSString *const ScratchPadNavigateBackNotification = @"ScratchPadNavigateBackNotification";
+static NSString *const ScratchPadNavigateForwardNotification = @"ScratchPadNavigateForwardNotification";
+static const NSInteger ScratchPadBackMouseButton = 3;
+static const NSInteger ScratchPadForwardMouseButton = 4;
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
@@ -23,6 +28,20 @@ static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNo
                                                name:ScratchPadShelfStateNotification
                                              object:nil];
 
+  __weak AppDelegate *weakSelf = self;
+  _navigationMouseMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskOtherMouseDown
+                                                                   handler:^NSEvent *(NSEvent *event) {
+    if (event.buttonNumber == ScratchPadBackMouseButton) {
+      [weakSelf navigateBack:nil];
+      return nil;
+    }
+    if (event.buttonNumber == ScratchPadForwardMouseButton) {
+      [weakSelf navigateForward:nil];
+      return nil;
+    }
+    return event;
+  }];
+
   self.moduleName = @"Scratch";
   // You can add your custom initial props in the dictionary below.
   // They will be passed down to the ViewController used by React Native.
@@ -30,6 +49,14 @@ static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNo
   self.dependencyProvider = [RCTAppDependencyProvider new];
   
   return [super applicationDidFinishLaunching:notification];
+}
+
+- (void)applicationWillTerminate:(NSNotification *)notification
+{
+  if (_navigationMouseMonitor != nil) {
+    [NSEvent removeMonitor:_navigationMouseMonitor];
+    _navigationMouseMonitor = nil;
+  }
 }
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
@@ -79,6 +106,16 @@ static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNo
 {
   [NSApp activateIgnoringOtherApps:YES];
   [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadQuickOpenNotification object:self];
+}
+
+- (IBAction)navigateBack:(id)sender
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadNavigateBackNotification object:self];
+}
+
+- (IBAction)navigateForward:(id)sender
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:ScratchPadNavigateForwardNotification object:self];
 }
 
 - (void)handleShelfStateChanged:(NSNotification *)notification

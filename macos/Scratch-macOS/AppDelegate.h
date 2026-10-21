@@ -8,5 +8,7 @@
 - (IBAction)putScratchOnShelf:(id)sender;
 - (IBAction)removeScratchFromShelf:(id)sender;
 - (IBAction)quickOpenScratch:(id)sender;
+- (IBAction)navigateBack:(id)sender;
+- (IBAction)navigateForward:(id)sender;
 
 @end

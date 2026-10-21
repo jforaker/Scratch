@@ -13,6 +13,10 @@ static NSString *const ScratchPadRemoveFromShelfNotification = @"ScratchPadRemov
 static NSString *const ScratchPadRemoveFromShelfEvent = @"removeFromShelf";
 static NSString *const ScratchPadQuickOpenNotification = @"ScratchPadQuickOpenNotification";
 static NSString *const ScratchPadQuickOpenEvent = @"quickOpen";
+static NSString *const ScratchPadNavigateBackNotification = @"ScratchPadNavigateBackNotification";
+static NSString *const ScratchPadNavigateBackEvent = @"navigateBack";
+static NSString *const ScratchPadNavigateForwardNotification = @"ScratchPadNavigateForwardNotification";
+static NSString *const ScratchPadNavigateForwardEvent = @"navigateForward";
 static NSString *const ScratchPadShelfStateNotification = @"ScratchPadShelfStateNotification";
 
 @interface ScratchPadMenuEmitter : RCTEventEmitter <RCTBridgeModule>
@@ -56,6 +60,14 @@ RCT_EXPORT_MODULE();
                                              selector:@selector(handleQuickOpen:)
                                                  name:ScratchPadQuickOpenNotification
                                                object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleNavigateBack:)
+                                                 name:ScratchPadNavigateBackNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(handleNavigateForward:)
+                                                 name:ScratchPadNavigateForwardNotification
+                                               object:nil];
   }
 
   return self;
@@ -69,7 +81,9 @@ RCT_EXPORT_MODULE();
     ScratchPadDeleteNoteEvent,
     ScratchPadPutOnShelfEvent,
     ScratchPadRemoveFromShelfEvent,
-    ScratchPadQuickOpenEvent
+    ScratchPadQuickOpenEvent,
+    ScratchPadNavigateBackEvent,
+    ScratchPadNavigateForwardEvent
   ];
 }
 
@@ -122,6 +136,20 @@ RCT_EXPORT_MODULE();
 {
   if (_hasListeners) {
     [self sendEventWithName:ScratchPadQuickOpenEvent body:@{}];
+  }
+}
+
+- (void)handleNavigateBack:(NSNotification *)notification
+{
+  if (_hasListeners) {
+    [self sendEventWithName:ScratchPadNavigateBackEvent body:@{}];
+  }
+}
+
+- (void)handleNavigateForward:(NSNotification *)notification
+{
+  if (_hasListeners) {
+    [self sendEventWithName:ScratchPadNavigateForwardEvent body:@{}];
   }
 }
 
