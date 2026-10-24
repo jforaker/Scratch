@@ -286,11 +286,9 @@ export default function ScratchPad() {
           <SettingsPane
             copy={route.copy}
             themeScheme={scratchTheme.themeScheme}
-            themePersona={scratchTheme.themePersona}
             editorFont={scratchTheme.editorFont}
             editorFontSize={scratchTheme.editorFontSize}
             onChangeThemeScheme={scratchTheme.changeThemeScheme}
-            onChangeThemePersona={scratchTheme.changeThemePersona}
             onChangeEditorFont={scratchTheme.changeEditorFont}
             onChangeEditorFontSize={scratchTheme.changeEditorFontSize}
             onReturnToScratch={showScratchPane}

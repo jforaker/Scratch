@@ -19,7 +19,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 });
 
 jest.mock('react-native-unistyles', () => {
-  const { lightTheme } = require('../src/constants/theme');
+  const { lightTheme } = require('../src/styles/theme');
 
   return {
     UnistylesRegistry: {

@@ -1,4 +1,5 @@
 #import "NativeScratchEditorView.h"
+#import "Scratch-Swift.h"
 
 static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNoteNotification";
 
@@ -485,43 +486,6 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   [self setNeedsDisplay:YES];
 }
 
-- (void)setTextColor:(NSString *)textColor
-{
-  if ([textColor isEqualToString:_textColor ?: @""]) {
-    return;
-  }
-  _textColor = [textColor copy];
-  [self applyTheme];
-  [self setNeedsDisplay:YES];
-}
-
-- (void)setInsertionPointColor:(NSString *)insertionPointColor
-{
-  if ([insertionPointColor isEqualToString:_insertionPointColor ?: @""]) {
-    return;
-  }
-  _insertionPointColor = [insertionPointColor copy];
-  [self applyTheme];
-}
-
-- (void)setSelectionBackgroundColor:(NSString *)selectionBackgroundColor
-{
-  if ([selectionBackgroundColor isEqualToString:_selectionBackgroundColor ?: @""]) {
-    return;
-  }
-  _selectionBackgroundColor = [selectionBackgroundColor copy];
-  [self applyTheme];
-}
-
-- (void)setPlaceholderColor:(NSString *)placeholderColor
-{
-  if ([placeholderColor isEqualToString:_placeholderColor ?: @""]) {
-    return;
-  }
-  _placeholderColor = [placeholderColor copy];
-  [self setNeedsDisplay:YES];
-}
-
 - (void)applyInteractionMode
 {
   _textView.editable = _editable;
@@ -532,11 +496,9 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 
 - (void)applyTheme
 {
-  NSColor *fallbackTextColor = _darkMode
-    ? [NSColor colorWithWhite:0.90 alpha:1.0]
-    : [NSColor colorWithWhite:0.12 alpha:1.0];
-  NSColor *textColor = [self colorFromHexString:_textColor fallbackColor:fallbackTextColor];
-  NSColor *insertionPointColor = [self colorFromHexString:_insertionPointColor fallbackColor:textColor];
+  // Design tokens: dynamic colors that resolve Paper or Night from the app appearance.
+  NSColor *textColor = SSTokens.ink;
+  NSColor *insertionPointColor = SSTokens.scratchAccent;
 
   // Ensure both existing text and newly typed text follow the active theme.
   _textView.textColor = textColor;
@@ -574,56 +536,12 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 
 - (void)applySelectedTextAttributesWithTextColor:(NSColor *)textColor
 {
-  NSColor *fallbackSelectionColor = _darkMode
-    ? [NSColor colorWithWhite:1.0 alpha:0.2]
-    : [NSColor selectedTextBackgroundColor];
-  NSColor *selectionColor = [self colorFromHexString:_selectionBackgroundColor fallbackColor:fallbackSelectionColor];
+  NSColor *selectionColor = SSTokens.scratchSelection;
 
   _textView.selectedTextAttributes = @{
     NSBackgroundColorAttributeName: selectionColor,
     NSForegroundColorAttributeName: textColor,
   };
-}
-
-- (NSColor *)colorFromHexString:(NSString *)hexString fallbackColor:(NSColor *)fallbackColor
-{
-  if (hexString.length == 0) {
-    return fallbackColor;
-  }
-
-  NSString *cleanHex = [[hexString stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] uppercaseString];
-  if ([cleanHex hasPrefix:@"#"]) {
-    cleanHex = [cleanHex substringFromIndex:1];
-  }
-
-  if (cleanHex.length != 6 && cleanHex.length != 8) {
-    return fallbackColor;
-  }
-
-  unsigned long long rgbaValue = 0;
-  NSScanner *scanner = [NSScanner scannerWithString:cleanHex];
-  if (![scanner scanHexLongLong:&rgbaValue]) {
-    return fallbackColor;
-  }
-
-  CGFloat red;
-  CGFloat green;
-  CGFloat blue;
-  CGFloat alpha;
-
-  if (cleanHex.length == 8) {
-    red = ((rgbaValue >> 24) & 0xFF) / 255.0;
-    green = ((rgbaValue >> 16) & 0xFF) / 255.0;
-    blue = ((rgbaValue >> 8) & 0xFF) / 255.0;
-    alpha = (rgbaValue & 0xFF) / 255.0;
-  } else {
-    red = ((rgbaValue >> 16) & 0xFF) / 255.0;
-    green = ((rgbaValue >> 8) & 0xFF) / 255.0;
-    blue = (rgbaValue & 0xFF) / 255.0;
-    alpha = 1.0;
-  }
-
-  return [NSColor colorWithCalibratedRed:red green:green blue:blue alpha:alpha];
 }
 
 #pragma mark - Placeholder Drawing
@@ -633,10 +551,7 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   [super drawRect:dirtyRect];
 
   if (_textView.string.length == 0 && _placeholder.length > 0) {
-    NSColor *fallbackPlaceholderColor = _darkMode
-      ? [NSColor colorWithWhite:0.55 alpha:1.0]
-      : [NSColor placeholderTextColor];
-    NSColor *placeholderColor = [self colorFromHexString:_placeholderColor fallbackColor:fallbackPlaceholderColor];
+    NSColor *placeholderColor = SSTokens.label;
     NSDictionary *attrs = @{
       NSFontAttributeName: [self editorFont],
       NSForegroundColorAttributeName: placeholderColor,

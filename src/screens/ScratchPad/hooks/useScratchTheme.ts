@@ -1,43 +1,33 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { NativeModules } from 'react-native';
+import { useTokens } from '@scratch-studios/design';
 import { UnistylesRuntime } from 'react-native-unistyles';
 import {
   DEFAULT_EDITOR_FONT,
   DEFAULT_EDITOR_FONT_SIZE,
   type EditorFontChoice,
   type EditorFontSize,
-} from '../../../constants/appearance';
+} from '../../../styles/appearance';
 import {
-  DEFAULT_THEME_PERSONA,
   DEFAULT_THEME_SCHEME,
-  resolveThemeMode,
-  type ThemeMode,
-  type ThemePersona,
   type ThemeScheme,
-} from '../../../constants/theme';
+} from '../../../styles/theme';
 import {
   loadEditorFont,
   loadEditorFontSize,
-  loadThemePreference,
+  loadThemeScheme,
   saveEditorFont,
   saveEditorFontSize,
-  saveThemePersona,
   saveThemeScheme,
 } from '../../../services/storage';
 
 export function useScratchTheme() {
-  const systemColorScheme = useColorScheme();
   const [themeScheme, setThemeScheme] =
     useState<ThemeScheme>(DEFAULT_THEME_SCHEME);
-  const [themePersona, setThemePersona] = useState<ThemePersona>(
-    DEFAULT_THEME_PERSONA,
-  );
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
-    resolveThemeMode(
-      DEFAULT_THEME_SCHEME,
-      DEFAULT_THEME_PERSONA,
-      systemColorScheme,
-    ),
+  // One resolver for the whole app: follows the system unless Paper or Night is forced.
+  const { themeName: themeMode } = useTokens(
+    'scratch',
+    themeScheme === 'system' ? undefined : themeScheme,
   );
   const [editorFont, setEditorFont] =
     useState<EditorFontChoice>(DEFAULT_EDITOR_FONT);
@@ -51,7 +41,7 @@ export function useScratchTheme() {
     const loadAppearance = async () => {
       const [savedTheme, savedEditorFont, savedEditorFontSize] =
         await Promise.all([
-          loadThemePreference(),
+          loadThemeScheme(),
           loadEditorFont(),
           loadEditorFontSize(),
         ]);
@@ -60,8 +50,7 @@ export function useScratchTheme() {
         return;
       }
 
-      setThemeScheme(savedTheme.scheme);
-      setThemePersona(savedTheme.persona);
+      setThemeScheme(savedTheme);
       setEditorFont(savedEditorFont);
       setEditorFontSize(savedEditorFontSize);
     };
@@ -73,16 +62,11 @@ export function useScratchTheme() {
     };
   }, []);
 
+  // The single switch: the same choice drives the RN theme and the native views.
   useEffect(() => {
-    const resolvedTheme = resolveThemeMode(
-      themeScheme,
-      themePersona,
-      systemColorScheme,
-    );
-
-    setThemeMode(resolvedTheme);
-    UnistylesRuntime.setTheme(resolvedTheme);
-  }, [systemColorScheme, themePersona, themeScheme]);
+    UnistylesRuntime.setTheme(themeMode);
+    NativeModules.ScratchPadStorage?.setTheme?.(themeScheme);
+  }, [themeMode, themeScheme]);
 
   const changeThemeScheme = useCallback(
     (nextScheme: ThemeScheme) => {
@@ -94,18 +78,6 @@ export function useScratchTheme() {
       saveThemeScheme(nextScheme);
     },
     [themeScheme],
-  );
-
-  const changeThemePersona = useCallback(
-    (nextPersona: ThemePersona) => {
-      if (nextPersona === themePersona) {
-        return;
-      }
-
-      setThemePersona(nextPersona);
-      saveThemePersona(nextPersona);
-    },
-    [themePersona],
   );
 
   const changeEditorFont = useCallback(
@@ -134,12 +106,10 @@ export function useScratchTheme() {
 
   return {
     themeScheme,
-    themePersona,
     themeMode,
     editorFont,
     editorFontSize,
     changeThemeScheme,
-    changeThemePersona,
     changeEditorFont,
     changeEditorFontSize,
   };

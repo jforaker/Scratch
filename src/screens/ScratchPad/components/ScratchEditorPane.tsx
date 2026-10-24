@@ -6,8 +6,8 @@ import {
   getEditorLineHeight,
   type EditorFontChoice,
   type EditorFontSize,
-} from '../../../constants/appearance';
-import { isDarkTheme, type ThemeMode } from '../../../constants/theme';
+} from '../../../styles/appearance';
+import { isDarkTheme, type ThemeMode } from '../../../styles/theme';
 import NativeScratchEditor, {
   type NativeScratchEditorHandle,
 } from '../../../components/NativeScratchEditor';
@@ -19,6 +19,7 @@ import type { SaveStatusLabel } from '../saveStatus';
 import type { ViewMode } from '../types';
 import { SaveStatusIndicator } from './SaveStatusIndicator';
 import { SpellCheckToggle } from './SpellCheckToggle';
+import { CopyNoteButton } from './CopyNoteButton';
 
 export function ScratchEditorPane({
   selectedNote,
@@ -84,6 +85,11 @@ export function ScratchEditorPane({
           {metadataLabel}
         </Text>
         <View style={styles.editorHeaderActions}>
+          <CopyNoteButton
+            key={selectedNote?.id ?? 'empty'}
+            text={draftText}
+            disabled={!selectedNote}
+          />
           {viewMode === 'text' && (
             <SpellCheckToggle
               enabled={spellChecking}
@@ -107,10 +113,6 @@ export function ScratchEditorPane({
           textInsetVertical={theme.spacing.editorY}
           contentMaxWidth={theme.layout.editorReadableWidth}
           darkMode={isDarkMode}
-          textColor={theme.colors.textPrimary}
-          insertionPointColor={theme.colors.accent}
-          selectionBackgroundColor={theme.colors.selectionBackground}
-          placeholderColor={theme.colors.textTertiary}
           spellChecking={spellChecking}
           onSpellCheckingChange={onSpellCheckingChange}
           style={styles.editor}
@@ -125,10 +127,6 @@ export function ScratchEditorPane({
           textInsetVertical={theme.spacing.lg}
           contentMaxWidth={theme.layout.editorReadableWidth}
           darkMode={isDarkMode}
-          textColor={theme.colors.textPrimary}
-          linkColor={theme.colors.link}
-          codeBackgroundColor={theme.colors.codeBackground}
-          codeBorderColor={theme.colors.codeBorder}
           style={[styles.editor, { paddingTop: theme.spacing.lg + 6 }]}
         />
       )}

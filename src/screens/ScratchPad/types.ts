@@ -1,4 +1,4 @@
-import type { ThemeMode } from '../../constants/theme';
+import type { ThemeMode } from '../../styles/theme';
 import type { Note } from '../../types/Note';
 
 export type ViewMode = 'text' | 'preview';

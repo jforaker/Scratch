@@ -27,10 +27,6 @@ interface NativeScratchEditorNativeProps {
   editable?: boolean;
   spellChecking?: boolean;
   darkMode?: boolean;
-  textColor?: string;
-  insertionPointColor?: string;
-  selectionBackgroundColor?: string;
-  placeholderColor?: string;
   onChange?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   onSpellCheckingChange?: (
     event: NativeSyntheticEvent<{ enabled: boolean }>,
@@ -54,10 +50,6 @@ interface NativeScratchEditorProps {
   editable?: boolean;
   spellChecking?: boolean;
   darkMode?: boolean;
-  textColor?: string;
-  insertionPointColor?: string;
-  selectionBackgroundColor?: string;
-  placeholderColor?: string;
   onSpellCheckingChange?: (enabled: boolean) => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -83,10 +75,6 @@ const NativeScratchEditor = forwardRef<
     editable = true,
     spellChecking = false,
     darkMode = false,
-    textColor,
-    insertionPointColor,
-    selectionBackgroundColor,
-    placeholderColor,
     onSpellCheckingChange,
     style,
   },
@@ -136,10 +124,6 @@ const NativeScratchEditor = forwardRef<
       editable={editable}
       spellChecking={spellChecking}
       darkMode={darkMode}
-      textColor={textColor}
-      insertionPointColor={insertionPointColor}
-      selectionBackgroundColor={selectionBackgroundColor}
-      placeholderColor={placeholderColor}
       onChange={handleChange}
       onSpellCheckingChange={handleSpellCheckingChange}
       style={style}

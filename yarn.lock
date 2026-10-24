@@ -1931,6 +1931,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-clipboard/clipboard@npm:^1.16.3":
+  version: 1.16.3
+  resolution: "@react-native-clipboard/clipboard@npm:1.16.3"
+  peerDependencies:
+    react: ">= 16.9.0"
+    react-native: ">= 0.61.5"
+    react-native-macos: ">= 0.61.0"
+    react-native-windows: ">= 0.61.0"
+  peerDependenciesMeta:
+    react-native-macos:
+      optional: true
+    react-native-windows:
+      optional: true
+  checksum: 10c0/4e6478a3dfc8862f93dd47790d1357082966c59bc6624f58a2281f3de4e7dfd57a4655e16f6c0310e46924eac654558b88fb726187c19ed3fc47c67235a1ae07
+  languageName: node
+  linkType: hard
+
 "@react-native-community/cli-clean@npm:20.0.0":
   version: 20.0.0
   resolution: "@react-native-community/cli-clean@npm:20.0.0"
@@ -2533,6 +2550,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@scratch-studios/design@github:jforaker/scratch-studios-design#v1.4.0":
+  version: 1.0.0
+  resolution: "@scratch-studios/design@https://github.com/jforaker/scratch-studios-design.git#commit=273ed188204feca532899c5e3cf1ec5fecb5b01f"
+  peerDependencies:
+    react-native: "*"
+  checksum: 10c0/4eb4b7b7a80a0b6cf1ebd4a0d4accb117feeca04fd7c2c2f370a554d3ada4b080f7abca9bf7c141fde457a597aa8cacdbc938fe5ffe1aa8efc2e6b0cec3ef428
+  languageName: node
+  linkType: hard
+
 "@sideway/address@npm:^4.1.5":
   version: 4.1.5
   resolution: "@sideway/address@npm:4.1.5"
@@ -3000,6 +3026,7 @@ __metadata:
     "@babel/preset-env": "npm:^7.25.3"
     "@babel/runtime": "npm:^7.25.0"
     "@react-native-async-storage/async-storage": "npm:^3.0.1"
+    "@react-native-clipboard/clipboard": "npm:^1.16.3"
     "@react-native-community/cli": "npm:20.0.0"
     "@react-native-community/cli-platform-android": "npm:20.0.0"
     "@react-native-community/cli-platform-ios": "npm:20.0.0"
@@ -3009,6 +3036,7 @@ __metadata:
     "@react-native/metro-config": "npm:0.81.6"
     "@react-native/new-app-screen": "npm:0.81.6"
     "@react-native/typescript-config": "npm:0.81.6"
+    "@scratch-studios/design": "github:jforaker/scratch-studios-design#v1.4.0"
     "@types/jest": "npm:^29.5.13"
     "@types/react": "npm:^19.1.4"
     "@types/react-test-renderer": "npm:^19.1.0"

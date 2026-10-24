@@ -11,13 +11,11 @@ import {
   isEditorFontSize,
   type EditorFontChoice,
   type EditorFontSize,
-} from '../../../constants/appearance';
+} from '../../../styles/appearance';
 import {
-  THEME_PERSONA_OPTIONS,
   THEME_SCHEME_OPTIONS,
-  type ThemePersona,
   type ThemeScheme,
-} from '../../../constants/theme';
+} from '../../../styles/theme';
 import { revealNotesInFinder } from '../../../services/noteFiles';
 import type { MainPaneCopy } from '../routes';
 import { MainPaneDocument } from './MainPaneDocument';
@@ -28,22 +26,18 @@ const FONT_PREVIEW_PARAGRAPH =
 export function SettingsPane({
   copy,
   themeScheme,
-  themePersona,
   editorFont,
   editorFontSize,
   onChangeThemeScheme,
-  onChangeThemePersona,
   onChangeEditorFont,
   onChangeEditorFontSize,
   onReturnToScratch,
 }: {
   copy: MainPaneCopy;
   themeScheme: ThemeScheme;
-  themePersona: ThemePersona;
   editorFont: EditorFontChoice;
   editorFontSize: EditorFontSize;
   onChangeThemeScheme: (value: ThemeScheme) => void;
-  onChangeThemePersona: (value: ThemePersona) => void;
   onChangeEditorFont: (value: EditorFontChoice) => void;
   onChangeEditorFontSize: (value: EditorFontSize) => void;
   onReturnToScratch: () => void;
@@ -70,40 +64,6 @@ export function SettingsPane({
             }))}
             onChange={onChangeThemeScheme}
           />
-        </SettingsRow>
-
-        <SettingsRow label="Persona">
-          <View style={styles.personaSwatches}>
-            {THEME_PERSONA_OPTIONS.map((option) => {
-              const isActive = themePersona === option.persona;
-
-              return (
-                <Hoverable
-                  key={option.persona}
-                  activeOpacity={0.72}
-                  accessibilityLabel={`${option.label} persona`}
-                  accessibilityState={{ selected: isActive }}
-                  onPress={() => {
-                    if (!isActive) {
-                      onChangeThemePersona(option.persona);
-                    }
-                  }}
-                  style={[
-                    styles.personaButton,
-                    isActive && styles.personaButtonActive,
-                  ]}
-                  hoveredStyle={!isActive && styles.personaButtonHovered}
-                >
-                  <View
-                    style={[
-                      styles.personaSwatch,
-                      { backgroundColor: option.swatchColor },
-                    ]}
-                  />
-                </Hoverable>
-              );
-            })}
-          </View>
         </SettingsRow>
 
         <SettingsRow label="Editor text size">
@@ -136,6 +96,7 @@ export function SettingsPane({
 
         <SettingsRow
           label="Editor font"
+          stacked
           isLast
           footer={
             <Text
@@ -220,23 +181,27 @@ function SettingsRow({
   children,
   footer,
   isLast = false,
+  stacked = false,
 }: {
   label: string;
   detail?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   isLast?: boolean;
+  stacked?: boolean;
 }) {
   const { styles } = useStyles(stylesheet);
 
   return (
     <View style={[styles.row, isLast && styles.rowLast]}>
-      <View style={styles.rowLine}>
+      <View style={[styles.rowLine, stacked && styles.rowLineStacked]}>
         <View style={styles.rowText}>
           <Text style={styles.rowLabel}>{label}</Text>
           {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
         </View>
-        <View style={styles.rowControl}>{children}</View>
+        <View style={[styles.rowControl, stacked && styles.rowControlStacked]}>
+          {children}
+        </View>
       </View>
       {footer ? <View style={styles.rowFooter}>{footer}</View> : null}
     </View>
@@ -329,6 +294,16 @@ const stylesheet = createStyleSheet((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  rowLineStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: theme.spacing.md,
+    paddingVertical: theme.spacing.md,
+  },
+  rowControlStacked: {
+    minWidth: 0,
+    alignItems: 'flex-start',
+  },
   rowFooter: {
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.lg,
@@ -363,6 +338,8 @@ const stylesheet = createStyleSheet((theme) => ({
   },
   segmentedControl: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    maxWidth: '100%',
     alignItems: 'center',
     padding: 3,
     borderRadius: theme.radius.md,
@@ -394,33 +371,6 @@ const stylesheet = createStyleSheet((theme) => ({
   segmentedOptionTextActive: {
     color: theme.colors.textPrimary,
     fontWeight: '700',
-  },
-  personaSwatches: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  personaButton: {
-    width: 28,
-    height: 28,
-    borderRadius: theme.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  personaButtonActive: {
-    borderColor: theme.colors.accent,
-  },
-  personaButtonHovered: {
-    borderColor: theme.colors.controlBorder,
-  },
-  personaSwatch: {
-    width: 18,
-    height: 18,
-    borderRadius: theme.radius.pill,
-    borderWidth: theme.layout.hairlineWidth,
-    borderColor: theme.colors.controlBorder,
   },
   spinner: {
     borderRadius: theme.radius.md,

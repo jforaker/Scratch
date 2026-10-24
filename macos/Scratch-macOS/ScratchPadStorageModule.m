@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #import <React/RCTBridgeModule.h>
+#import "Scratch-Swift.h"
 
 @interface ScratchPadStorageModule : NSObject <RCTBridgeModule>
 @end
@@ -17,6 +18,17 @@ RCT_EXPORT_MODULE(ScratchPadStorage)
 - (dispatch_queue_t)methodQueue
 {
   return dispatch_queue_create("com.scratchstudios.scratch.storage", DISPATCH_QUEUE_SERIAL);
+}
+
+#pragma mark - Theme
+
+// The Theme setting ("system", "paper", "night") applied to the whole app, so native
+// views resolve the same Paper or Night values as the React Native views.
+RCT_EXPORT_METHOD(setTheme:(NSString *)theme)
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [SSTokens applyTheme:theme];
+  });
 }
 
 #pragma mark - Paths
