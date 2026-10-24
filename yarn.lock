@@ -2550,12 +2550,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scratch-studios/design@github:jforaker/scratch-studios-design#v1.4.0":
-  version: 1.0.0
-  resolution: "@scratch-studios/design@https://github.com/jforaker/scratch-studios-design.git#commit=273ed188204feca532899c5e3cf1ec5fecb5b01f"
+"@scratch-studios/design@github:jforaker/scratch-studios-design#v1.6.1":
+  version: 1.6.0
+  resolution: "@scratch-studios/design@https://github.com/jforaker/scratch-studios-design.git#commit=012fa7ae7c05ab04778bed9d2d7da50c9da86412"
   peerDependencies:
     react-native: "*"
-  checksum: 10c0/4eb4b7b7a80a0b6cf1ebd4a0d4accb117feeca04fd7c2c2f370a554d3ada4b080f7abca9bf7c141fde457a597aa8cacdbc938fe5ffe1aa8efc2e6b0cec3ef428
+  checksum: 10c0/7b01ec57d780c34f06c76873a79731a8eff0752d6f79a7b5c5e695c04cc9eadd3a8cc9951f2145233d7a2fe7d05bc0d846fa03e315ae533dce113e94716f21f8
   languageName: node
   linkType: hard
 
@@ -3036,7 +3036,7 @@ __metadata:
     "@react-native/metro-config": "npm:0.81.6"
     "@react-native/new-app-screen": "npm:0.81.6"
     "@react-native/typescript-config": "npm:0.81.6"
-    "@scratch-studios/design": "github:jforaker/scratch-studios-design#v1.4.0"
+    "@scratch-studios/design": "github:jforaker/scratch-studios-design#v1.6.1"
     "@types/jest": "npm:^29.5.13"
     "@types/react": "npm:^19.1.4"
     "@types/react-test-renderer": "npm:^19.1.0"
