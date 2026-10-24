@@ -1,4 +1,11 @@
-export const EDITOR_FONT_CHOICES = ['SF Mono', 'SF Pro', 'Quattro'] as const;
+export const EDITOR_FONT_CHOICES = [
+  'SF Mono',
+  'SF Pro',
+  'Quattro',
+  'Barlow',
+  'IBM Plex Mono',
+  'Cutive Mono',
+] as const;
 
 export type EditorFontChoice = (typeof EDITOR_FONT_CHOICES)[number];
 
@@ -11,6 +18,9 @@ export const EDITOR_FONT_FAMILIES: Record<
   'SF Mono': undefined,
   'SF Pro': 'system',
   Quattro: 'iAWriterQuattroS-Regular',
+  Barlow: 'Barlow-Regular',
+  'IBM Plex Mono': 'IBMPlexMono-Regular',
+  'Cutive Mono': 'CutiveMono-Regular',
 };
 
 export const EDITOR_FONT_SIZES = [12, 13, 14, 15, 16, 17, 18] as const;
@@ -38,6 +48,9 @@ const EDITOR_FONT_PREVIEW_FAMILIES = {
   'SF Mono': 'Menlo',
   'SF Pro': 'System',
   Quattro: 'iAWriterQuattroS-Regular',
+  Barlow: 'Barlow-Regular',
+  'IBM Plex Mono': 'IBMPlexMono-Regular',
+  'Cutive Mono': 'CutiveMono-Regular',
 } as const satisfies Record<EditorFontChoice, string>;
 
 export type EditorFontPreviewFamily =

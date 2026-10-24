@@ -148,6 +148,6 @@ This repo is pinned to `8084` specifically to avoid that. Always run scripts fro
 
 ## Development Notes
 
-- Theme bootstrap is in `src/unistyles.ts`.
+- Theme bootstrap is in `src/styles/unistyles.ts`.
 - Runtime theme preference sync is handled in `src/screens/ScratchPad.tsx`.
 - Note persistence and preferences are in `src/services/storage.ts`.

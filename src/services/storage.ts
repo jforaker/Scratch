@@ -6,19 +6,13 @@ import {
   isEditorFontSize,
   type EditorFontChoice,
   type EditorFontSize,
-} from '../constants/appearance';
+} from '../styles/appearance';
 import {
-  DEFAULT_THEME_PERSONA,
   DEFAULT_THEME_SCHEME,
-  getThemePreferenceFromLegacyMode,
-  isThemeMode,
-  isThemePersona,
-  isThemeScheme,
-  type ThemeMode,
-  type ThemePersona,
-  type ThemePreference,
+  migrateLegacyMode,
+  migrateStoredScheme,
   type ThemeScheme,
-} from '../constants/theme';
+} from '../styles/theme';
 import type { Note } from '../types/Note';
 import {
   deleteNoteFile,
@@ -29,9 +23,8 @@ import {
   writeNoteFile,
 } from './noteFiles';
 
-const THEME_MODE_KEY = 'theme.mode';
+const THEME_MODE_KEY = 'theme.mode'; // legacy, read-only
 const THEME_SCHEME_KEY = 'theme.scheme';
-const THEME_PERSONA_KEY = 'theme.persona';
 const EDITOR_FONT_KEY = 'editor.font';
 const EDITOR_FONT_SIZE_KEY = 'editor.fontSize';
 
@@ -232,54 +225,21 @@ export async function clearNoteContent(id: string): Promise<void> {
 
 // --- UI preferences ---
 
-export async function loadThemePreference(): Promise<ThemePreference> {
-  const [storedScheme, storedPersona, storedMode] = await Promise.all([
+export async function loadThemeScheme(): Promise<ThemeScheme> {
+  const [storedScheme, storedMode] = await Promise.all([
     AsyncStorage.getItem(THEME_SCHEME_KEY),
-    AsyncStorage.getItem(THEME_PERSONA_KEY),
     AsyncStorage.getItem(THEME_MODE_KEY),
   ]);
 
-  const legacyPreference =
-    getThemePreferenceFromLegacyMode(storedMode) ??
-    (isThemeMode(storedMode)
-      ? {
-          scheme: storedMode.endsWith('Dark') ? 'dark' : 'light',
-          persona: storedMode.startsWith('warmPaper')
-            ? 'warmPaper'
-            : storedMode.startsWith('terminalMinimal')
-              ? 'terminalMinimal'
-              : 'refined',
-        }
-      : null);
-
-  return {
-    scheme: isThemeScheme(storedScheme)
-      ? storedScheme
-      : (legacyPreference?.scheme ?? DEFAULT_THEME_SCHEME),
-    persona: isThemePersona(storedPersona)
-      ? storedPersona
-      : (legacyPreference?.persona ?? DEFAULT_THEME_PERSONA),
-  };
+  return (
+    migrateStoredScheme(storedScheme) ??
+    migrateLegacyMode(storedMode) ??
+    DEFAULT_THEME_SCHEME
+  );
 }
 
 export async function saveThemeScheme(scheme: ThemeScheme): Promise<void> {
   await AsyncStorage.setItem(THEME_SCHEME_KEY, scheme);
-}
-
-export async function saveThemePersona(persona: ThemePersona): Promise<void> {
-  await AsyncStorage.setItem(THEME_PERSONA_KEY, persona);
-}
-
-export async function loadThemeMode(): Promise<ThemeMode | null> {
-  const raw = await AsyncStorage.getItem(THEME_MODE_KEY);
-
-  if (isThemeMode(raw)) return raw;
-
-  return null;
-}
-
-export async function saveThemeMode(mode: ThemeMode): Promise<void> {
-  await AsyncStorage.setItem(THEME_MODE_KEY, mode);
 }
 
 export async function loadEditorFont(): Promise<EditorFontChoice> {

@@ -4,7 +4,7 @@ import {
   getEditorLineHeight,
   isEditorFontChoice,
   isEditorFontSize,
-} from '../src/constants/appearance';
+} from '../src/styles/appearance';
 
 describe('editor appearance', () => {
   it('accepts only the built-in font choices and sizes', () => {

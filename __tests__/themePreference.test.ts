@@ -1,26 +1,26 @@
 import {
-  getThemePreferenceFromLegacyMode,
-  resolveThemeMode,
-} from '../src/constants/theme';
+  migrateLegacyMode,
+  migrateStoredScheme,
+  nightTheme,
+  paperTheme,
+} from '../src/styles/theme';
+import { tokensFor } from '@scratch-studios/design';
 
 describe('theme preference', () => {
-  it('resolves a persona against the scheme and migrates legacy modes', () => {
-    expect(resolveThemeMode('system', 'terminalMinimal', 'dark')).toBe(
-      'terminalMinimalDark',
-    );
-    expect(resolveThemeMode('light', 'warmPaper', 'dark')).toBe(
-      'warmPaperLight',
-    );
-    expect(resolveThemeMode('system', 'refined', null)).toBe('refinedLight');
+  it('migrates stored light/dark and legacy persona modes onto Paper and Night', () => {
+    expect(migrateStoredScheme('light')).toBe('paper');
+    expect(migrateStoredScheme('dark')).toBe('night');
+    expect(migrateStoredScheme('system')).toBe('system');
+    expect(migrateStoredScheme('nope')).toBeNull();
+    expect(migrateLegacyMode('warmPaperDark')).toBe('night');
+    expect(migrateLegacyMode('warmPaper')).toBe('paper');
+    expect(migrateLegacyMode(null)).toBeNull();
+  });
 
-    expect(getThemePreferenceFromLegacyMode('warmPaper')).toEqual({
-      scheme: 'light',
-      persona: 'warmPaper',
-    });
-    expect(getThemePreferenceFromLegacyMode('terminalMinimal')).toEqual({
-      scheme: 'dark',
-      persona: 'terminalMinimal',
-    });
-    expect(getThemePreferenceFromLegacyMode('nope')).toBeNull();
+  it('builds both themes from the design tokens', () => {
+    expect(paperTheme.colors.accent).toBe(tokensFor('scratch', 'paper').accent);
+    expect(nightTheme.colors.windowBackground).toBe(
+      tokensFor('scratch', 'night').ground,
+    );
   });
 });

@@ -33,22 +33,6 @@ public final class NativeMarkdownPreviewView: NSView {
     didSet { updateRootView() }
   }
 
-  public var textColor: String? {
-    didSet { updateRootView() }
-  }
-
-  public var linkColor: String? {
-    didSet { updateRootView() }
-  }
-
-  public var codeBackgroundColor: String? {
-    didSet { updateRootView() }
-  }
-
-  public var codeBorderColor: String? {
-    didSet { updateRootView() }
-  }
-
   private var hostingView: NSHostingView<MarkdownPreviewContent>?
 
   public override init(frame frameRect: NSRect) {
@@ -90,11 +74,7 @@ public final class NativeMarkdownPreviewView: NSView {
       textInsetHorizontal: textInsetHorizontal,
       textInsetVertical: textInsetVertical,
       contentMaxWidth: contentMaxWidth,
-      darkMode: darkMode,
-      textColor: textColor,
-      linkColor: linkColor,
-      codeBackgroundColor: codeBackgroundColor,
-      codeBorderColor: codeBorderColor
+      darkMode: darkMode
     )
   }
 }
@@ -107,10 +87,6 @@ private struct MarkdownPreviewContent: View {
   let textInsetVertical: CGFloat
   let contentMaxWidth: CGFloat
   let darkMode: Bool
-  let textColor: String?
-  let linkColor: String?
-  let codeBackgroundColor: String?
-  let codeBorderColor: String?
 
   var body: some View {
     GeometryReader { geometry in
@@ -145,6 +121,7 @@ private struct MarkdownPreviewContent: View {
 
     return Theme.gitHub
       .text {
+        FontFamily(.custom(ScratchFonts.grotesk[400]!))
         ForegroundColor(themeTextColor)
         BackgroundColor(.clear)
         FontSize(fontSize)
@@ -153,7 +130,7 @@ private struct MarkdownPreviewContent: View {
         ForegroundColor(themeLinkColor)
       }
       .code {
-        FontFamilyVariant(.monospaced)
+        FontFamily(.custom(ScratchFonts.mono[400]!))
         FontSize(.em(0.85))
         ForegroundColor(themeTextColor)
         BackgroundColor(themeInlineCodeBackgroundColor)
@@ -177,24 +154,21 @@ private struct MarkdownPreviewContent: View {
       }
   }
 
-  private var themeTextColor: Color {
-    Color(hexString: textColor, fallback: .githubText)
-  }
+  // Design tokens (dynamic: Paper or Night from the app appearance).
+  private var themeTextColor: Color { ScratchTokens.ink.color }
 
-  private var themeLinkColor: Color {
-    Color(hexString: linkColor, fallback: .githubLink)
-  }
+  private var themeLinkColor: Color { ScratchTokens.accent.color }
 
   private var themeInlineCodeBackgroundColor: Color {
     themeCodeBackgroundColor.opacity(darkMode ? 0.82 : 0.74)
   }
 
   private var themeCodeBackgroundColor: Color {
-    Color(hexString: codeBackgroundColor, fallback: .githubCodeBlockBackground)
+    ScratchTokens.track.color
   }
 
   private var themeCodeBorderColor: Color {
-    Color(hexString: codeBorderColor, fallback: .githubCodeBlockBorder)
+    ScratchTokens.rule.color
   }
 }
 
@@ -213,7 +187,7 @@ private struct CodeBlockView: View {
     ZStack(alignment: .topTrailing) {
       ScrollView(.horizontal) {
         Text(content)
-          .font(.system(size: fontSize * 0.85, design: .monospaced))
+          .font(.custom(ScratchFonts.mono[400]!, fixedSize: fontSize * 0.85))
           .foregroundColor(textColor)
           .lineSpacing(max(2, (lineHeight - fontSize) * 0.72))
           .textSelection(.enabled)
@@ -225,7 +199,7 @@ private struct CodeBlockView: View {
 
       Button(action: copyContent) {
         Label(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc")
-          .font(.system(size: 12, weight: .semibold))
+          .font(ScratchType.label.font)
           .foregroundColor(textColor)
           .padding(.horizontal, 8)
           .padding(.vertical, 5)
@@ -256,66 +230,4 @@ private struct CodeBlockView: View {
       didCopy = false
     }
   }
-}
-
-private extension Color {
-  init(hexString: String?, fallback: Color) {
-    guard var hex = hexString?.trimmingCharacters(in: .whitespacesAndNewlines), !hex.isEmpty else {
-      self = fallback
-      return
-    }
-
-    if hex.hasPrefix("#") {
-      hex.removeFirst()
-    }
-
-    guard hex.count == 6 || hex.count == 8, let value = UInt64(hex, radix: 16) else {
-      self = fallback
-      return
-    }
-
-    let red: Double
-    let green: Double
-    let blue: Double
-    let opacity: Double
-
-    if hex.count == 8 {
-      red = Double((value >> 24) & 0xFF) / 255.0
-      green = Double((value >> 16) & 0xFF) / 255.0
-      blue = Double((value >> 8) & 0xFF) / 255.0
-      opacity = Double(value & 0xFF) / 255.0
-    } else {
-      red = Double((value >> 16) & 0xFF) / 255.0
-      green = Double((value >> 8) & 0xFF) / 255.0
-      blue = Double(value & 0xFF) / 255.0
-      opacity = 1.0
-    }
-
-    self = Color(red: red, green: green, blue: blue, opacity: opacity)
-  }
-
-  static let githubText = Color(
-    light: Color(rgba: 0x2429_2fff),
-    dark: Color(rgba: 0xe6ed_f3ff)
-  )
-
-  static let githubLink = Color(
-    light: Color(rgba: 0x0969_daff),
-    dark: Color(rgba: 0x58a6_ffff)
-  )
-
-  static let githubInlineCodeBackground = Color(
-    light: Color(rgba: 0x818b_981f),
-    dark: Color(rgba: 0x6e76_861f)
-  )
-
-  static let githubCodeBlockBackground = Color(
-    light: Color(rgba: 0xf6f8_faff),
-    dark: Color(rgba: 0x161b_22ff)
-  )
-
-  static let githubCodeBlockBorder = Color(
-    light: Color(rgba: 0xd0d7_deff),
-    dark: Color(rgba: 0x3036_3dff)
-  )
 }
