@@ -2397,6 +2397,34 @@ PODS:
     - React-perflogger (= 0.81.3)
     - React-utils (= 0.81.3)
     - SocketRocket
+  - RNCClipboard (1.16.3):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
   - RNReanimated (3.19.5):
     - boost
     - DoubleConversion
@@ -2681,6 +2709,7 @@ DEPENDENCIES:
   - ReactAppDependencyProvider (from `build/generated/ios`)
   - ReactCodegen (from `build/generated/ios`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native-macos/ReactCommon`)
+  - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - SocketRocket (~> 0.7.1)
@@ -2838,6 +2867,8 @@ EXTERNAL SOURCES:
     :path: build/generated/ios
   ReactCommon:
     :path: "../node_modules/react-native-macos/ReactCommon"
+  RNCClipboard:
+    :path: "../node_modules/@react-native-clipboard/clipboard"
   RNReanimated:
     :path: "../node_modules/react-native-reanimated"
   RNSVG:
@@ -2919,11 +2950,12 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: b6a1a97da80d35d5dc40ddff13e4fd339f45fda8
   ReactCodegen: d4b694ee20f231bfdc33d2100404627567eea837
   ReactCommon: a000cde6dc01b1d46892ce679d378ca13e723850
+  RNCClipboard: 4b58c780f63676367640f23c8e114e9bd0cf86ac
   RNReanimated: 9af1b9f7d221d1cc2f99d935bab08419cae7c1ce
   RNSVG: 4dd2d79b3cb224bcb3ae666a2adda2ede9d3772f
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: a12947ee35fb381e3be96cbf365b554402b0dfd6
 
-PODFILE CHECKSUM: 39ad2e860197a3bf0516983dc3fe64e4714f7e82
+PODFILE CHECKSUM: 5e50b2b75add684c06dbe55c3166db44e5f7caf4
 
 COCOAPODS: 1.16.2
