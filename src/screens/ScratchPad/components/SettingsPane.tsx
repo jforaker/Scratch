@@ -14,7 +14,9 @@ import {
 } from '../../../styles/appearance';
 import {
   THEME_SCHEME_OPTIONS,
+  THEME_PERSONALITY_OPTIONS,
   type ThemeScheme,
+  type ThemePersonality,
 } from '../../../styles/theme';
 import { revealNotesInFinder } from '../../../services/noteFiles';
 import type { MainPaneCopy } from '../routes';
@@ -26,18 +28,22 @@ const FONT_PREVIEW_PARAGRAPH =
 export function SettingsPane({
   copy,
   themeScheme,
+  themePersonality,
   editorFont,
   editorFontSize,
   onChangeThemeScheme,
+  onChangeThemePersonality,
   onChangeEditorFont,
   onChangeEditorFontSize,
   onReturnToScratch,
 }: {
   copy: MainPaneCopy;
   themeScheme: ThemeScheme;
+  themePersonality: ThemePersonality;
   editorFont: EditorFontChoice;
   editorFontSize: EditorFontSize;
   onChangeThemeScheme: (value: ThemeScheme) => void;
+  onChangeThemePersonality: (value: ThemePersonality) => void;
   onChangeEditorFont: (value: EditorFontChoice) => void;
   onChangeEditorFontSize: (value: EditorFontSize) => void;
   onReturnToScratch: () => void;
@@ -54,8 +60,8 @@ export function SettingsPane({
 
   return (
     <MainPaneDocument copy={copy} onReturnToScratch={onReturnToScratch}>
-      <SettingsSection title="Appearance">
-        <SettingsRow label="Theme">
+      <SettingsSection title="Personality">
+        <SettingsRow label="Color Scheme">
           <SettingsSegmentedControl
             value={themeScheme}
             options={THEME_SCHEME_OPTIONS.map((option) => ({
@@ -66,6 +72,15 @@ export function SettingsPane({
           />
         </SettingsRow>
 
+        <SettingsRow label="Theme" isLast>
+          <ThemePicker
+            value={themePersonality}
+            onChange={onChangeThemePersonality}
+          />
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection title="Appearance">
         <SettingsRow label="Editor text size">
           <InputSpinner
             min={EDITOR_FONT_SIZES[0]}
@@ -156,6 +171,67 @@ export function SettingsPane({
       </SettingsSection>
     </MainPaneDocument>
   );
+}
+
+function ThemePicker({
+  value,
+  onChange,
+}: {
+  value: ThemePersonality;
+  onChange: (value: ThemePersonality) => void;
+}) {
+  const { styles } = useStyles(stylesheet);
+
+  return (
+    <View style={styles.themePicker}>
+      {THEME_PERSONALITY_OPTIONS.map((option) => {
+        const isActive = option.personality === value;
+
+        return (
+          <Hoverable
+            key={option.personality}
+            accessibilityRole="button"
+            accessibilityLabel={`${option.label} theme`}
+            onPress={() => onChange(option.personality)}
+            activeOpacity={0.74}
+            style={[styles.themeOption, isActive && styles.themeOptionActive]}
+            hoveredStyle={!isActive && styles.themeOptionHovered}
+          >
+            <View
+              style={[
+                styles.themeSwatch,
+                { backgroundColor: themeColor(option.personality) },
+              ]}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.themeOptionText,
+                isActive && styles.themeOptionTextActive,
+              ]}
+            >
+              {option.label}
+            </Text>
+          </Hoverable>
+        );
+      })}
+    </View>
+  );
+}
+
+function themeColor(personality: ThemePersonality) {
+  switch (personality) {
+    case 'survey':
+      return '#334A94';
+    case 'scratch':
+      return '#2F5872';
+    case 'break':
+      return '#4C6A55';
+    case 'trace':
+      return '#5C6B24';
+    case 'gauge':
+      return '#4A5866';
+  }
 }
 
 function SettingsSection({
@@ -331,6 +407,44 @@ const stylesheet = createStyleSheet((theme) => ({
   rowControl: {
     minWidth: 168,
     alignItems: 'flex-end',
+  },
+  themePicker: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: theme.spacing.sm,
+  },
+  themeOption: {
+    height: 28,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: theme.spacing.sm,
+    borderRadius: theme.radius.md,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.controlBorder,
+    backgroundColor: theme.colors.controlBackground,
+  },
+  themeOptionActive: {
+    backgroundColor: theme.colors.controlBackgroundActive,
+    borderColor: theme.colors.accent,
+  },
+  themeOptionHovered: {
+    backgroundColor: theme.colors.controlBackgroundActive,
+  },
+  themeSwatch: {
+    width: 10,
+    height: 10,
+    borderRadius: theme.radius.pill,
+  },
+  themeOptionText: {
+    color: theme.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  themeOptionTextActive: {
+    color: theme.colors.textPrimary,
+    fontWeight: '700',
   },
   fontPreviewText: {
     color: theme.colors.textPrimary,

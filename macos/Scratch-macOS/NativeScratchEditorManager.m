@@ -25,6 +25,7 @@ RCT_EXPORT_VIEW_PROPERTY(contentMaxWidth, CGFloat)
 RCT_EXPORT_VIEW_PROPERTY(editable, BOOL)
 RCT_EXPORT_VIEW_PROPERTY(spellChecking, BOOL)
 RCT_EXPORT_VIEW_PROPERTY(darkMode, BOOL)
+RCT_EXPORT_VIEW_PROPERTY(themePersonality, NSString)
 RCT_EXPORT_VIEW_PROPERTY(onChange, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onSpellCheckingChange, RCTBubblingEventBlock)
 

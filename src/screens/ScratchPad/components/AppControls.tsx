@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { Hoverable } from './Hoverable';
 import Animated, {
   Easing,
@@ -29,14 +30,16 @@ export function ToolbarIconButton({
   flipX?: boolean;
 }) {
   const { styles } = useStyles(stylesheet);
-  const flipProgress = useSharedValue(flipX ? 1 : 0);
+  const isSidebarToggle = icon === 'sidebar-open' || icon === 'sidebar-close';
+  const resolvedFlipX = isSidebarToggle ? false : flipX;
+  const flipProgress = useSharedValue(resolvedFlipX ? 1 : 0);
 
   useEffect(() => {
-    flipProgress.value = withTiming(flipX ? 1 : 0, {
+    flipProgress.value = withTiming(resolvedFlipX ? 1 : 0, {
       duration: 220,
       easing: Easing.out(Easing.cubic),
     });
-  }, [flipProgress, flipX]);
+  }, [flipProgress, resolvedFlipX]);
 
   const animatedIconStyle = useAnimatedStyle(() => ({
     transform: [
@@ -60,7 +63,12 @@ export function ToolbarIconButton({
       accessibilityState={{ disabled }}
     >
       <Animated.View style={animatedIconStyle}>
-        <AppIcon name={icon} disabled={disabled} />
+        <AppIcon
+          name={icon}
+          disabled={disabled}
+          active={active}
+          sidebarCollapsed={icon === 'sidebar-open'}
+        />
       </Animated.View>
     </Hoverable>
   );
@@ -116,18 +124,32 @@ export function AppIcon({
   name,
   disabled = false,
   destructive = false,
+  active = false,
+  sidebarCollapsed = false,
 }: {
   name: IconName;
   disabled?: boolean;
   destructive?: boolean;
+  active?: boolean;
+  sidebarCollapsed?: boolean;
 }) {
   const { styles } = useStyles(stylesheet);
   const icon = getIonicon(name);
-  const color = destructive
-    ? styles.iconDanger.color
-    : disabled
-      ? styles.iconDisabled.color
-      : styles.iconDefault.color;
+  const isSidebarToggle = name === 'sidebar-open' || name === 'sidebar-close';
+  const color =
+    isSidebarToggle && !sidebarCollapsed
+      ? styles.iconSidebarOpen.color
+      : destructive
+        ? styles.iconDanger.color
+        : disabled
+          ? styles.iconDisabled.color
+          : active
+            ? styles.iconAccent.color
+            : styles.iconDefault.color;
+
+  if (isSidebarToggle) {
+    return <SidebarToggleIcon collapsed={sidebarCollapsed} color={color} />;
+  }
 
   return (
     <Ionicons
@@ -136,6 +158,68 @@ export function AppIcon({
       color={color}
       style={styles.appIcon}
     />
+  );
+}
+
+function SidebarToggleIcon({
+  collapsed,
+  color,
+}: {
+  collapsed: boolean;
+  color: string;
+}) {
+  const { styles } = useStyles(stylesheet);
+  const progress = useSharedValue(collapsed ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(collapsed ? 1 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [collapsed, progress]);
+
+  const closeChevronStyle = useAnimatedStyle(() => ({
+    opacity: 1 - progress.value,
+    transform: [
+      { translateX: progress.value * -2 },
+      { scale: 1 - progress.value * 0.12 },
+    ],
+  }));
+  return (
+    <View style={styles.sidebarToggleIcon}>
+      <Svg width={18} height={18} viewBox="0 0 18 18">
+        <Rect
+          x={2.25}
+          y={3}
+          width={13.5}
+          height={12}
+          rx={1.5}
+          fill="none"
+          stroke={color}
+          strokeWidth={1.25}
+        />
+        <Line
+          x1={7}
+          y1={3.75}
+          x2={7}
+          y2={14.25}
+          stroke={color}
+          strokeWidth={1.25}
+        />
+      </Svg>
+      <Animated.View style={[styles.sidebarChevron, closeChevronStyle]}>
+        <Svg width={18} height={18} viewBox="0 0 18 18">
+          <Path
+            d="M11 6.5 8.5 9l2.5 2.5"
+            fill="none"
+            stroke={color}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.25}
+          />
+        </Svg>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -188,7 +272,9 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: 'transparent',
   },
   toolbarIconButtonActive: {
-    backgroundColor: theme.colors.controlBackgroundActive,
+    backgroundColor: theme.colors.selectionBackground,
+    borderWidth: theme.layout.hairlineWidth,
+    borderColor: theme.colors.accent,
   },
   toolbarIconButtonHovered: {
     backgroundColor: theme.colors.controlBackground,
@@ -200,8 +286,23 @@ const stylesheet = createStyleSheet((theme) => ({
     width: 22,
     textAlign: 'center',
   },
+  sidebarToggleIcon: {
+    width: 18,
+    height: 18,
+  },
+  sidebarChevron: {
+    position: 'absolute',
+    width: 18,
+    height: 18,
+  },
   iconDefault: {
     color: theme.colors.textSecondary,
+  },
+  iconAccent: {
+    color: theme.colors.accent,
+  },
+  iconSidebarOpen: {
+    color: theme.colors.textPrimary,
   },
   iconDisabled: {
     color: theme.colors.textTertiary,

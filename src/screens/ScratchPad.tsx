@@ -286,9 +286,11 @@ export default function ScratchPad() {
           <SettingsPane
             copy={route.copy}
             themeScheme={scratchTheme.themeScheme}
+            themePersonality={scratchTheme.themePersonality}
             editorFont={scratchTheme.editorFont}
             editorFontSize={scratchTheme.editorFontSize}
             onChangeThemeScheme={scratchTheme.changeThemeScheme}
+            onChangeThemePersonality={scratchTheme.changeThemePersonality}
             onChangeEditorFont={scratchTheme.changeEditorFont}
             onChangeEditorFontSize={scratchTheme.changeEditorFontSize}
             onReturnToScratch={showScratchPane}
@@ -320,6 +322,7 @@ export default function ScratchPad() {
             selectedNote={scratchNotes.selectedNote}
             viewMode={viewMode}
             themeMode={scratchTheme.themeMode}
+            themePersonality={scratchTheme.themePersonality}
             editorFont={scratchTheme.editorFont}
             editorFontSize={scratchTheme.editorFontSize}
             editorResetKey={scratchNotes.editorResetKey}

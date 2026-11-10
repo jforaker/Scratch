@@ -242,7 +242,14 @@ function DestinationRow({
       >
         {group.title}
       </Text>
-      <Text style={styles.destinationCount}>{group.count}</Text>
+      <Text
+        style={[
+          styles.destinationCount,
+          isActive && styles.destinationCountSelected,
+        ]}
+      >
+        {group.count}
+      </Text>
     </Hoverable>
   );
 }
@@ -274,7 +281,10 @@ const SidebarNoteRow = React.memo(function SidebarNoteRow({
       style={[styles.noteRow, isSelected && styles.noteRowSelected]}
       hoveredStyle={!isSelected && styles.noteRowHovered}
     >
-      <Text style={styles.noteTime} numberOfLines={1}>
+      <Text
+        style={[styles.noteTime, isSelected && styles.noteTimeSelected]}
+        numberOfLines={1}
+      >
         {dateLabel}
       </Text>
       <Text
@@ -434,6 +444,10 @@ const stylesheet = createStyleSheet((theme) => ({
     lineHeight: 17,
     fontVariant: ['tabular-nums'],
   },
+  noteTimeSelected: {
+    color: theme.colors.accent,
+    fontWeight: '600',
+  },
   noteTitle: {
     flex: 1,
     color: theme.colors.textPrimary,
@@ -441,6 +455,7 @@ const stylesheet = createStyleSheet((theme) => ({
     lineHeight: 17,
   },
   noteTitleSelected: {
+    color: theme.colors.accent,
     fontWeight: '600',
   },
   destinationTitle: {
@@ -453,6 +468,10 @@ const stylesheet = createStyleSheet((theme) => ({
     color: theme.colors.textTertiary,
     fontSize: theme.typography.captionFontSize,
     fontVariant: ['tabular-nums'],
+  },
+  destinationCountSelected: {
+    color: theme.colors.accent,
+    fontWeight: '600',
   },
   showAllRow: {
     height: theme.layout.noteRowHeight,

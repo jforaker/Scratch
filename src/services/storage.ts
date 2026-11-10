@@ -9,9 +9,12 @@ import {
 } from '../styles/appearance';
 import {
   DEFAULT_THEME_SCHEME,
+  DEFAULT_THEME_PERSONALITY,
+  isThemePersonality,
   migrateLegacyMode,
   migrateStoredScheme,
   type ThemeScheme,
+  type ThemePersonality,
 } from '../styles/theme';
 import type { Note } from '../types/Note';
 import {
@@ -25,6 +28,7 @@ import {
 
 const THEME_MODE_KEY = 'theme.mode'; // legacy, read-only
 const THEME_SCHEME_KEY = 'theme.scheme';
+const THEME_PERSONALITY_KEY = 'theme.personality';
 const EDITOR_FONT_KEY = 'editor.font';
 const EDITOR_FONT_SIZE_KEY = 'editor.fontSize';
 
@@ -240,6 +244,17 @@ export async function loadThemeScheme(): Promise<ThemeScheme> {
 
 export async function saveThemeScheme(scheme: ThemeScheme): Promise<void> {
   await AsyncStorage.setItem(THEME_SCHEME_KEY, scheme);
+}
+
+export async function loadThemePersonality(): Promise<ThemePersonality> {
+  const value = await AsyncStorage.getItem(THEME_PERSONALITY_KEY);
+  return isThemePersonality(value) ? value : DEFAULT_THEME_PERSONALITY;
+}
+
+export async function saveThemePersonality(
+  personality: ThemePersonality,
+): Promise<void> {
+  await AsyncStorage.setItem(THEME_PERSONALITY_KEY, personality);
 }
 
 export async function loadEditorFont(): Promise<EditorFontChoice> {

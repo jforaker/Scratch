@@ -10,20 +10,27 @@ import {
 } from '../../../styles/appearance';
 import {
   DEFAULT_THEME_SCHEME,
+  DEFAULT_THEME_PERSONALITY,
+  appThemeName,
   type ThemeScheme,
+  type ThemePersonality,
 } from '../../../styles/theme';
 import {
   loadEditorFont,
   loadEditorFontSize,
   loadThemeScheme,
+  loadThemePersonality,
   saveEditorFont,
   saveEditorFontSize,
   saveThemeScheme,
+  saveThemePersonality,
 } from '../../../services/storage';
 
 export function useScratchTheme() {
   const [themeScheme, setThemeScheme] =
     useState<ThemeScheme>(DEFAULT_THEME_SCHEME);
+  const [themePersonality, setThemePersonality] =
+    useState<ThemePersonality>(DEFAULT_THEME_PERSONALITY);
   // One resolver for the whole app: follows the system unless Paper or Night is forced.
   const { themeName: themeMode } = useTokens(
     'scratch',
@@ -39,9 +46,10 @@ export function useScratchTheme() {
     let isMounted = true;
 
     const loadAppearance = async () => {
-      const [savedTheme, savedEditorFont, savedEditorFontSize] =
+      const [savedTheme, savedThemePersonality, savedEditorFont, savedEditorFontSize] =
         await Promise.all([
           loadThemeScheme(),
+          loadThemePersonality(),
           loadEditorFont(),
           loadEditorFontSize(),
         ]);
@@ -51,6 +59,7 @@ export function useScratchTheme() {
       }
 
       setThemeScheme(savedTheme);
+      setThemePersonality(savedThemePersonality);
       setEditorFont(savedEditorFont);
       setEditorFontSize(savedEditorFontSize);
     };
@@ -64,9 +73,9 @@ export function useScratchTheme() {
 
   // The single switch: the same choice drives the RN theme and the native views.
   useEffect(() => {
-    UnistylesRuntime.setTheme(themeMode);
+    UnistylesRuntime.setTheme(appThemeName(themeMode, themePersonality));
     NativeModules.ScratchPadStorage?.setTheme?.(themeScheme);
-  }, [themeMode, themeScheme]);
+  }, [themeMode, themePersonality, themeScheme]);
 
   const changeThemeScheme = useCallback(
     (nextScheme: ThemeScheme) => {
@@ -78,6 +87,18 @@ export function useScratchTheme() {
       saveThemeScheme(nextScheme);
     },
     [themeScheme],
+  );
+
+  const changeThemePersonality = useCallback(
+    (nextPersonality: ThemePersonality) => {
+      if (nextPersonality === themePersonality) {
+        return;
+      }
+
+      setThemePersonality(nextPersonality);
+      saveThemePersonality(nextPersonality);
+    },
+    [themePersonality],
   );
 
   const changeEditorFont = useCallback(
@@ -106,10 +127,12 @@ export function useScratchTheme() {
 
   return {
     themeScheme,
+    themePersonality,
     themeMode,
     editorFont,
     editorFontSize,
     changeThemeScheme,
+    changeThemePersonality,
     changeEditorFont,
     changeEditorFontSize,
   };

@@ -156,6 +156,7 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
     _editable = YES;
     _spellChecking = NO;
     _darkMode = NO;
+    _themePersonality = @"survey";
     [self setupScrollView];
     [self setupTextView];
   }
@@ -486,6 +487,16 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
   [self setNeedsDisplay:YES];
 }
 
+- (void)setThemePersonality:(NSString *)themePersonality
+{
+  NSString *nextPersonality = themePersonality ?: @"survey";
+  if ([nextPersonality isEqualToString:_themePersonality]) {
+    return;
+  }
+  _themePersonality = [nextPersonality copy];
+  [self applyTheme];
+}
+
 - (void)applyInteractionMode
 {
   _textView.editable = _editable;
@@ -498,7 +509,7 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 {
   // Design tokens: dynamic colors that resolve Paper or Night from the app appearance.
   NSColor *textColor = SSTokens.ink;
-  NSColor *insertionPointColor = SSTokens.scratchAccent;
+  NSColor *insertionPointColor = [self themeAccentColor];
 
   // Ensure both existing text and newly typed text follow the active theme.
   _textView.textColor = textColor;
@@ -536,12 +547,30 @@ static NSString *const ScratchPadDeleteNoteNotification = @"ScratchPadDeleteNote
 
 - (void)applySelectedTextAttributesWithTextColor:(NSColor *)textColor
 {
-  NSColor *selectionColor = SSTokens.scratchSelection;
+  NSColor *selectionColor = [self themeSelectionColor];
 
   _textView.selectedTextAttributes = @{
     NSBackgroundColorAttributeName: selectionColor,
     NSForegroundColorAttributeName: textColor,
   };
+}
+
+- (NSColor *)themeAccentColor
+{
+  if ([_themePersonality isEqualToString:@"scratch"]) return SSTokens.scratchAccent;
+  if ([_themePersonality isEqualToString:@"break"]) return SSTokens.nominal;
+  if ([_themePersonality isEqualToString:@"trace"]) return SSTokens.phosphor;
+  if ([_themePersonality isEqualToString:@"gauge"]) return SSTokens.gaugeAccent;
+  return SSTokens.survey;
+}
+
+- (NSColor *)themeSelectionColor
+{
+  if ([_themePersonality isEqualToString:@"scratch"]) return SSTokens.scratchSelection;
+  if ([_themePersonality isEqualToString:@"break"]) return SSTokens.nominalSelection;
+  if ([_themePersonality isEqualToString:@"trace"]) return SSTokens.phosphorSelection;
+  if ([_themePersonality isEqualToString:@"gauge"]) return SSTokens.gaugeSelection;
+  return SSTokens.surveyWash;
 }
 
 #pragma mark - Placeholder Drawing

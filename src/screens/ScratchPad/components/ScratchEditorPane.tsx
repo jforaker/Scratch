@@ -7,7 +7,11 @@ import {
   type EditorFontChoice,
   type EditorFontSize,
 } from '../../../styles/appearance';
-import { isDarkTheme, type ThemeMode } from '../../../styles/theme';
+import {
+  isDarkTheme,
+  type ThemeMode,
+  type ThemePersonality,
+} from '../../../styles/theme';
 import NativeScratchEditor, {
   type NativeScratchEditorHandle,
 } from '../../../components/NativeScratchEditor';
@@ -25,6 +29,7 @@ export function ScratchEditorPane({
   selectedNote,
   viewMode,
   themeMode,
+  themePersonality,
   editorFont,
   editorFontSize,
   editorResetKey,
@@ -36,6 +41,7 @@ export function ScratchEditorPane({
   selectedNote: Note | null;
   viewMode: ViewMode;
   themeMode: ThemeMode;
+  themePersonality: ThemePersonality;
   editorFont: EditorFontChoice;
   editorFontSize: EditorFontSize;
   editorResetKey: number;
@@ -113,6 +119,7 @@ export function ScratchEditorPane({
           textInsetVertical={theme.spacing.editorY}
           contentMaxWidth={theme.layout.editorReadableWidth}
           darkMode={isDarkMode}
+          themePersonality={themePersonality}
           spellChecking={spellChecking}
           onSpellCheckingChange={onSpellCheckingChange}
           style={styles.editor}

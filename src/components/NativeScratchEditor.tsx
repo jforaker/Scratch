@@ -27,6 +27,7 @@ interface NativeScratchEditorNativeProps {
   editable?: boolean;
   spellChecking?: boolean;
   darkMode?: boolean;
+  themePersonality?: string;
   onChange?: (event: NativeSyntheticEvent<{ text: string }>) => void;
   onSpellCheckingChange?: (
     event: NativeSyntheticEvent<{ enabled: boolean }>,
@@ -50,6 +51,7 @@ interface NativeScratchEditorProps {
   editable?: boolean;
   spellChecking?: boolean;
   darkMode?: boolean;
+  themePersonality?: string;
   onSpellCheckingChange?: (enabled: boolean) => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -75,6 +77,7 @@ const NativeScratchEditor = forwardRef<
     editable = true,
     spellChecking = false,
     darkMode = false,
+    themePersonality = 'survey',
     onSpellCheckingChange,
     style,
   },
@@ -124,6 +127,7 @@ const NativeScratchEditor = forwardRef<
       editable={editable}
       spellChecking={spellChecking}
       darkMode={darkMode}
+      themePersonality={themePersonality}
       onChange={handleChange}
       onSpellCheckingChange={handleSpellCheckingChange}
       style={style}

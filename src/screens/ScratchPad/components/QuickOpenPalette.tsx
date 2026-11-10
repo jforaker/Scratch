@@ -121,7 +121,12 @@ export function QuickOpenPalette({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close Quick Open"
-        onPress={onClose}
+        // macOS Pressables inside an absolute overlay do not always emit the
+        // completed press event. Dismissing on press-in matches the result-row
+        // workaround and makes clicks on the scrim reliable.
+        onPress={Platform.OS === 'macos' ? undefined : onClose}
+        onPressIn={Platform.OS === 'macos' ? onClose : undefined}
+        onAccessibilityTap={Platform.OS === 'macos' ? onClose : undefined}
         style={styles.backdrop}
       />
       <View accessibilityLabel="Quick Open" style={styles.panel}>
@@ -144,6 +149,11 @@ export function QuickOpenPalette({
               spellCheck={false}
               style={styles.input}
               onSubmitEditing={() => activate(selectedIndexRef.current)}
+              // Escape is delivered by the macOS TextInput bridge as a key
+              // press (rather than key-down), so handle it on that event too.
+              onKeyPress={(event) => {
+                if (event.nativeEvent.key === 'Escape') onClose();
+              }}
               {...({
                 keyDownEvents: [
                   { key: 'ArrowUp' },
@@ -223,7 +233,10 @@ function ResultRow({
         </View>
       ) : null}
       <View style={styles.rowText}>
-        <Text numberOfLines={1} style={styles.rowTitle}>
+        <Text
+          numberOfLines={1}
+          style={[styles.rowTitle, isSelected && styles.rowTitleSelected]}
+        >
           {result.title}
         </Text>
         {result.kind === 'scratch' && result.snippet.length > 0 ? (
@@ -362,6 +375,10 @@ const stylesheet = createStyleSheet((theme) => ({
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '500',
+  },
+  rowTitleSelected: {
+    color: theme.colors.accent,
+    fontWeight: '700',
   },
   rowSnippet: {
     color: theme.colors.textTertiary,
