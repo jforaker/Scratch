@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { createStyleSheet, useStyles } from 'react-native-unistyles';
 import type { ViewMode } from '../types';
@@ -51,9 +51,10 @@ export function ScratchToolbar({
   onOpenQuickOpen: () => void;
 }) {
   const { styles, theme } = useStyles(stylesheet);
+  const isMacOS = Platform.OS === 'macos';
 
   return (
-    <View style={styles.toolbar}>
+    <View style={[styles.toolbar, isMacOS && styles.toolbarMacOS]}>
       <View style={styles.toolbarLeft}>
         <ToolbarIconButton
           label={isSidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
@@ -151,6 +152,13 @@ const stylesheet = createStyleSheet((theme) => ({
     backgroundColor: theme.colors.toolbarBackground,
     paddingHorizontal: theme.spacing.xl,
     zIndex: 20,
+  },
+  // The native macOS window buttons remain real AppKit controls. Leave their
+  // leading portion of the unified title bar clear so toolbar actions do not
+  // sit underneath them.
+  toolbarMacOS: {
+    height: 52,
+    paddingLeft: 84,
   },
   toolbarLeft: {
     flex: 1.35,
