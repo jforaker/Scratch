@@ -1,5 +1,19 @@
 # Scratch
 
+The standalone Swift migration is underway on `jf/mac-spike`. Start the native
+macOS app with:
+
+```bash
+./scripts/start-native.sh
+```
+
+It runs without Node, Metro, or CocoaPods. This first slice covers creating,
+searching, editing, and saving notes, plus importing a copy of the existing store.
+See [the native app README](native/README.md) for data locations, validation,
+and the remaining migration steps.
+
+## Existing React Native app
+
 React Native + react-native-macos scratch pad app with:
 
 - Multiple notes (persisted individually)

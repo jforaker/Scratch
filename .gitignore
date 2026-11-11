@@ -93,5 +93,9 @@ yarn-error.log
 # macOS build artifacts
 macos/build/
 
+# Standalone native Swift package
+native/.build/
+native/.swiftpm/
+
 # Package lock (optional - remove if you want to pin)
 # package-lock.json

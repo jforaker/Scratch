@@ -7,6 +7,18 @@ on:
       - main
 
 jobs:
+  test-native:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test native storage and save lifecycle
+        run: swift test --package-path native
+
+      - name: Build native app bundle
+        run: ./scripts/start-native.sh --build-only
+
   test:
     runs-on: ubuntu-latest
     steps:
