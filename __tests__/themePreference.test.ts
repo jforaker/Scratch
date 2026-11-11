@@ -6,7 +6,7 @@ import {
   nightTheme,
   paperTheme,
 } from '../src/styles/theme';
-import { tokensFor } from '@scratch-studios/design';
+import { tokensFor } from 'small-currents-design';
 
 describe('theme preference', () => {
   it('migrates stored light/dark and legacy persona modes onto Paper and Night', () => {
