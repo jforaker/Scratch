@@ -2,7 +2,7 @@ import {
   tokensFor,
   type ThemeName,
   type as typeStyles,
-} from '@scratch-studios/design';
+} from 'small-currents-design';
 
 /** The Theme setting: System follows the OS; Paper and Night force one. */
 export type ThemeScheme = 'system' | 'paper' | 'night';

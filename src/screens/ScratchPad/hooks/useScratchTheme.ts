@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NativeModules } from 'react-native';
-import { useTokens } from '@scratch-studios/design';
+import { useTokens } from 'small-currents-design';
 import { UnistylesRuntime } from 'react-native-unistyles';
 import {
   DEFAULT_EDITOR_FONT,

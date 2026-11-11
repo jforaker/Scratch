@@ -2550,15 +2550,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scratch-studios/design@github:jforaker/scratch-studios-design#v1.6.1":
-  version: 1.6.0
-  resolution: "@scratch-studios/design@https://github.com/jforaker/scratch-studios-design.git#commit=012fa7ae7c05ab04778bed9d2d7da50c9da86412"
-  peerDependencies:
-    react-native: "*"
-  checksum: 10c0/7b01ec57d780c34f06c76873a79731a8eff0752d6f79a7b5c5e695c04cc9eadd3a8cc9951f2145233d7a2fe7d05bc0d846fa03e315ae533dce113e94716f21f8
-  languageName: node
-  linkType: hard
-
 "@sideway/address@npm:^4.1.5":
   version: 4.1.5
   resolution: "@sideway/address@npm:4.1.5"
@@ -3036,7 +3027,6 @@ __metadata:
     "@react-native/metro-config": "npm:0.81.6"
     "@react-native/new-app-screen": "npm:0.81.6"
     "@react-native/typescript-config": "npm:0.81.6"
-    "@scratch-studios/design": "github:jforaker/scratch-studios-design#v1.6.1"
     "@types/jest": "npm:^29.5.13"
     "@types/react": "npm:^19.1.4"
     "@types/react-test-renderer": "npm:^19.1.0"
@@ -3053,6 +3043,7 @@ __metadata:
     react-native-unistyles: "npm:2.43.0"
     react-native-vector-icons: "npm:^10.3.0"
     react-test-renderer: "npm:19.1.0"
+    small-currents-design: "github:jforaker/small-currents-design#v1.7.1"
     test-renderer: "npm:^1.3.1"
     typescript: "npm:^5.8.3"
     vite: "npm:^8.3.4"
@@ -8724,6 +8715,15 @@ __metadata:
     astral-regex: "npm:^1.0.0"
     is-fullwidth-code-point: "npm:^2.0.0"
   checksum: 10c0/c317b21ec9e3d3968f3d5b548cbfc2eae331f58a03f1352621020799cbe695b3611ee972726f8f32d4ca530065a5ec9c74c97fde711c1f41b4a1585876b2c191
+  languageName: node
+  linkType: hard
+
+"small-currents-design@github:jforaker/small-currents-design#v1.7.1":
+  version: 1.7.1
+  resolution: "small-currents-design@https://github.com/jforaker/small-currents-design.git#commit=df3b39bebd49ee22dc3eae14612e8b4d8da350d7"
+  peerDependencies:
+    react-native: "*"
+  checksum: 10c0/589c05cfd3589f6114f89e6af6dd4ea7c9b86103219d344e4503103321b2e93228c6327f0c97952d638eb65e950b2fb29d6555e3e2ff5f301cf27156c034339f
   languageName: node
   linkType: hard
 
