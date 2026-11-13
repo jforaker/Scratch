@@ -64,8 +64,31 @@ final class NoteStoreTests: XCTestCase {
         note.content = "Do not overwrite"
         try store.save(note)
         try makeSource(index: "{\"version\":1,\"notes\":[]}", notes: [:])
-        XCTAssertThrowsError(try store.importCopy(from: source))
+        _ = try store.importCopy(from: source)
         XCTAssertEqual(try store.load().notes, [note])
+    }
+
+    func testImportMergesWithNewNativeNoteAndCanBeRepeated() throws {
+        let store = NoteStore(directory: destination)
+        var local = try store.create()
+        local.content = "My new native note"
+        try store.save(local)
+        try makeSource(index: """
+        {"version":1,"notes":[{"id":"old1","createdAt":1,"updatedAt":2,"shelvedAt":3}]}
+        """, notes: ["old1": "My older note"])
+        _ = try store.importCopy(from: source)
+        let merged = try store.importCopy(from: source)
+        XCTAssertEqual(merged.notes.count, 2)
+        XCTAssertEqual(merged.notes.first { $0.id == local.id }, local)
+        try makeSource(index: """
+        {"version":1,"notes":[{"id":"\(local.id)","createdAt":1,"updatedAt":2}]}
+        """, notes: [local.id: "Conflicting old copy"])
+        let collision = try store.importCopy(from: source)
+        XCTAssertEqual(collision.notes.first { $0.id == local.id }, local)
+
+        XCTAssertEqual(merged.notes.first { $0.id == "old1" }?.content, "My older note")
+        XCTAssertEqual(merged.notes.first { $0.id == "old1" }?.metadata.shelvedAt, 3)
+        XCTAssertEqual(try String(contentsOf: source.appendingPathComponent("notes/old1.md"), encoding: .utf8), "My older note")
     }
 
     func testImportRejectsUnrelatedFolderWithoutCreatingDestination() throws {

@@ -6,10 +6,11 @@ struct ScratchApp: App {
     @Environment(\.openWindow) private var openWindow
     @NSApplicationDelegateAdaptor(ScratchAppDelegate.self) private var delegate
     @StateObject private var model = ScratchModel()
+    @StateObject private var preferences = EditorPreferences()
 
     var body: some Scene {
         Window("Scratch Native", id: "main") {
-            ContentView(model: model)
+            ContentView(model: model, preferences: preferences)
                 .frame(minWidth: 700, minHeight: 450)
                 .onAppear {
                     delegate.model = model
@@ -18,6 +19,32 @@ struct ScratchApp: App {
         }
         .defaultSize(width: 1050, height: 720)
         .commands {
+            CommandMenu("Navigate") {
+                Button("Quick Open…", action: model.toggleQuickOpen)
+                    .keyboardShortcut("k", modifiers: .command)
+                    .disabled(!model.isReady || model.isBusy)
+                Divider()
+                Button("Back", action: model.goBack)
+                    .keyboardShortcut("[", modifiers: .command)
+                    .disabled(!model.canGoBack)
+                Button("Forward", action: model.goForward)
+                    .keyboardShortcut("]", modifiers: .command)
+                    .disabled(!model.canGoForward)
+            }
+            CommandMenu("Editor") {
+                Button(model.isPreviewing ? "Edit Text" : "Markdown Preview", action: model.togglePreview)
+                    .keyboardShortcut("p", modifiers: [.command, .shift])
+                    .disabled(model.selectedNote == nil)
+                Divider()
+                EditorOptions(preferences: preferences)
+                Divider()
+                Button("Increase Text Size") { preferences.changeFontSize(by: 1) }
+                    .keyboardShortcut("+", modifiers: .command)
+                    .disabled(preferences.fontSize == 18)
+                Button("Decrease Text Size") { preferences.changeFontSize(by: -1) }
+                    .keyboardShortcut("-", modifiers: .command)
+                    .disabled(preferences.fontSize == 12)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("New Scratch", action: model.create)
                     .keyboardShortcut("n")

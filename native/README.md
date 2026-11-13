@@ -2,7 +2,8 @@
 
 The first Swift migration milestone is a standalone macOS app: SwiftUI for the
 window and sidebar, AppKit (`NSTextView`) for plain-text editing, and Foundation
-for storage. It has no JavaScript runtime or third-party package dependencies.
+for storage. Markdown preview reuses MarkdownUI 2.4.1 through Swift Package
+Manager. The app has no JavaScript runtime.
 Requires macOS 14+ and a Swift 5.10+ toolchain (Xcode 15.3+).
 
 From the repository root:
@@ -16,14 +17,38 @@ The script builds, packages, signs locally, and opens
 script to see a changed build. For Xcode development, open `native/Package.swift`
 and run the `ScratchNative` scheme.
 
-## Try the first milestone
+## Try the native app
 
 - On first launch, use **Import Existing Notes…** or **File → Import Copy of Existing Notes…**.
   Choose `~/Library/Application Support/ScratchPad`, the folder containing
-  `index.json` and `notes/`. Import before creating a native note; an existing
-  native store is never overwritten.
+  `index.json` and `notes/`. Import also works after creating native notes.
+  Existing local IDs are kept unchanged; repeated imports do not duplicate notes.
 - Use **⌘N** to create a note. Editing autosaves on a serial background queue;
   **⌘S** retries unsaved drafts. Native undo/redo works in the editor.
+- Use **⇧⌘P** or the eye/pencil toolbar button to switch between text and Markdown
+  preview. Preview supports headings, lists, tables, links, selectable text, and
+  fenced code blocks with copy buttons. Returning to text preserves undo,
+  selection, and the editor's scroll position for that note.
+- **Editor → Font / Text Size** (also in the toolbar's **Aa** menu) offers SF Pro,
+  SF Mono, Quattro, Barlow, IBM Plex Mono, and Cutive Mono at 12–18 pt. Font, size,
+  and the **Readable Width** preference persist across launches. **⌘+ / ⌘−**
+  adjust text size; readable width caps the text column at 804 points.
+- **⌥⌘;**, the spelling toolbar button, and **Editor → Check Spelling While Typing**
+  share the same native spelling state. Spelling starts off each launch;
+  automatic spelling correction is disabled.
+- The status bar shows word/character counts and save status.
+- **⌘K** or **Navigate → Quick Open…** opens the jump palette. It searches the
+  latest drafts across Scratches and Shelf, ranks title matches ahead of body
+  matches, and shows up to eight results. Trash stays out of the palette.
+  Use **↑ / ↓** (with wrapping), **Return**, or click a result to open it.
+  **Escape**, **⌘K** again, or a click outside dismisses it and returns editor focus.
+  The final row starts a note from the query (up to 240 Unicode scalars), or a
+  blank note when the query is empty.
+- **⌘[ / ⌘]**, the toolbar arrows, and **Navigate → Back / Forward** move through
+  the last 50 note/collection visits. Back first dismisses an open palette.
+  Opening a new destination after going back replaces the forward trail.
+  Navigation clears the sidebar filter so the destination is visible; history
+  lasts for the current app session and skips unavailable destinations.
 - Search note content from the toolbar. The sidebar separates Scratches, Shelf,
   and Trash so imported notes remain accessible. Trash is read-only in this slice.
 - Quit and reopen to verify edits persist. Quit waits for submitted saves; a
@@ -34,8 +59,9 @@ and run the `ScratchNative` scheme.
 
 The native spike uses `~/Library/Application Support/ScratchNativeSpike`.
 The React Native app continues using `~/Library/Application Support/ScratchPad`.
-Import copies the source directory and validates the copy before making it the
-native store. Edits in either app do not sync to the other.
+The first import copies and validates the source directory. Later imports merge
+additional IDs while preserving local notes and metadata; duplicate IDs keep the
+native version. Edits in either app do not sync to the other.
 
 Storage retains the existing version-1 JSON index, Markdown filenames, note IDs,
 millisecond timestamps, and Shelf/Trash metadata. Legacy `savedForLaterAt`
@@ -65,21 +91,21 @@ swift test --package-path native
 
 Tests cover copied imports, original-store isolation, legacy metadata, missing
 files/indexes, corrupt or unsupported indexes, unsafe paths, ordered rapid edits
-across notes, and retaining/retrying failed drafts before quit. The macOS CI job
+across notes, retaining/retrying failed drafts before quit, bundled fonts, native
+spelling callbacks, readable-width resizing, and typography changes that preserve
+Unicode text and selection, Quick Open ranking/creation, bounded navigation
+history, and focus requests that wait for window attachment. The macOS CI job
 runs these tests and builds the app bundle. The existing JavaScript test job
 continues to cover the current app.
 
 ## Next migration milestones
 
-1. Port the current editor's layout, typography, spelling controls, and shortcuts
-   into `ScratchEditor`. The initial editor is a small AppKit adapter rather than
-   a direct port of the React-dependent Objective-C view.
-2. Bring over the existing SwiftUI/MarkdownUI preview, then Quick Open (⌘K),
-   navigation history, and note grouping/ranking behavior from the TypeScript app.
-3. Add Shelf/Trash actions, settings, and themes. Preferences currently remain in
-   the React Native app's AsyncStorage; this spike uses system appearance and a
-   fixed editor font.
-4. Validate a release build, accessibility, and larger note libraries. Then decide
+1. Port date-based note grouping and add Shelf/Trash actions, including restore.
+2. Finish settings and themes. The native editor preferences use
+   UserDefaults and are independent of the React Native app's AsyncStorage.
+   Appearance currently follows the system; Paper/Night and color personalities
+   remain to be migrated.
+3. Validate a release build, accessibility, and larger note libraries. Then decide
    the final data cutover and bundle identity, and remove React Native, Metro,
    CocoaPods, and unused platform scaffolding once feature parity is sufficient.
 

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var model: ScratchModel
+    @ObservedObject var preferences: EditorPreferences
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,12 +63,36 @@ struct ContentView: View {
                             Text("Trash is read-only in this spike.")
                                 .font(.caption).foregroundStyle(.secondary).padding(8)
                         }
-                        ScratchEditor(text: note.content, editable: note.metadata.trashedAt == nil,
-                                      focusOnAppear: model.focusEditorID == note.id,
-                                      didFocus: { model.focusEditorID = nil }) { text in
-                            model.update(noteID: note.id, text: text)
+                        ZStack {
+                            ScratchEditor(text: note.content, editable: note.metadata.trashedAt == nil,
+                                          visible: !model.isPreviewing,
+                                          focusOnAppear: model.focusEditorID == note.id,
+                                          didFocus: {
+                                              if model.focusEditorID == note.id { model.focusEditorID = nil }
+                                          },
+                                          interactionEnabled: !model.isQuickOpenVisible, preferences: preferences) { text in
+                                model.update(noteID: note.id, text: text)
+                            }
+                            .opacity(model.isPreviewing ? 0 : 1)
+                            .allowsHitTesting(!model.isPreviewing)
+                            .accessibilityHidden(model.isPreviewing)
+                            if model.isPreviewing {
+                                MarkdownPreviewContent(text: note.content, fontSize: 16, lineHeight: 25,
+                                    textInsetHorizontal: EditorPreferences.horizontalInset,
+                                    textInsetVertical: EditorPreferences.verticalInset,
+                                    contentMaxWidth: preferences.maximumWidth, darkMode: colorScheme == .dark)
+                            }
                         }
                         .id(note.id)
+                        HStack {
+                            Text("\(note.content.split(whereSeparator: { $0.isWhitespace }).count) words · \(note.content.count) characters")
+                            Spacer()
+                            Text(model.status)
+                        }
+                        .font(.caption).foregroundStyle(.secondary)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        .background(.bar)
+
                     }
                 } else if model.isReady {
                     ContentUnavailableView {
@@ -83,8 +109,40 @@ struct ContentView: View {
                 }
             }
         }
+        .overlay(alignment: .top) {
+            if model.isQuickOpenVisible { QuickOpenPalette(model: model) }
+        }
         .toolbar {
-            ToolbarItem { Text(model.status).font(.caption).foregroundStyle(.secondary) }
+            ToolbarItemGroup(placement: .navigation) {
+                Button(action: model.goBack) { Label("Back", systemImage: "chevron.left") }
+                    .help("Back (⌘[)").disabled(!model.canGoBack)
+                Button(action: model.goForward) { Label("Forward", systemImage: "chevron.right") }
+                    .help("Forward (⌘])").disabled(!model.canGoForward)
+            }
+            ToolbarItem {
+                Button(action: model.toggleQuickOpen) { Label("Quick Open", systemImage: "magnifyingglass") }
+                    .help("Quick Open (⌘K)").disabled(!model.isReady || model.isBusy)
+            }
+            ToolbarItemGroup {
+                Button(action: model.togglePreview) {
+                    Label(model.isPreviewing ? "Edit Text" : "Markdown Preview",
+                          systemImage: model.isPreviewing ? "pencil" : "eye")
+                }
+                .help("Toggle Markdown Preview (⇧⌘P)")
+                .disabled(model.selectedNote == nil)
+                Button {
+                    preferences.spellChecking.toggle()
+                } label: {
+                    Label(preferences.spellChecking ? "Spelling On" : "Spelling Off",
+                          systemImage: preferences.spellChecking ? "checkmark.circle.fill" : "checkmark.circle")
+                }
+                .help("Check Spelling While Typing (⌥⌘;)")
+                .disabled(model.isPreviewing || model.selectedNote == nil)
+                Menu {
+                    EditorOptions(preferences: preferences)
+                } label: { Label("Editor Options", systemImage: "textformat") }
+                .help("Font, text size, reading width, and spelling")
+            }
             ToolbarItem {
                 Button(action: model.create) { Label("New Scratch", systemImage: "square.and.pencil") }
                     .disabled(!model.isReady || model.isBusy)

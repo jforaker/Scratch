@@ -20,6 +20,11 @@ fi
 swift build --package-path "$native_root"
 bin_path="$(swift build --package-path "$native_root" --show-bin-path)"
 mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/Resources"
+for resource_bundle in "$bin_path"/*.bundle; do
+  [[ -d "$resource_bundle" ]] || continue
+  ditto "$resource_bundle" "$app/Contents/Resources/$(basename "$resource_bundle")"
+done
 # Replace the executable atomically, including when an older build is still open.
 cp "$bin_path/ScratchNative" "$app/Contents/MacOS/ScratchNative.next"
 mv -f "$app/Contents/MacOS/ScratchNative.next" "$app/Contents/MacOS/ScratchNative"

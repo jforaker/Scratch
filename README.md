@@ -8,7 +8,9 @@ macOS app with:
 ```
 
 It runs without Node, Metro, or CocoaPods. This first slice covers creating,
-searching, editing, and saving notes, plus importing a copy of the existing store.
+searching, editing, Markdown preview, editor font/width/spelling controls, and
+saving notes, Quick Open (⌘K), back/forward navigation, and importing a copy of
+the existing store.
 See [the native app README](native/README.md) for data locations, validation,
 and the remaining migration steps.
 

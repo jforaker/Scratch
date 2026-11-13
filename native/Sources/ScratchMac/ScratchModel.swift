@@ -2,10 +2,7 @@ import AppKit
 import ScratchCore
 import SwiftUI
 
-enum CollectionScope: String, CaseIterable, Identifiable {
-    case scratches = "Scratches", shelf = "Shelf", trash = "Trash"
-    var id: String { rawValue }
-}
+typealias CollectionScope = NoteCollection
 
 @MainActor
 final class ScratchModel: ObservableObject {
@@ -17,13 +14,21 @@ final class ScratchModel: ObservableObject {
     @Published private(set) var isReady = false
     @Published private(set) var isBusy = true
     @Published private(set) var storeExists = false
-    @Published var selection: String?
+    private var changingDestination = false
+    @Published private(set) var history = NavigationHistory()
+    @Published var selection: String? {
+        didSet { if !changingDestination { recordDestination() } }
+    }
     @Published var scope: CollectionScope = .scratches {
-        didSet { selectFirstVisible() }
+        didSet { if !changingDestination { selectFirstVisible() } }
     }
     @Published var query = ""
     @Published var issue: String?
     @Published var saveIssue: String?
+    @Published private(set) var isQuickOpenVisible = false
+    @Published var quickOpenQuery = "" { didSet { quickOpenIndex = 0 } }
+    @Published var quickOpenIndex = 0
+    @Published var isPreviewing = false
     @Published var focusEditorID: String?
     @Published private(set) var missingNoteCount = 0
 
@@ -42,7 +47,7 @@ final class ScratchModel: ObservableObject {
         reload()
     }
 
-    var canImport: Bool { isReady && !isBusy && !storeExists }
+    var canImport: Bool { isReady && !isBusy && dirtyNotes.isEmpty && pendingSaves == 0 }
     var status: String {
         if !isReady { return isBusy ? "Loading…" : "Couldn’t load notes" }
         if pendingSaves > 0 { return "Saving…" }
@@ -50,13 +55,7 @@ final class ScratchModel: ObservableObject {
     }
 
     var visibleNotes: [Note] {
-        notes.filter { note in
-            switch scope {
-            case .scratches: return note.metadata.trashedAt == nil && note.metadata.shelvedAt == nil
-            case .shelf: return note.metadata.trashedAt == nil && note.metadata.shelvedAt != nil
-            case .trash: return note.metadata.trashedAt != nil
-            }
-        }
+        notes.filter { scope.contains($0) }
         .filter { query.isEmpty || $0.content.localizedCaseInsensitiveContains(query) }
         .sorted {
             if $0.metadata.updatedAt == $1.metadata.updatedAt { return $0.id < $1.id }
@@ -84,22 +83,97 @@ final class ScratchModel: ObservableObject {
         }
     }
 
-    func create() {
+    func create() { create(content: "") }
+
+    func create(content: String) {
         guard isReady, !isBusy else { return }
         isBusy = true
-        submit({ try $0.create() }) { result in
+        dismissQuickOpen(restoreFocus: false)
+        submit({ try $0.create(content: content) }) { result in
             self.isBusy = false
             switch result {
             case .success(let note):
                 self.notes.append(note)
                 self.storeExists = true
-                self.query = ""
-                self.scope = .scratches
-                self.selection = note.id
-                self.focusEditorID = note.id
+                self.showDestination(NavigationDestination(collection: .scratches, noteID: note.id), focus: true)
             case .failure(let error): self.issue = error.localizedDescription
             }
         }
+    }
+
+    var quickOpenResults: [QuickOpenResult] { QuickOpen.results(notes: notes, query: quickOpenQuery) }
+    var activeQuickOpenIndex: Int { min(max(0, quickOpenIndex), quickOpenResults.count - 1) }
+    var canGoBack: Bool { isQuickOpenVisible || history.canTravel(.back, isAvailable: isAvailable) }
+    var canGoForward: Bool { history.canTravel(.forward, isAvailable: isAvailable) }
+
+    func toggleQuickOpen() {
+        guard isReady, !isBusy else { return }
+        if isQuickOpenVisible { closeQuickOpen(); return }
+        quickOpenQuery = ""
+        quickOpenIndex = 0
+        focusEditorID = nil
+        isQuickOpenVisible = true
+    }
+
+    func closeQuickOpen() { dismissQuickOpen(restoreFocus: true) }
+
+    private func dismissQuickOpen(restoreFocus: Bool) {
+        guard isQuickOpenVisible else { return }
+        isQuickOpenVisible = false
+        if restoreFocus, !isPreviewing { focusEditorID = selection }
+    }
+
+    func moveQuickOpenSelection(by delta: Int) {
+        quickOpenIndex = QuickOpen.nextIndex(activeQuickOpenIndex, count: quickOpenResults.count, delta: delta)
+    }
+
+    func activateQuickOpenSelection() { activateQuickOpen(quickOpenResults[activeQuickOpenIndex]) }
+
+    func activateQuickOpen(_ result: QuickOpenResult) {
+        guard isQuickOpenVisible, !isBusy else { return }
+        dismissQuickOpen(restoreFocus: false)
+        switch result.action {
+        case .open(let id): openNote(id)
+        case .create(let content): create(content: content)
+        }
+    }
+
+    func openNote(_ id: String) {
+        guard let note = notes.first(where: { $0.id == id }), note.metadata.trashedAt == nil else { return }
+        let collection: NoteCollection = note.metadata.shelvedAt == nil ? .scratches : .shelf
+        showDestination(NavigationDestination(collection: collection, noteID: id), focus: true)
+    }
+
+    func goBack() { travel(.back) }
+    func goForward() { travel(.forward) }
+
+    private func travel(_ direction: NavigationDirection) {
+        if direction == .back, isQuickOpenVisible { closeQuickOpen(); return }
+        let available = isAvailable
+        guard let destination = history.travel(direction, isAvailable: available) else { return }
+        dismissQuickOpen(restoreFocus: false)
+        showDestination(destination, record: false, focus: true)
+    }
+
+    private func isAvailable(_ destination: NavigationDestination) -> Bool {
+        guard let id = destination.noteID else { return destination.collection != .scratches }
+        return notes.contains { $0.id == id && destination.collection.contains($0) }
+    }
+
+    private func recordDestination() {
+        let destination = NavigationDestination(collection: scope, noteID: selection)
+        if isAvailable(destination) { history.record(destination) }
+    }
+
+    private func showDestination(_ destination: NavigationDestination, record: Bool = true, focus: Bool) {
+        changingDestination = true
+        query = ""
+        scope = destination.collection
+        selection = destination.noteID
+        isPreviewing = false
+        focusEditorID = focus ? selection : nil
+        changingDestination = false
+        if record { recordDestination() }
     }
 
     func update(noteID: String, text: String) {
@@ -110,6 +184,11 @@ final class ScratchModel: ObservableObject {
         let note = notes[index]
         dirtyNotes[note.id] = note
         enqueueSave(note)
+    }
+
+    func togglePreview() {
+        isPreviewing.toggle()
+        if !isPreviewing { focusEditorID = selection }
     }
 
     func retrySaves() {

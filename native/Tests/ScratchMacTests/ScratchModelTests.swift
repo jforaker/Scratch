@@ -18,6 +18,8 @@ final class ScratchModelTests: XCTestCase {
         _ = await finishSaving(model)
         let secondID = try XCTUnwrap(model.selection)
         model.update(noteID: secondID, text: "Second note")
+        model.togglePreview()
+        XCTAssertEqual(model.selectedNote?.content, "Second note")
         for revision in 0..<25 {
             model.update(noteID: firstID, text: "First note revision \(revision)")
         }
@@ -28,6 +30,8 @@ final class ScratchModelTests: XCTestCase {
         let reopened = try NoteStore(directory: directory).load().notes
         XCTAssertEqual(reopened.first { $0.id == firstID }?.content, "First note revision 24")
         XCTAssertEqual(reopened.first { $0.id == secondID }?.content, "Second note")
+        model.togglePreview()
+        XCTAssertEqual(model.focusEditorID, secondID)
     }
 
     @MainActor
@@ -53,6 +57,99 @@ final class ScratchModelTests: XCTestCase {
         XCTAssertTrue(model.dirtyNotes.isEmpty)
         XCTAssertNil(model.saveIssue)
         XCTAssertEqual(try NoteStore(directory: directory).load().notes.first?.content, "Do not lose this draft")
+    }
+
+    @MainActor
+    func testQuickOpenFindsUnsavedDraftAndOpensShelfOutsideSidebarFilter() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.update(noteID: "a", text: "Milk draft\nFreshly typed content")
+        model.query = "does not match anything"
+        model.toggleQuickOpen()
+        model.quickOpenQuery = "milk draft"
+        XCTAssertEqual(model.quickOpenResults.first?.action, .open("a"))
+        model.quickOpenQuery = "shelved"
+        model.activateQuickOpenSelection()
+        XCTAssertEqual(model.selection, "s")
+        XCTAssertEqual(model.scope, .shelf)
+        XCTAssertEqual(model.query, "")
+        XCTAssertFalse(model.isQuickOpenVisible)
+        XCTAssertEqual(model.focusEditorID, "s")
+        _ = await finishSaving(model)
+        XCTAssertEqual(try NoteStore(directory: directory).load().notes.first { $0.id == "a" }?.content, "Milk draft\nFreshly typed content")
+    }
+
+    @MainActor
+    func testQuickOpenCreatesSeededNoteOnceAndPersistsBeforeShowingIt() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        let beforeCount = model.notes.count
+        model.toggleQuickOpen()
+        model.quickOpenQuery = " brand new idea "
+        XCTAssertEqual(model.quickOpenResults.count, 1)
+        model.activateQuickOpenSelection()
+        model.activateQuickOpenSelection()
+        _ = await finishSaving(model)
+        XCTAssertEqual(model.notes.count, beforeCount + 1)
+        XCTAssertEqual(model.selectedNote?.content, "brand new idea")
+        XCTAssertEqual(model.scope, .scratches)
+        XCTAssertFalse(model.isPreviewing)
+        XCTAssertEqual(try NoteStore(directory: directory).load().notes.first { $0.id == model.selection }?.content, "brand new idea")
+    }
+
+    @MainActor
+    func testHistoryRestoresCollectionAndBackClosesPaletteWithoutTravelling() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.openNote("a")
+        model.openNote("s")
+        let entries = model.history.entries
+        model.toggleQuickOpen()
+        model.goBack()
+        XCTAssertFalse(model.isQuickOpenVisible)
+        XCTAssertEqual(model.selection, "s")
+        XCTAssertEqual(model.history.entries, entries)
+        model.query = "hidden by search"
+        model.goBack()
+        XCTAssertEqual(model.selection, "a")
+        XCTAssertEqual(model.scope, .scratches)
+        XCTAssertEqual(model.query, "")
+        model.goForward()
+        XCTAssertEqual(model.selection, "s")
+        XCTAssertEqual(model.scope, .shelf)
+        XCTAssertEqual(model.history.entries, entries)
+        model.goBack()
+        model.openNote("b")
+        XCTAssertFalse(model.canGoForward)
+        model.scope = .trash
+        XCTAssertEqual(model.selection, "t")
+        model.openNote("a")
+        model.goBack()
+        XCTAssertEqual(model.scope, .trash)
+        XCTAssertEqual(model.selection, "t")
+        model.update(noteID: "t", text: "Must remain read-only")
+        XCTAssertEqual(model.selectedNote?.content, "Trashed note")
+    }
+
+    @MainActor
+    private func browsingModel() throws -> (ScratchModel, URL) {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ScratchBrowsingTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory.appendingPathComponent("notes"), withIntermediateDirectories: true)
+        let contents = ["a": "Alpha\nFirst note", "b": "Beta\nSecond note", "s": "Shelved idea", "t": "Trashed note"]
+        var entries: [[String: Any]] = []
+        for (id, content) in contents {
+            try content.write(to: directory.appendingPathComponent("notes/\(id).md"), atomically: true, encoding: .utf8)
+            var entry: [String: Any] = ["id": id, "createdAt": 1000, "updatedAt": id == "b" ? 2000 : 1000]
+            if id == "s" { entry["shelvedAt"] = 1000 }
+            if id == "t" { entry["trashedAt"] = 1000 }
+            entries.append(entry)
+        }
+        try JSONSerialization.data(withJSONObject: ["version": 1, "notes": entries])
+            .write(to: directory.appendingPathComponent("index.json"))
+        return (ScratchModel(directory: directory), directory)
     }
 
     @MainActor

@@ -5,9 +5,12 @@ public struct Note: Identifiable, Equatable, Sendable {
     public var content: String
     public var id: String { metadata.id }
     public var title: String {
-        let firstLine = content.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
-        let title = firstLine.trimmingCharacters(in: .whitespacesAndNewlines)
-        return title.isEmpty ? "Untitled scratch" : title
+        let firstLine = content.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? ""
+        let stripped = ["^#{1,6}\\s+", "^>\\s+", "^[-*+]\\s+", "^\\d+\\.\\s+", "^`{1,3}"].reduce(firstLine) {
+            $0.replacingOccurrences(of: $1, with: "", options: .regularExpression)
+        }.trimmingCharacters(in: .whitespacesAndNewlines)
+        return stripped.isEmpty ? "Untitled scratch" : stripped
     }
 }
 
@@ -67,13 +70,11 @@ public struct NoteMetadata: Codable, Equatable, Sendable {
 
 public enum NoteStoreError: LocalizedError {
     case invalidStore(String)
-    case destinationExists
     case unknownNote
 
     public var errorDescription: String? {
         switch self {
         case .invalidStore(let reason): return "Couldn’t read the Scratch store: \(reason)"
-        case .destinationExists: return "The native store already exists. Import is available only before creating your first native scratch."
         case .unknownNote: return "This scratch is no longer in the note index. Its draft has been kept in memory."
         }
     }
@@ -115,12 +116,12 @@ public final class NoteStore: Sendable {
         return LoadedNotes(notes: notes, missingIDs: missingIDs)
     }
 
-    public func create() throws -> Note {
+    public func create(content: String = "") throws -> Note {
         var entries = try readEntries()
         let now = Date().timeIntervalSince1970 * 1000
         let note = Note(metadata: NoteMetadata(
             id: UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
-            createdAt: now, updatedAt: now), content: "")
+            createdAt: now, updatedAt: now), content: content)
         try files.createDirectory(at: notesDirectory, withIntermediateDirectories: true)
         let url = try noteURL(note.id)
         try note.content.write(to: url, atomically: true, encoding: .utf8)
@@ -151,15 +152,38 @@ public final class NoteStore: Sendable {
 
     /// Stage and validate before publishing a copy; never mutate the source.
     public func importCopy(from source: URL) throws -> LoadedNotes {
-        guard !files.fileExists(atPath: directory.path) else { throw NoteStoreError.destinationExists }
         let sourceStore = NoteStore(directory: source)
-        guard !directory.path.hasPrefix(sourceStore.directory.path + "/") else {
+        guard directory != sourceStore.directory, !directory.path.hasPrefix(sourceStore.directory.path + "/") else {
             throw NoteStoreError.invalidStore("the import destination must be outside the source store.")
         }
         guard files.fileExists(atPath: sourceStore.notesDirectory.path) else {
             throw NoteStoreError.invalidStore("choose the ScratchPad folder containing its notes folder.")
         }
         _ = try sourceStore.load()
+        if files.fileExists(atPath: directory.path) {
+            var entries = try readEntries()
+            let existingIDs = Set(entries.map(\.id))
+            let incoming = try sourceStore.readEntries()
+            var addedFiles: [URL] = []
+            do {
+                for entry in incoming where !existingIDs.contains(entry.id) {
+                    let destination = try noteURL(entry.id)
+                    // Keep local content even if it is not currently indexed.
+                    guard !files.fileExists(atPath: destination.path) else { continue }
+                    let original = try sourceStore.noteURL(entry.id)
+                    if files.fileExists(atPath: original.path) {
+                        try files.copyItem(at: original, to: destination)
+                        addedFiles.append(destination)
+                    }
+                    entries.append(entry)
+                }
+                try writeIndex(entries)
+            } catch {
+                for url in addedFiles { try? files.removeItem(at: url) }
+                throw error
+            }
+            return try load()
+        }
         let parent = directory.deletingLastPathComponent()
         try files.createDirectory(at: parent, withIntermediateDirectories: true)
         let staging = parent.appendingPathComponent(".scratch-import-\(UUID().uuidString)")
