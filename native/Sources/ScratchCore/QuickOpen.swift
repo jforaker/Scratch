@@ -61,15 +61,7 @@ public enum QuickOpen {
     }
 
     private static func location(_ note: Note, now: Date, calendar: Calendar) -> String {
-        if note.metadata.shelvedAt != nil { return "Shelf" }
-        let today = calendar.startOfDay(for: now)
-        let date = Date(timeIntervalSince1970: note.timestamp / 1000)
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
-        let week = calendar.date(byAdding: .day, value: -6, to: today)!
-        if note.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, date < week { return "Forgotten" }
-        if date >= today { return "Today" }
-        if date >= yesterday { return "Yesterday" }
-        return date >= week ? "Past 7 Days" : "Archive"
+        NoteGrouping.category(note, now: now, calendar: calendar).rawValue
     }
 
     static func shortened(_ text: String, limit: Int) -> String {

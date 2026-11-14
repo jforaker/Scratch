@@ -50,7 +50,17 @@ and run the `ScratchNative` scheme.
   Navigation clears the sidebar filter so the destination is visible; history
   lasts for the current app session and skips unavailable destinations.
 - Search note content from the toolbar. The sidebar separates Scratches, Shelf,
-  and Trash so imported notes remain accessible. Trash is read-only in this slice.
+  and Trash so imported notes remain accessible. Scratches are grouped into
+  Today, Yesterday, Past 7 Days, Archive, and Forgotten (blank notes older than
+  six calendar days). Groups refresh each minute and show counts for the current
+  filter. Shelf and Trash sort by their membership timestamps.
+- Use the **Scratch** menu, the **Scratch Actions** toolbar menu (ellipsis), or a
+  note's context menu to **Move to Shelf**, **Remove from Shelf**, **Move to Trash**,
+  or **Restore Scratch**. Trash notes remain read-only and have a **Restore**
+  button above the editor. Restoring returns the note to its date group; moving
+  to Trash clears Shelf membership. Moves preserve Markdown bytes and edit dates.
+  Actions wait for pending saves; failed moves leave the visible membership
+  unchanged. There is no permanent-delete action in this milestone.
 - Quit and reopen to verify edits persist. Quit waits for submitted saves; a
   failed save keeps the app open with the draft available for retrying or copying.
 - **File → Show Native Notes in Finder** opens the spike's store.
@@ -94,18 +104,18 @@ files/indexes, corrupt or unsupported indexes, unsafe paths, ordered rapid edits
 across notes, retaining/retrying failed drafts before quit, bundled fonts, native
 spelling callbacks, readable-width resizing, and typography changes that preserve
 Unicode text and selection, Quick Open ranking/creation, bounded navigation
-history, and focus requests that wait for window attachment. The macOS CI job
+history, focus requests that wait for window attachment, calendar-based grouping,
+metadata-only organization round trips, and failed organization attempts. The macOS CI job
 runs these tests and builds the app bundle. The existing JavaScript test job
 continues to cover the current app.
 
 ## Next migration milestones
 
-1. Port date-based note grouping and add Shelf/Trash actions, including restore.
-2. Finish settings and themes. The native editor preferences use
+1. Finish settings and themes. The native editor preferences use
    UserDefaults and are independent of the React Native app's AsyncStorage.
    Appearance currently follows the system; Paper/Night and color personalities
    remain to be migrated.
-3. Validate a release build, accessibility, and larger note libraries. Then decide
+2. Validate a release build, accessibility, and larger note libraries. Then decide
    the final data cutover and bundle identity, and remove React Native, Metro,
    CocoaPods, and unused platform scaffolding once feature parity is sufficient.
 

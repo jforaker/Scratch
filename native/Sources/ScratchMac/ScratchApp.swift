@@ -19,6 +19,13 @@ struct ScratchApp: App {
         }
         .defaultSize(width: 1050, height: 720)
         .commands {
+            CommandMenu("Scratch") {
+                if let note = model.selectedNote {
+                    NoteActions(model: model, note: note)
+                } else {
+                    Text("No scratch selected")
+                }
+            }
             CommandMenu("Navigate") {
                 Button("Quick Open…", action: model.toggleQuickOpen)
                     .keyboardShortcut("k", modifiers: .command)

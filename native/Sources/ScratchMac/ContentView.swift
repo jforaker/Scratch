@@ -1,4 +1,5 @@
 import SwiftUI
+import ScratchCore
 
 struct ContentView: View {
     @ObservedObject var model: ScratchModel
@@ -32,15 +33,23 @@ struct ContentView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(10)
-                    List(selection: $model.selection) {
-                        ForEach(model.visibleNotes) { note in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(note.title).lineLimit(1)
-                                Text(Date(timeIntervalSince1970: note.metadata.updatedAt / 1000), style: .date)
-                                    .font(.caption).foregroundStyle(.secondary)
+                    TimelineView(.periodic(from: .now, by: 60)) { context in
+                        List(selection: $model.selection) {
+                            ForEach(NoteGrouping.groups(model.visibleNotes, collection: model.scope, now: context.date)) { group in
+                                Section {
+                                    ForEach(group.notes) { note in
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(note.title).lineLimit(1)
+                                            Text(Date(timeIntervalSince1970: note.metadata.updatedAt / 1000), style: .date)
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        .padding(.vertical, 3).tag(note.id)
+                                        .contextMenu { NoteActions(model: model, note: note) }
+                                    }
+                                } header: {
+                                    HStack { Text(group.category.rawValue); Spacer(); Text("\(group.notes.count)") }
+                                }
                             }
-                            .padding(.vertical, 3)
-                            .tag(note.id)
                         }
                     }
                     if model.missingNoteCount > 0 {
@@ -60,7 +69,11 @@ struct ContentView: View {
                 if let note = model.selectedNote {
                     VStack(spacing: 0) {
                         if note.metadata.trashedAt != nil {
-                            Text("Trash is read-only in this spike.")
+                            HStack {
+                                Text("This scratch is in Trash.")
+                                Button("Restore") { model.organizeNote(note.id, action: .restore) }
+                                    .disabled(!model.canOrganize)
+                            }
                                 .font(.caption).foregroundStyle(.secondary).padding(8)
                         }
                         ZStack {
@@ -70,7 +83,7 @@ struct ContentView: View {
                                           didFocus: {
                                               if model.focusEditorID == note.id { model.focusEditorID = nil }
                                           },
-                                          interactionEnabled: !model.isQuickOpenVisible, preferences: preferences) { text in
+                                          interactionEnabled: !model.isQuickOpenVisible && !model.isBusy, preferences: preferences) { text in
                                 model.update(noteID: note.id, text: text)
                             }
                             .opacity(model.isPreviewing ? 0 : 1)
@@ -142,6 +155,12 @@ struct ContentView: View {
                     EditorOptions(preferences: preferences)
                 } label: { Label("Editor Options", systemImage: "textformat") }
                 .help("Font, text size, reading width, and spelling")
+            }
+            ToolbarItem {
+                Menu {
+                    if let note = model.selectedNote { NoteActions(model: model, note: note) }
+                } label: { Label("Scratch Actions", systemImage: "ellipsis.circle") }
+                .disabled(model.selectedNote == nil || !model.canOrganize)
             }
             ToolbarItem {
                 Button(action: model.create) { Label("New Scratch", systemImage: "square.and.pencil") }

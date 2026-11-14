@@ -150,6 +150,25 @@ public final class NoteStore: Sendable {
         try writeIndex(entries)
     }
 
+    /// Organization changes only the index. Markdown bytes and edit dates stay intact.
+    public func organize(id: String, action: NoteOrganizationAction, at date: Date = Date()) throws -> NoteMetadata {
+        var entries = try readEntries()
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { throw NoteStoreError.unknownNote }
+        let timestamp = date.timeIntervalSince1970 * 1000
+        switch action {
+        case .shelve:
+            guard entries[index].trashedAt == nil else { throw NoteStoreError.invalidStore("restore the note before shelving it.") }
+            entries[index].shelvedAt = timestamp
+        case .unshelve: entries[index].shelvedAt = nil
+        case .trash:
+            entries[index].trashedAt = timestamp
+            entries[index].shelvedAt = nil
+        case .restore: entries[index].trashedAt = nil
+        }
+        try writeIndex(entries)
+        return entries[index]
+    }
+
     /// Stage and validate before publishing a copy; never mutate the source.
     public func importCopy(from source: URL) throws -> LoadedNotes {
         let sourceStore = NoteStore(directory: source)

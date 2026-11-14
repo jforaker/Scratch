@@ -58,8 +58,9 @@ final class ScratchModel: ObservableObject {
         notes.filter { scope.contains($0) }
         .filter { query.isEmpty || $0.content.localizedCaseInsensitiveContains(query) }
         .sorted {
-            if $0.metadata.updatedAt == $1.metadata.updatedAt { return $0.id < $1.id }
-            return $0.metadata.updatedAt > $1.metadata.updatedAt
+            let a = scope == .shelf ? $0.metadata.shelvedAt ?? $0.timestamp : scope == .trash ? $0.metadata.trashedAt ?? $0.timestamp : $0.timestamp
+            let b = scope == .shelf ? $1.metadata.shelvedAt ?? $1.timestamp : scope == .trash ? $1.metadata.trashedAt ?? $1.timestamp : $1.timestamp
+            return a == b ? $0.id < $1.id : a > b
         }
     }
 
@@ -176,8 +177,27 @@ final class ScratchModel: ObservableObject {
         if record { recordDestination() }
     }
 
+    var canOrganize: Bool { isReady && !isBusy && pendingSaves == 0 && dirtyNotes.isEmpty }
+
+    func organizeNote(_ id: String, action: NoteOrganizationAction) {
+        guard canOrganize, notes.contains(where: { $0.id == id }) else { return }
+        isBusy = true
+        dismissQuickOpen(restoreFocus: false)
+        submit({ try $0.organize(id: id, action: action) }) { result in
+            self.isBusy = false
+            switch result {
+            case .success(let metadata):
+                guard let index = self.notes.firstIndex(where: { $0.id == id }) else { return }
+                self.notes[index].metadata = metadata
+                if !self.visibleNotes.contains(where: { $0.id == self.selection }) { self.selectFirstVisible() }
+                self.issue = nil
+            case .failure(let error): self.issue = error.localizedDescription
+            }
+        }
+    }
+
     func update(noteID: String, text: String) {
-        guard let index = notes.firstIndex(where: { $0.id == noteID }),
+        guard !isBusy, let index = notes.firstIndex(where: { $0.id == noteID }),
               notes[index].metadata.trashedAt == nil, notes[index].content != text else { return }
         notes[index].content = text
         notes[index].metadata.updatedAt = Date().timeIntervalSince1970 * 1000

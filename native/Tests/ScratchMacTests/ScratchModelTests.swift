@@ -135,6 +135,48 @@ final class ScratchModelTests: XCTestCase {
     }
 
     @MainActor
+    func testOrganizationUpdatesMembershipAndRetainsLatestSavedText() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.openNote("a")
+        model.update(noteID: "a", text: "Latest draft")
+        XCTAssertFalse(model.canOrganize)
+        _ = await finishSaving(model)
+        model.organizeNote("a", action: .shelve)
+        _ = await finishSaving(model)
+        XCTAssertNotEqual(model.selection, "a")
+        model.scope = .shelf
+        XCTAssertTrue(model.visibleNotes.contains { $0.id == "a" })
+        model.organizeNote("a", action: .trash)
+        _ = await finishSaving(model)
+        XCTAssertFalse(model.quickOpenResults.contains { $0.action == .open("a") })
+        model.scope = .trash
+        XCTAssertTrue(model.visibleNotes.contains { $0.id == "a" })
+        model.organizeNote("a", action: .restore)
+        _ = await finishSaving(model)
+        model.openNote("a")
+        XCTAssertEqual(model.scope, .scratches)
+        XCTAssertEqual(model.selectedNote?.content, "Latest draft")
+        XCTAssertEqual(try NoteStore(directory: directory).load().notes.first { $0.id == "a" }?.content, "Latest draft")
+    }
+
+    @MainActor
+    func testFailedOrganizationLeavesVisibleMembershipUnchanged() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.openNote("a")
+        try Data("broken".utf8).write(to: directory.appendingPathComponent("index.json"))
+        model.organizeNote("a", action: .trash)
+        _ = await finishSaving(model)
+        XCTAssertEqual(model.selection, "a")
+        XCTAssertNil(model.selectedNote?.metadata.trashedAt)
+        XCTAssertNotNil(model.issue)
+        XCTAssertFalse(model.isBusy)
+    }
+
+    @MainActor
     private func browsingModel() throws -> (ScratchModel, URL) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ScratchBrowsingTests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("notes"), withIntermediateDirectories: true)
