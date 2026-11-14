@@ -32,6 +32,14 @@ final class EditorPreferences: ObservableObject {
     static let verticalInset: CGFloat = 32
     static let readableWidth: CGFloat = 804
 
+    @Published var scheme: ScratchTheme {
+        didSet { defaults.set(scheme.rawValue, forKey: "theme.scheme"); applyAppearance() }
+    }
+    @Published var personality: ThemePersonality {
+        didSet { defaults.set(personality.rawValue, forKey: "theme.personality") }
+    }
+    func applyAppearance() { NSApp?.appearance = scheme.appearance }
+
     @Published var font: EditorFont { didSet { defaults.set(font.rawValue, forKey: "editor.font") } }
     @Published var fontSize: Int { didSet { defaults.set(fontSize, forKey: "editor.fontSize") } }
     @Published var readableWidthEnabled: Bool { didSet { defaults.set(readableWidthEnabled, forKey: "editor.readableWidth") } }
@@ -41,6 +49,10 @@ final class EditorPreferences: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         Self.registerFonts()
+        let storedScheme = defaults.string(forKey: "theme.scheme")
+        let migrated = storedScheme == "light" ? "paper" : storedScheme == "dark" ? "night" : storedScheme
+        scheme = migrated.flatMap(ScratchTheme.init(rawValue:)) ?? .system
+        personality = defaults.string(forKey: "theme.personality").flatMap(ThemePersonality.init(rawValue:)) ?? .survey
         font = defaults.string(forKey: "editor.font").flatMap(EditorFont.init(rawValue:)) ?? .system
         let storedSize = defaults.integer(forKey: "editor.fontSize")
         fontSize = Self.fontSizes.contains(storedSize) ? storedSize : 15

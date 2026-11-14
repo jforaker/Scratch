@@ -4,6 +4,7 @@ import SwiftUI
 
 struct QuickOpenPalette: View {
     @ObservedObject var model: ScratchModel
+    @ObservedObject var preferences: EditorPreferences
 
     var body: some View {
         GeometryReader { geometry in
@@ -49,7 +50,7 @@ struct QuickOpenPalette: View {
                                         .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
                                         .padding(.horizontal, 12).padding(.vertical, 6)
                                         .contentShape(Rectangle())
-                                        .background(index == activeIndex ? Color.accentColor.opacity(0.2) : .clear,
+                                        .background(index == activeIndex ? preferences.personality.selection.color : .clear,
                                                     in: RoundedRectangle(cornerRadius: 7))
                                     }
                                     .buttonStyle(.plain)
@@ -71,7 +72,7 @@ struct QuickOpenPalette: View {
                     Text("↑↓ to move · Return to open · Esc to close")
                         .font(.caption).foregroundStyle(.secondary).padding(10)
                 }
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                .background(Color(nsColor: preferences.personality.sidebar), in: RoundedRectangle(cornerRadius: 12))
                 .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.separator, lineWidth: 0.5) }
                 .shadow(radius: 24, y: 12)
                 .frame(maxWidth: 560)

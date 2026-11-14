@@ -10,6 +10,7 @@ struct MarkdownPreviewContent: View {
   let textInsetVertical: CGFloat
   let contentMaxWidth: CGFloat
   let darkMode: Bool
+  var personality: ThemePersonality = .survey
 
   var body: some View {
     GeometryReader { geometry in
@@ -26,7 +27,7 @@ struct MarkdownPreviewContent: View {
         .padding(.vertical, textInsetVertical)
         .frame(width: geometry.size.width, alignment: .leading)
       }
-      .background(Color.clear)
+      .background(Color(nsColor: personality.ground))
     }
     .environment(\.colorScheme, darkMode ? .dark : .light)
   }
@@ -77,21 +78,21 @@ struct MarkdownPreviewContent: View {
       }
   }
 
-  // Use system appearance until the app’s Paper/Night themes are migrated.
-  private var themeTextColor: Color { Color(nsColor: .textColor) }
+  // Shared design tokens follow the selected appearance.
+  private var themeTextColor: Color { ScratchTokens.ink.color }
 
-  private var themeLinkColor: Color { Color.accentColor }
+  private var themeLinkColor: Color { personality.accent.color }
 
   private var themeInlineCodeBackgroundColor: Color {
     themeCodeBackgroundColor.opacity(darkMode ? 0.82 : 0.74)
   }
 
   private var themeCodeBackgroundColor: Color {
-    Color(nsColor: .controlBackgroundColor)
+    Color(nsColor: personality.track)
   }
 
   private var themeCodeBorderColor: Color {
-    Color(nsColor: .separatorColor)
+    ScratchTokens.rule.color
   }
 }
 

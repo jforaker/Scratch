@@ -13,6 +13,7 @@ struct ScratchApp: App {
             ContentView(model: model, preferences: preferences)
                 .frame(minWidth: 700, minHeight: 450)
                 .onAppear {
+                    preferences.applyAppearance()
                     delegate.model = model
                     delegate.reopenWindow = { openWindow(id: "main") }
                 }
@@ -65,6 +66,13 @@ struct ScratchApp: App {
                 Button("Show Native Notes in Finder", action: model.revealStore)
             }
         }
+        Settings {
+            SettingsView(preferences: preferences)
+                .preferredColorScheme(preferences.scheme.colorScheme)
+                .tint(preferences.personality.accent.color)
+                .onAppear { preferences.applyAppearance() }
+        }
+
     }
 }
 

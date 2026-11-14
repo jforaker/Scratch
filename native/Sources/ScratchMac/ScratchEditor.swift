@@ -46,6 +46,12 @@ struct ScratchEditor: NSViewRepresentable {
     func updateNSView(_ scroll: ScratchScrollView, context: Context) {
         context.coordinator.onChange = onChange
         let editor = scroll.documentView as! ScratchTextView
+        editor.backgroundColor = preferences.personality.ground
+        editor.textColor = ScratchTokens.ink.platform
+        editor.insertionPointColor = preferences.personality.accent.platform
+        editor.selectedTextAttributes = [.backgroundColor: preferences.personality.selection.platform,
+                                         .foregroundColor: ScratchTokens.ink.platform]
+        scroll.backgroundColor = preferences.personality.ground
         editor.isEditable = editable && interactionEnabled
         editor.onSpellCheckingChange = { preferences.spellChecking = $0 }
         let spellingChanged = editor.isContinuousSpellCheckingEnabled != preferences.spellChecking
@@ -84,7 +90,7 @@ struct ScratchEditor: NSViewRepresentable {
             paragraph.minimumLineHeight = lineHeight
             paragraph.maximumLineHeight = lineHeight
             let attributes: [NSAttributedString.Key: Any] = [
-                .font: font, .foregroundColor: NSColor.textColor, .paragraphStyle: paragraph,
+                .font: font, .foregroundColor: ScratchTokens.ink.platform, .paragraphStyle: paragraph,
             ]
             let selection = editor.selectedRanges
             editor.font = font

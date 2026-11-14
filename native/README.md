@@ -17,6 +17,20 @@ The script builds, packages, signs locally, and opens
 script to see a changed build. For Xcode development, open `native/Package.swift`
 and run the `ScratchNative` scheme.
 
+## Settings and appearance
+
+Open **Scratch Native → Settings…** with **⌘,**. Choose **System**, **Paper**, or
+**Night**, then **Survey Blue**, **Cyanotype**, **Kelp**, **Phosphor**, or **Slate**.
+Settings apply live to both windows, the editor's background/cursor/selection,
+Markdown/code blocks, and Quick Open. System follows macOS appearance; returning
+to System clears the app's appearance override.
+
+Font, size, reading width, and spelling controls are also available in Settings;
+the toolbar and Editor menu share the same preferences. Theme and personality
+persist in native UserDefaults. React Native AsyncStorage is not imported.
+Design colors are vendored from small-currents-design v1.7.1's Swift export and
+Scratch's existing personality surfaces, so running/building native needs no Node.
+
 ## Try the native app
 
 - On first launch, use **Import Existing Notes…** or **File → Import Copy of Existing Notes…**.
@@ -105,19 +119,16 @@ across notes, retaining/retrying failed drafts before quit, bundled fonts, nativ
 spelling callbacks, readable-width resizing, and typography changes that preserve
 Unicode text and selection, Quick Open ranking/creation, bounded navigation
 history, focus requests that wait for window attachment, calendar-based grouping,
-metadata-only organization round trips, and failed organization attempts. The macOS CI job
+metadata-only organization round trips, failed organization attempts, appearance persistence/fallbacks, and primary-text
+contrast for all ten appearance/personality combinations. The macOS CI job
 runs these tests and builds the app bundle. The existing JavaScript test job
 continues to cover the current app.
 
 ## Next migration milestones
 
-1. Finish settings and themes. The native editor preferences use
-   UserDefaults and are independent of the React Native app's AsyncStorage.
-   Appearance currently follows the system; Paper/Night and color personalities
-   remain to be migrated.
-2. Validate a release build, accessibility, and larger note libraries. Then decide
-   the final data cutover and bundle identity, and remove React Native, Metro,
-   CocoaPods, and unused platform scaffolding once feature parity is sufficient.
+1. Validate a release build, accessibility, and larger note libraries.
+2. Decide the final data cutover and bundle identity, then remove React Native,
+   Metro, CocoaPods, and unused platform scaffolding once parity is sufficient.
 
 Keeping the two apps runnable through these milestones provides a reference for
 behavior and a way to check migration results before the final cutover.

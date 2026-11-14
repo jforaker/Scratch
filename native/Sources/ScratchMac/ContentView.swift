@@ -51,6 +51,8 @@ struct ContentView: View {
                                 }
                             }
                         }
+                        .scrollContentBackground(.hidden)
+                        .background(Color(nsColor: preferences.personality.sidebar))
                     }
                     if model.missingNoteCount > 0 {
                         Text("\(model.missingNoteCount) indexed note files are missing. Their metadata is preserved.")
@@ -93,7 +95,7 @@ struct ContentView: View {
                                 MarkdownPreviewContent(text: note.content, fontSize: 16, lineHeight: 25,
                                     textInsetHorizontal: EditorPreferences.horizontalInset,
                                     textInsetVertical: EditorPreferences.verticalInset,
-                                    contentMaxWidth: preferences.maximumWidth, darkMode: colorScheme == .dark)
+                                    contentMaxWidth: preferences.maximumWidth, darkMode: colorScheme == .dark, personality: preferences.personality)
                             }
                         }
                         .id(note.id)
@@ -104,7 +106,7 @@ struct ContentView: View {
                         }
                         .font(.caption).foregroundStyle(.secondary)
                         .padding(.horizontal, 16).padding(.vertical, 8)
-                        .background(.bar)
+                        .background(Color(nsColor: preferences.personality.toolbar))
 
                     }
                 } else if model.isReady {
@@ -122,8 +124,14 @@ struct ContentView: View {
                 }
             }
         }
+        .background(Color(nsColor: preferences.personality.ground))
+        .foregroundStyle(ScratchTokens.ink.color)
+        .preferredColorScheme(preferences.scheme.colorScheme)
+        .tint(preferences.personality.accent.color)
+        .accentColor(preferences.personality.accent.color)
+        .toolbarBackground(Color(nsColor: preferences.personality.toolbar), for: .windowToolbar)
         .overlay(alignment: .top) {
-            if model.isQuickOpenVisible { QuickOpenPalette(model: model) }
+            if model.isQuickOpenVisible { QuickOpenPalette(model: model, preferences: preferences) }
         }
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
