@@ -10,6 +10,9 @@ struct ScratchEditor: NSViewRepresentable {
     var focusOnAppear: Bool
     var didFocus: () -> Void
     var interactionEnabled: Bool = true
+    var findMatches: [NSRange] = []
+    var activeFindMatch: NSRange? = nil
+    var onFind: (() -> Void)? = nil
     @ObservedObject var preferences: EditorPreferences
     var onChange: (String) -> Void
 
@@ -54,6 +57,7 @@ struct ScratchEditor: NSViewRepresentable {
         scroll.backgroundColor = preferences.personality.ground
         editor.isEditable = editable && interactionEnabled
         editor.onSpellCheckingChange = { preferences.spellChecking = $0 }
+        editor.onFind = onFind
         let spellingChanged = editor.isContinuousSpellCheckingEnabled != preferences.spellChecking
         editor.isContinuousSpellCheckingEnabled = preferences.spellChecking
         if spellingChanged, preferences.spellChecking { editor.checkTextInDocument(nil) }
@@ -67,6 +71,14 @@ struct ScratchEditor: NSViewRepresentable {
         if editor.string != text { editor.string = text }
         context.coordinator.applyStyle(to: editor, font: preferences.font.font(size: CGFloat(preferences.fontSize)),
                                        lineHeight: preferences.lineHeight)
+        context.coordinator.applyFindHighlights(
+            to: editor,
+            matches: findMatches,
+            activeMatch: activeFindMatch,
+            matchColor: preferences.personality.selection.platform,
+            activeColor: preferences.personality.accent.platform.withAlphaComponent(0.35),
+            visible: visible
+        )
         editor.isHidden = !visible
         if (!visible || !interactionEnabled), editor.window?.firstResponder === editor { editor.window?.makeFirstResponder(nil) }
         if visible, interactionEnabled, focusOnAppear {
@@ -80,6 +92,8 @@ struct ScratchEditor: NSViewRepresentable {
         var onChange: (String) -> Void
         private var styledFont: NSFont?
         private var styledLineHeight: CGFloat?
+        private var hasFindHighlights = false
+        private var lastScrolledMatch: NSRange?
         init(onChange: @escaping (String) -> Void) { self.onChange = onChange }
 
         func applyStyle(to editor: NSTextView, font: NSFont, lineHeight: CGFloat) {
@@ -98,6 +112,33 @@ struct ScratchEditor: NSViewRepresentable {
             editor.typingAttributes = attributes
             editor.textStorage?.addAttributes(attributes, range: NSRange(location: 0, length: editor.string.utf16.count))
             editor.selectedRanges = selection
+        }
+
+        func applyFindHighlights(to editor: ScratchTextView, matches: [NSRange], activeMatch: NSRange?,
+                                 matchColor: NSColor, activeColor: NSColor, visible: Bool) {
+            let length = editor.utf16Length
+            if hasFindHighlights {
+                editor.layoutManager?.removeTemporaryAttribute(.backgroundColor,
+                    forCharacterRange: NSRange(location: 0, length: length))
+                hasFindHighlights = false
+            }
+            guard !matches.isEmpty else {
+                lastScrolledMatch = nil
+                return
+            }
+            for range in matches where range.location >= 0 && NSMaxRange(range) <= length {
+                editor.layoutManager?.addTemporaryAttribute(.backgroundColor, value: matchColor, forCharacterRange: range)
+                hasFindHighlights = true
+            }
+            if let activeMatch, activeMatch.location >= 0, NSMaxRange(activeMatch) <= length {
+                editor.layoutManager?.addTemporaryAttribute(.backgroundColor, value: activeColor, forCharacterRange: activeMatch)
+                hasFindHighlights = true
+                if visible, editor.window?.firstResponder !== editor, lastScrolledMatch != activeMatch {
+                    lastScrolledMatch = activeMatch
+                    editor.setSelectedRange(activeMatch)
+                    editor.scrollRangeToVisible(activeMatch)
+                }
+            }
         }
 
         func textDidChange(_ notification: Notification) {
@@ -137,7 +178,17 @@ final class ScratchTextView: NSTextView {
     }
 
     var onSpellCheckingChange: ((Bool) -> Void)?
+    var onFind: (() -> Void)?
     var utf16Length: Int { string.utf16.count }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == .control, event.charactersIgnoringModifiers?.lowercased() == "f", let onFind {
+            onFind()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 
     override func toggleContinuousSpellChecking(_ sender: Any?) {
         onSpellCheckingChange?(!isContinuousSpellCheckingEnabled)

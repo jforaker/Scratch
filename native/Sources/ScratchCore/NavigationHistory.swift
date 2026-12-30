@@ -16,9 +16,11 @@ public enum NoteCollection: String, CaseIterable, Identifiable, Sendable {
 public struct NavigationDestination: Equatable, Sendable {
     public let collection: NoteCollection
     public let noteID: String?
-    public init(collection: NoteCollection, noteID: String?) {
+    public let category: NoteCategory?
+    public init(collection: NoteCollection, noteID: String?, category: NoteCategory? = nil) {
         self.collection = collection
         self.noteID = noteID
+        self.category = category
     }
 }
 

@@ -4,6 +4,13 @@ import XCTest
 
 final class AppearanceTests: XCTestCase {
     @MainActor
+    func testBundledAppIconLoadsAllResolutions() throws {
+        let icon = try XCTUnwrap(ScratchAppDelegate.appIcon())
+        XCTAssertTrue(icon.isValid)
+        XCTAssertGreaterThanOrEqual(icon.representations.count, 5)
+    }
+
+    @MainActor
     func testThemeAndPersonalityPersistAndInvalidValuesFallBack() throws {
         _ = NSApplication.shared
         let previous = NSApp.appearance

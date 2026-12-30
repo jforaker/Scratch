@@ -91,7 +91,7 @@ private struct NoteIndex: Codable {
 }
 
 /// Synchronous disk operations. Call on one serial queue, never on the UI thread.
-/// Uses the React Native app's Markdown files and millisecond-timestamp index format.
+/// Stores Markdown files with a millisecond-timestamp index.
 public final class NoteStore: Sendable {
     public let directory: URL
     private var files: FileManager { .default }
@@ -262,7 +262,7 @@ public final class NoteStore: Sendable {
     private func rejectSymlink(_ url: URL) throws {
         let values = try url.resourceValues(forKeys: [.isSymbolicLinkKey])
         guard values.isSymbolicLink != true else {
-            throw NoteStoreError.invalidStore("symbolic links are not supported in the spike’s store.")
+            throw NoteStoreError.invalidStore("symbolic links are not supported in the note store.")
         }
     }
 }

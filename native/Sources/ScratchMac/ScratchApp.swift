@@ -9,16 +9,16 @@ struct ScratchApp: App {
     @StateObject private var preferences = EditorPreferences()
 
     var body: some Scene {
-        Window("Scratch Native", id: "main") {
+        Window("Scratch", id: "main") {
             ContentView(model: model, preferences: preferences)
-                .frame(minWidth: 700, minHeight: 450)
+                .frame(minWidth: 900, minHeight: 500)
                 .onAppear {
                     preferences.applyAppearance()
                     delegate.model = model
                     delegate.reopenWindow = { openWindow(id: "main") }
                 }
         }
-        .defaultSize(width: 1050, height: 720)
+        .defaultSize(width: 1200, height: 800)
         .commands {
             CommandMenu("Scratch") {
                 if let note = model.selectedNote {
@@ -65,6 +65,18 @@ struct ScratchApp: App {
                     .disabled(!model.canImport)
                 Button("Show Native Notes in Finder", action: model.revealStore)
             }
+            CommandGroup(after: .textEditing) {
+                Divider()
+                Button("Find in Scratch…", action: model.openFind)
+                    .keyboardShortcut("f", modifiers: .command)
+                    .disabled(!model.canFind)
+                Button("Find Next") { model.stepFind(by: 1) }
+                    .keyboardShortcut("g", modifiers: .command)
+                    .disabled(!model.isFindVisible || model.findMatches.isEmpty)
+                Button("Find Previous") { model.stepFind(by: -1) }
+                    .keyboardShortcut("g", modifiers: [.command, .shift])
+                    .disabled(!model.isFindVisible || model.findMatches.isEmpty)
+            }
         }
         Settings {
             SettingsView(preferences: preferences)
@@ -82,8 +94,21 @@ final class ScratchAppDelegate: NSObject, NSApplicationDelegate {
     var reopenWindow: (() -> Void)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let icon = Self.appIcon() {
+            NSApp.applicationIconImage = icon
+        }
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    static func appIcon() -> NSImage? {
+        let packagedURL = Bundle.main.resourceURL?.appendingPathComponent("ScratchNative_ScratchMac.bundle")
+        let resources = packagedURL.flatMap(Bundle.init(url:)) ?? Bundle.module
+        if let url = resources.url(forResource: "AppIcon", withExtension: "icns")
+            ?? Bundle.main.url(forResource: "AppIcon", withExtension: "icns") {
+            return NSImage(contentsOf: url)
+        }
+        return nil
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

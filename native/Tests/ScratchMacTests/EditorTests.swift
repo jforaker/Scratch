@@ -99,4 +99,52 @@ final class EditorTests: XCTestCase {
         XCTAssertLessThanOrEqual(editor.frame.width, 500)
         XCTAssertLessThanOrEqual(editor.textContainer?.containerSize.width ?? 0, 404)
     }
+
+    @MainActor
+    func testControlFTriggersFindEquivalentAndHighlightsMatchesWithoutMutatingText() throws {
+        _ = NSApplication.shared
+        let editor = ScratchTextView(frame: NSRect(x: 0, y: 0, width: 500, height: 300))
+        editor.string = "Alpha beta alpha"
+        var findTriggered = 0
+        editor.onFind = { findTriggered += 1 }
+        let event = try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: .control,
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: "f",
+            charactersIgnoringModifiers: "f",
+            isARepeat: false,
+            keyCode: 3
+        ))
+        XCTAssertTrue(editor.performKeyEquivalent(with: event))
+        XCTAssertEqual(findTriggered, 1)
+
+        let coordinator = ScratchEditor.Coordinator(onChange: { _ in XCTFail("Highlighting must not edit text") })
+        let matches = [NSRange(location: 0, length: 5), NSRange(location: 11, length: 5)]
+        coordinator.applyFindHighlights(
+            to: editor,
+            matches: matches,
+            activeMatch: matches[1],
+            matchColor: .systemYellow,
+            activeColor: .systemOrange,
+            visible: true
+        )
+        XCTAssertEqual(editor.string, "Alpha beta alpha")
+        XCTAssertEqual(editor.selectedRange(), matches[1])
+        let activeHighlight = editor.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 11, effectiveRange: nil) as? NSColor
+        XCTAssertEqual(activeHighlight, .systemOrange)
+        coordinator.applyFindHighlights(
+            to: editor,
+            matches: [],
+            activeMatch: nil,
+            matchColor: .systemYellow,
+            activeColor: .systemOrange,
+            visible: true
+        )
+        let cleared = editor.layoutManager?.temporaryAttribute(.backgroundColor, atCharacterIndex: 11, effectiveRange: nil)
+        XCTAssertNil(cleared)
+    }
 }

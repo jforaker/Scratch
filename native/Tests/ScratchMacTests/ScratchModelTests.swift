@@ -177,6 +177,63 @@ final class ScratchModelTests: XCTestCase {
     }
 
     @MainActor
+    func testLibraryDestinationsParticipateInHistoryAndOpenNotes() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.openNote("a")
+        model.showLibrary(.shelf)
+        XCTAssertEqual(model.libraryCategory, .shelf)
+        XCTAssertNil(model.selectedNote)
+        model.selectSidebarNote(try XCTUnwrap(model.notes.first { $0.id == "s" }))
+        XCTAssertNil(model.libraryCategory)
+        XCTAssertEqual(model.selection, "s")
+        model.goBack()
+        XCTAssertEqual(model.libraryCategory, .shelf)
+        model.goBack()
+        XCTAssertEqual(model.selection, "a")
+        XCTAssertNil(model.libraryCategory)
+        model.goForward()
+        XCTAssertEqual(model.libraryCategory, .shelf)
+        model.showLibrary(.trash)
+        XCTAssertFalse(model.canGoForward)
+        model.returnFromLibrary()
+        XCTAssertEqual(model.libraryCategory, .shelf)
+    }
+
+    @MainActor
+    func testFindMatchesCurrentScratchStepsWithWrapAndClosesOnNavigation() async throws {
+        let (model, directory) = try browsingModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        _ = await finishSaving(model)
+        model.openNote("a")
+        model.update(noteID: "a", text: "One fish two fish\nRed fish blue")
+        model.openFind()
+        XCTAssertTrue(model.isFindVisible)
+        XCTAssertEqual(model.findFocusToken, 1)
+        model.findQuery = "fish"
+        XCTAssertEqual(model.findMatches.count, 3)
+        XCTAssertEqual(model.activeFindIndex, 0)
+        model.stepFind(by: 1)
+        XCTAssertEqual(model.activeFindIndex, 1)
+        model.stepFind(by: 1)
+        XCTAssertEqual(model.activeFindIndex, 2)
+        model.stepFind(by: 1)
+        XCTAssertEqual(model.activeFindIndex, 0)
+        model.stepFind(by: -1)
+        XCTAssertEqual(model.activeFindIndex, 2)
+        model.closeFind()
+        XCTAssertFalse(model.isFindVisible)
+        XCTAssertEqual(model.focusEditorID, "a")
+
+        model.openFind()
+        XCTAssertTrue(model.isFindVisible)
+        model.openNote("b")
+        XCTAssertFalse(model.isFindVisible)
+        _ = await finishSaving(model)
+    }
+
+    @MainActor
     private func browsingModel() throws -> (ScratchModel, URL) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ScratchBrowsingTests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory.appendingPathComponent("notes"), withIntermediateDirectories: true)

@@ -7,7 +7,7 @@ typealias CollectionScope = NoteCollection
 @MainActor
 final class ScratchModel: ObservableObject {
     let store: NoteStore
-    private let disk = DispatchQueue(label: "com.scratchstudios.native-spike.storage", qos: .userInitiated)
+    private let disk = DispatchQueue(label: "com.scratchstudios.scratch.storage", qos: .userInitiated)
     @Published private(set) var notes: [Note] = []
     @Published private(set) var dirtyNotes: [String: Note] = [:]
     @Published private(set) var pendingSaves = 0
@@ -22,12 +22,17 @@ final class ScratchModel: ObservableObject {
     @Published var scope: CollectionScope = .scratches {
         didSet { if !changingDestination { selectFirstVisible() } }
     }
+    @Published private(set) var libraryCategory: NoteCategory?
     @Published var query = ""
     @Published var issue: String?
     @Published var saveIssue: String?
     @Published private(set) var isQuickOpenVisible = false
     @Published var quickOpenQuery = "" { didSet { quickOpenIndex = 0 } }
     @Published var quickOpenIndex = 0
+    @Published private(set) var isFindVisible = false
+    @Published var findQuery = "" { didSet { findIndex = 0 } }
+    @Published var findIndex = 0
+    @Published private(set) var findFocusToken = 0
     @Published var isPreviewing = false
     @Published var focusEditorID: String?
     @Published private(set) var missingNoteCount = 0
@@ -104,12 +109,48 @@ final class ScratchModel: ObservableObject {
 
     var quickOpenResults: [QuickOpenResult] { QuickOpen.results(notes: notes, query: quickOpenQuery) }
     var activeQuickOpenIndex: Int { min(max(0, quickOpenIndex), quickOpenResults.count - 1) }
+    var canFind: Bool { isReady && !isBusy && libraryCategory == nil && selectedNote != nil && !isQuickOpenVisible }
+    var findMatches: [NSRange] {
+        guard isFindVisible, let content = selectedNote?.content else { return [] }
+        return NoteFind.matchRanges(in: content, query: findQuery)
+    }
+    var activeFindIndex: Int {
+        let matches = findMatches
+        guard !matches.isEmpty else { return 0 }
+        return min(max(0, findIndex), matches.count - 1)
+    }
+    var activeFindRange: NSRange? {
+        let matches = findMatches
+        guard !matches.isEmpty else { return nil }
+        return matches[min(max(0, findIndex), matches.count - 1)]
+    }
     var canGoBack: Bool { isQuickOpenVisible || history.canTravel(.back, isAvailable: isAvailable) }
     var canGoForward: Bool { history.canTravel(.forward, isAvailable: isAvailable) }
+
+    func openFind() {
+        guard isReady, !isBusy, libraryCategory == nil, selectedNote != nil else { return }
+        dismissQuickOpen(restoreFocus: false)
+        focusEditorID = nil
+        isFindVisible = true
+        findFocusToken += 1
+    }
+
+    func closeFind(restoreFocus: Bool = true) {
+        guard isFindVisible else { return }
+        isFindVisible = false
+        if restoreFocus, !isPreviewing { focusEditorID = selection }
+    }
+
+    func stepFind(by delta: Int) {
+        let count = findMatches.count
+        guard count > 0 else { return }
+        findIndex = NoteFind.nextIndex(activeFindIndex, count: count, delta: delta)
+    }
 
     func toggleQuickOpen() {
         guard isReady, !isBusy else { return }
         if isQuickOpenVisible { closeQuickOpen(); return }
+        closeFind(restoreFocus: false)
         quickOpenQuery = ""
         quickOpenIndex = 0
         focusEditorID = nil
@@ -139,6 +180,22 @@ final class ScratchModel: ObservableObject {
         }
     }
 
+    func showLibrary(_ category: NoteCategory) {
+        let collection: NoteCollection = category == .trash ? .trash : category == .shelf ? .shelf : .scratches
+        showDestination(NavigationDestination(collection: collection, noteID: nil, category: category), focus: false)
+    }
+
+    func returnFromLibrary() {
+        if canGoBack { goBack() }
+        else { showDestination(NavigationDestination(collection: .scratches,
+            noteID: notes.first { $0.metadata.trashedAt == nil && $0.metadata.shelvedAt == nil }?.id), focus: true) }
+    }
+
+    func selectSidebarNote(_ note: Note) {
+        let collection: NoteCollection = note.metadata.trashedAt != nil ? .trash : note.metadata.shelvedAt != nil ? .shelf : .scratches
+        showDestination(NavigationDestination(collection: collection, noteID: note.id), focus: true)
+    }
+
     func openNote(_ id: String) {
         guard let note = notes.first(where: { $0.id == id }), note.metadata.trashedAt == nil else { return }
         let collection: NoteCollection = note.metadata.shelvedAt == nil ? .scratches : .shelf
@@ -157,12 +214,13 @@ final class ScratchModel: ObservableObject {
     }
 
     private func isAvailable(_ destination: NavigationDestination) -> Bool {
+        if destination.category != nil { return true }
         guard let id = destination.noteID else { return destination.collection != .scratches }
         return notes.contains { $0.id == id && destination.collection.contains($0) }
     }
 
     private func recordDestination() {
-        let destination = NavigationDestination(collection: scope, noteID: selection)
+        let destination = NavigationDestination(collection: scope, noteID: selection, category: libraryCategory)
         if isAvailable(destination) { history.record(destination) }
     }
 
@@ -170,7 +228,9 @@ final class ScratchModel: ObservableObject {
         changingDestination = true
         query = ""
         scope = destination.collection
+        libraryCategory = destination.category
         selection = destination.noteID
+        isFindVisible = false
         isPreviewing = false
         focusEditorID = focus ? selection : nil
         changingDestination = false
@@ -189,7 +249,7 @@ final class ScratchModel: ObservableObject {
             case .success(let metadata):
                 guard let index = self.notes.firstIndex(where: { $0.id == id }) else { return }
                 self.notes[index].metadata = metadata
-                if !self.visibleNotes.contains(where: { $0.id == self.selection }) { self.selectFirstVisible() }
+                if self.libraryCategory == nil, !self.visibleNotes.contains(where: { $0.id == self.selection }) { self.selectFirstVisible() }
                 self.issue = nil
             case .failure(let error): self.issue = error.localizedDescription
             }

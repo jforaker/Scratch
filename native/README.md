@@ -1,9 +1,8 @@
 # Scratch Native
 
-The first Swift migration milestone is a standalone macOS app: SwiftUI for the
-window and sidebar, AppKit (`NSTextView`) for plain-text editing, and Foundation
-for storage. Markdown preview reuses MarkdownUI 2.4.1 through Swift Package
-Manager. The app has no JavaScript runtime.
+Scratch uses SwiftUI for the window and sidebar, AppKit (`NSTextView`) for
+plain-text editing, and Foundation for storage. Swift Package Manager resolves
+MarkdownUI 2.4.1 for the Markdown preview.
 Requires macOS 14+ and a Swift 5.10+ toolchain (Xcode 15.3+).
 
 From the repository root:
@@ -13,9 +12,28 @@ From the repository root:
 ```
 
 The script builds, packages, signs locally, and opens
-`native/.build/app/Scratch Native.app`. Quit the running app before rerunning the
-script to see a changed build. For Xcode development, open `native/Package.swift`
+`native/.build/app/Scratch Native.app`. A normal launch first asks any running
+native instance to quit and waits for pending saves before rebuilding. If quitting
+is cancelled or takes more than 15 seconds, the script stops without force-killing
+the app. `--build-only` leaves a running app open. For Xcode development, open `native/Package.swift`
 and run the `ScratchNative` scheme.
+
+## Scratch’s native interface
+
+Scratch uses a custom window layout:
+
+- Flat 60-point toolbar, centered Text/Preview control, compact navigation,
+  Quick Open field, and Settings gear, below the native macOS title bar.
+- A collapsible 300-point sidebar with New Scratch, 32-point date/title rows,
+  quiet section rules and count badges, four Shelf previews, and Library links.
+- Date and Shelf headings and Archive/Forgotten/Trash links open a full Library
+  screen with its own filter. Opening a note, Back/Forward, and Escape preserve
+  navigation context. Actions remain available through note context menus.
+- Metadata, copy/spelling/font controls above the writing surface, 48-point
+  content insets, and a quiet 32-point status rail below it.
+
+Native text editing, undo, menus, settings, and window controls remain AppKit/
+SwiftUI. Note storage is unchanged. The app’s minimum window size is 900 × 500.
 
 ## Settings and appearance
 
@@ -27,9 +45,9 @@ to System clears the app's appearance override.
 
 Font, size, reading width, and spelling controls are also available in Settings;
 the toolbar and Editor menu share the same preferences. Theme and personality
-persist in native UserDefaults. React Native AsyncStorage is not imported.
+persist in UserDefaults.
 Design colors are vendored from small-currents-design v1.7.1's Swift export and
-Scratch's existing personality surfaces, so running/building native needs no Node.
+Scratch's existing personality surfaces.
 
 ## Try the native app
 
@@ -51,6 +69,8 @@ Scratch's existing personality surfaces, so running/building native needs no Nod
   share the same native spelling state. Spelling starts off each launch;
   automatic spelling correction is disabled.
 - The status bar shows word/character counts and save status.
+- **⌘F** opens Find in Scratch for the active note. **⌘G** and **⇧⌘G** move
+  between matches, and **Escape** closes the find bar.
 - **⌘K** or **Navigate → Quick Open…** opens the jump palette. It searches the
   latest drafts across Scratches and Shelf, ranks title matches ahead of body
   matches, and shows up to eight results. Trash stays out of the palette.
@@ -74,18 +94,18 @@ Scratch's existing personality surfaces, so running/building native needs no Nod
   button above the editor. Restoring returns the note to its date group; moving
   to Trash clears Shelf membership. Moves preserve Markdown bytes and edit dates.
   Actions wait for pending saves; failed moves leave the visible membership
-  unchanged. There is no permanent-delete action in this milestone.
+  unchanged. There is no permanent-delete action in the app.
 - Quit and reopen to verify edits persist. Quit waits for submitted saves; a
   failed save keeps the app open with the draft available for retrying or copying.
-- **File → Show Native Notes in Finder** opens the spike's store.
+- **File → Show Native Notes in Finder** opens the note store.
 
 ## Data compatibility
 
-The native spike uses `~/Library/Application Support/ScratchNativeSpike`.
-The React Native app continues using `~/Library/Application Support/ScratchPad`.
+Scratch keeps its existing store at `~/Library/Application Support/ScratchNativeSpike`.
+To bring across older notes, import from `~/Library/Application Support/ScratchPad`.
 The first import copies and validates the source directory. Later imports merge
-additional IDs while preserving local notes and metadata; duplicate IDs keep the
-native version. Edits in either app do not sync to the other.
+additional IDs while preserving local notes and metadata. For duplicate IDs,
+Scratch keeps the version in its active library.
 
 Storage retains the existing version-1 JSON index, Markdown filenames, note IDs,
 millisecond timestamps, and Shelf/Trash metadata. Legacy `savedForLaterAt`
@@ -102,7 +122,7 @@ For an isolated run, quit the app and select a different store path:
 ```
 
 The store path should belong to this app instance. Concurrent processes editing
-the same store and live edits from external editors are outside this milestone.
+the same store and live edits from external editors are unsupported.
 Each file replacement is atomic; a note and its index are separate writes, so an
 interrupted save can leave an older index timestamp alongside newer note text.
 
@@ -121,14 +141,4 @@ Unicode text and selection, Quick Open ranking/creation, bounded navigation
 history, focus requests that wait for window attachment, calendar-based grouping,
 metadata-only organization round trips, failed organization attempts, appearance persistence/fallbacks, and primary-text
 contrast for all ten appearance/personality combinations. The macOS CI job
-runs these tests and builds the app bundle. The existing JavaScript test job
-continues to cover the current app.
-
-## Next migration milestones
-
-1. Validate a release build, accessibility, and larger note libraries.
-2. Decide the final data cutover and bundle identity, then remove React Native,
-   Metro, CocoaPods, and unused platform scaffolding once parity is sufficient.
-
-Keeping the two apps runnable through these milestones provides a reference for
-behavior and a way to check migration results before the final cutover.
+runs these tests and builds the app bundle.

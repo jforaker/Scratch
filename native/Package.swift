@@ -13,7 +13,7 @@ let package = Package(
         .executableTarget(name: "ScratchMac", dependencies: [
             "ScratchCore",
             .product(name: "MarkdownUI", package: "swift-markdown-ui"),
-        ], resources: [.copy("Fonts")]),
+        ], resources: [.copy("AppIcon.icns"), .copy("Fonts")]),
         .testTarget(name: "ScratchCoreTests", dependencies: ["ScratchCore"]),
         .testTarget(name: "ScratchMacTests", dependencies: ["ScratchMac", "ScratchCore"]),
     ]
